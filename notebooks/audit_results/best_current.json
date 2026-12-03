@@ -1,0 +1,50 @@
+{
+  "MAE": 0.303543845735225,
+  "fold_MAE": [
+    0.28647184362537925,
+    0.28995032996811826,
+    0.31245549951220064,
+    0.30978320199153236,
+    0.31905835357889456
+  ],
+  "integrated_MAE": 0.4565688540755046,
+  "dedicated_MAE": 0.300679064806544,
+  "all_coverage": 0.8331141342320496,
+  "all_width": 2.5725449060009766,
+  "all_slow_recall": 0.7699406723796968,
+  "all_slow_recall_without_FPS0": 0.8091954022988506,
+  "all_playable_recall": 0.8098419768798388,
+  "integrated_coverage": 0.7916666666666666,
+  "integrated_width": 3.5338047358057083,
+  "integrated_slow_recall": 0.963302752293578,
+  "integrated_slow_recall_without_FPS0": 0.968421052631579,
+  "integrated_playable_recall": 0.3011456628477905,
+  "dedicated_coverage": 0.8337365983897209,
+  "dedicated_width": 2.5720973871491757,
+  "dedicated_slow_recall": 0.7549715909090909,
+  "dedicated_slow_recall_without_FPS0": 0.7966942148760331,
+  "dedicated_playable_recall": 0.8165212532771737,
+  "worst_games": {
+    "minecraft": [
+      0.593,
+      0.795
+    ],
+    "arkSurvivalEvolved": [
+      0.343,
+      0.797
+    ],
+    "rocketLeague": [
+      0.317,
+      0.808
+    ],
+    "counterStrikeGlobalOffensive": [
+      0.311,
+      0.803
+    ],
+    "fortnite": [
+      0.31,
+      0.815
+    ]
+  },
+  "seconds": 0.0
+}

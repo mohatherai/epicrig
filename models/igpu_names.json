@@ -1,0 +1,28 @@
+{
+  "rule": "no memory type, size or bandwidth listed (shared memory)",
+  "names": [
+    "AMD Radeon RX Vega 11",
+    "AMD Radeon RX Vega 11 Mobile",
+    "AMD Radeon Vega 8",
+    "ATI Radeon 2100 IGP",
+    "ATI Radeon HD 3200 IGP",
+    "ATI Radeon HD 3300 IGP",
+    "ATI Radeon HD 4200 IGP",
+    "ATI Radeon HD 4290 IGP",
+    "Intel HD Graphics 2500",
+    "Intel HD Graphics 5000",
+    "Intel HD Graphics 520",
+    "Intel HD Graphics 5500",
+    "Intel HD Graphics 6000",
+    "Intel Iris Graphics 6100",
+    "Intel UHD Graphics 605",
+    "NVIDIA GeForce 7050 + nForce 620i",
+    "NVIDIA GeForce 7100 + nForce 630i",
+    "NVIDIA GeForce 8100 + nForce 720a",
+    "NVIDIA GeForce 8200",
+    "NVIDIA GeForce 9100",
+    "NVIDIA GeForce 9200",
+    "NVIDIA GeForce G102M",
+    "NVIDIA GeForce Go 6150 + nForce Go 430"
+  ]
+}

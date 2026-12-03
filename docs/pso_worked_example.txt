@@ -1,0 +1,255 @@
+PSO WORKED EXAMPLE: older dedicated laptop (GTX 960M + i5-7300HQ), game fortnite
+Notation: ^ is power, * is multiply, 1.5e-14 means 1.5 x 10^-14.
+Lines of the form 'name : calculation = result' were each recomputed by a separate checking script.
+
+=== 1. THE ONE EQUATION WITH TWO VARIABLES ===
+FPS_low(R,S) = ( 1 + ( (X*(R/720)^rho*(1+S)^sigma)^p + Y^p )^(-1/p) ) * e^m - 1
+  X = D/(a_g*G^alpha)        Y = D/(a_c*C^gamma*K^delta)
+
+Raw numbers (8 digits):
+  D (fortnite) = 1.400923
+  a_g = 103.12409
+  G (TFLOPS) = 1.505
+  alpha = 0.47356921
+  a_c = 154.96788
+  C (GHz) = 3.5
+  gamma = 0.67068073
+  K (cores) = 4
+  delta = 0.0034750413
+  m (safety offset, dedicated) = -0.61493177
+
+Constants (6 significant digits):
+  X : 1.400923/(103.12409*1.505^0.47356921) = 0.0111938
+  Y : 1.400923/(154.96788*3.5^0.67068073*4^0.0034750413) = 0.00388315
+  rho = 0.396136
+  sigma = 0.14968
+  p = 7.62526
+  e^m : exp(-0.61493177) = 0.540678
+
+THE MERGED EQUATION:
+  FPS_low(R,S) = (1 + ((0.0111938*(R/720)^0.396136*(1+S)^0.14968)^7.62526 + 0.00388315^7.62526)^(-1/7.62526)) * 0.540678 - 1
+
+Comparison with the code (all 2500 points of a 50 by 50 grid, R 720..1440, S 0..3):
+  full-precision constants: largest difference = 2.84e-14 FPS  (below 1e-9: same equation)
+  the 6-digit constants   : largest difference = 1.08e-04 FPS  (NOT below 1e-9)
+  Why: shortening each constant to 6 digits changes the result a little (rounding).
+  The algebra is right; only the printed numbers are shortened.
+
+=== 2. HAND EXAMPLE: 3 particles, 2 rounds ===
+The real run uses 40 particles and 30 rounds. Inertia w = 0.7, c1 = c2 = 2, speed limit 0.2.
+A position is (x, y), each from 0 to 1. Then R = 720 + 720*x and S = 3*y.
+shortfall = max(0, (30 - FPS_low)/30).  fitness = -Q + 1000000000*shortfall.  SMALLER is better.
+ROUNDING RULE: write each result with the decimals shown, then use that written number.
+
+Random numbers (numpy default_rng(0), rounded to 4 decimals; exactly these are used):
+  start positions P1: (0.6370, 0.2698)   P2: (0.0410, 0.0165)   P3: (0.8133, 0.9128)
+  r1 round 1      P1: (0.6066, 0.7295)   P2: (0.5436, 0.9351)   P3: (0.8159, 0.0027)
+  r2 round 1      P1: (0.8574, 0.0336)   P2: (0.7297, 0.1757)   P3: (0.8632, 0.5415)
+  r1 round 2      P1: (0.2997, 0.4227)   P2: (0.0283, 0.1243)   P3: (0.6706, 0.6472)
+  r2 round 2      P1: (0.6154, 0.3837)   P2: (0.9972, 0.9808)   P3: (0.6855, 0.6505)
+
+--- ROUND 0 (start; all velocities are 0) ---
+Particle 1
+  position (x, y) = (0.6370, 0.2698)
+  R : 720 + 720*0.6370 = 1178.640
+  S : 3*0.2698 = 0.8094
+  Q : (1178.640/720)*(1+0.8094) = 2.9620
+  A : (0.0111938*(1178.640/720)^0.396136*(1+0.8094)^0.14968)^7.62526 = 1.1573e-14
+  B : 0.00388315^7.62526 = 4.13907e-19
+  FPS : (1.1573e-14 + 4.13907e-19)^(-1/7.62526) = 67.2482
+  FPS_low : (1+67.2482)*0.540678 - 1 = 35.9003
+  shortfall : max(0, (30 - 35.9003)/30) = 0.000000
+  fitness : -2.9620 + 1000000000*0.000000 = -2.9620
+  own best = this start position (0.6370, 0.2698), fitness -2.9620
+Particle 2
+  position (x, y) = (0.0410, 0.0165)
+  R : 720 + 720*0.0410 = 749.520
+  S : 3*0.0165 = 0.0495
+  Q : (749.520/720)*(1+0.0495) = 1.0925
+  A : (0.0111938*(749.520/720)^0.396136*(1+0.0495)^0.14968)^7.62526 = 1.58346e-15
+  B : 0.00388315^7.62526 = 4.13907e-19
+  FPS : (1.58346e-15 + 4.13907e-19)^(-1/7.62526) = 87.2879
+  FPS_low : (1+87.2879)*0.540678 - 1 = 46.7353
+  shortfall : max(0, (30 - 46.7353)/30) = 0.000000
+  fitness : -1.0925 + 1000000000*0.000000 = -1.0925
+  own best = this start position (0.0410, 0.0165), fitness -1.0925
+Particle 3
+  position (x, y) = (0.8133, 0.9128)
+  R : 720 + 720*0.8133 = 1305.576
+  S : 3*0.9128 = 2.7384
+  Q : (1305.576/720)*(1+2.7384) = 6.7788
+  A : (0.0111938*(1305.576/720)^0.396136*(1+2.7384)^0.14968)^7.62526 = 3.60848e-14
+  B : 0.00388315^7.62526 = 4.13907e-19
+  FPS : (3.60848e-14 + 4.13907e-19)^(-1/7.62526) = 57.9313
+  FPS_low : (1+57.9313)*0.540678 - 1 = 30.8629
+  shortfall : max(0, (30 - 30.8629)/30) = 0.000000
+  fitness : -6.7788 + 1000000000*0.000000 = -6.7788
+  own best = this start position (0.8133, 0.9128), fitness -6.7788
+SWARM BEST after round 0: smallest of (-2.9620, -1.0925, -6.7788) is particle 3 at (0.8133, 0.9128)
+Note: particle 3 is the swarm best and its own best, so with velocity 0 it does not move.
+
+--- ROUND 1 ---
+Swarm best used by all particles in this round: (0.8133, 0.9128), found by particle 3
+Particle 1
+  before: position (0.6370, 0.2698), velocity (0.0000, 0.0000), own best (0.6370, 0.2698)
+  velocity x : 0.7*(0.0000) + 2*0.6066*(0.6370 - 0.6370) + 2*0.8574*(0.8133 - 0.6370) = 0.3023
+  new velocity x : max(-0.2, min(0.2, 0.3023)) = 0.2000
+  new position x : max(0, min(1, 0.6370 + (0.2000))) = 0.8370
+  velocity y : 0.7*(0.0000) + 2*0.7295*(0.2698 - 0.2698) + 2*0.0336*(0.9128 - 0.2698) = 0.0432
+  new velocity y : max(-0.2, min(0.2, 0.0432)) = 0.0432
+  new position y : max(0, min(1, 0.2698 + (0.0432))) = 0.3130
+  position (x, y) = (0.8370, 0.3130)
+  R : 720 + 720*0.8370 = 1322.640
+  S : 3*0.3130 = 0.9390
+  Q : (1322.640/720)*(1+0.9390) = 3.5619
+  A : (0.0111938*(1322.640/720)^0.396136*(1+0.9390)^0.14968)^7.62526 = 1.77399e-14
+  B : 0.00388315^7.62526 = 4.13907e-19
+  FPS : (1.77399e-14 + 4.13907e-19)^(-1/7.62526) = 63.5848
+  FPS_low : (1+63.5848)*0.540678 - 1 = 33.9196
+  shortfall : max(0, (30 - 33.9196)/30) = 0.000000
+  fitness : -3.5619 + 1000000000*0.000000 = -3.5619
+  own best: new fitness -3.5619 < old -2.9620, so own best becomes (0.8370, 0.3130)
+Particle 2
+  before: position (0.0410, 0.0165), velocity (0.0000, 0.0000), own best (0.0410, 0.0165)
+  velocity x : 0.7*(0.0000) + 2*0.5436*(0.0410 - 0.0410) + 2*0.7297*(0.8133 - 0.0410) = 1.1271
+  new velocity x : max(-0.2, min(0.2, 1.1271)) = 0.2000
+  new position x : max(0, min(1, 0.0410 + (0.2000))) = 0.2410
+  velocity y : 0.7*(0.0000) + 2*0.9351*(0.0165 - 0.0165) + 2*0.1757*(0.9128 - 0.0165) = 0.3150
+  new velocity y : max(-0.2, min(0.2, 0.3150)) = 0.2000
+  new position y : max(0, min(1, 0.0165 + (0.2000))) = 0.2165
+  position (x, y) = (0.2410, 0.2165)
+  R : 720 + 720*0.2410 = 893.520
+  S : 3*0.2165 = 0.6495
+  Q : (893.520/720)*(1+0.6495) = 2.0470
+  A : (0.0111938*(893.520/720)^0.396136*(1+0.6495)^0.14968)^7.62526 = 4.51099e-15
+  B : 0.00388315^7.62526 = 4.13907e-19
+  FPS : (4.51099e-15 + 4.13907e-19)^(-1/7.62526) = 76.0918
+  FPS_low : (1+76.0918)*0.540678 - 1 = 40.6818
+  shortfall : max(0, (30 - 40.6818)/30) = 0.000000
+  fitness : -2.0470 + 1000000000*0.000000 = -2.0470
+  own best: new fitness -2.0470 < old -1.0925, so own best becomes (0.2410, 0.2165)
+Particle 3
+  before: position (0.8133, 0.9128), velocity (0.0000, 0.0000), own best (0.8133, 0.9128)
+  velocity x : 0.7*(0.0000) + 2*0.8159*(0.8133 - 0.8133) + 2*0.8632*(0.8133 - 0.8133) = 0.0000
+  new velocity x : max(-0.2, min(0.2, 0.0000)) = 0.0000
+  new position x : max(0, min(1, 0.8133 + (0.0000))) = 0.8133
+  velocity y : 0.7*(0.0000) + 2*0.0027*(0.9128 - 0.9128) + 2*0.5415*(0.9128 - 0.9128) = 0.0000
+  new velocity y : max(-0.2, min(0.2, 0.0000)) = 0.0000
+  new position y : max(0, min(1, 0.9128 + (0.0000))) = 0.9128
+  position (x, y) = (0.8133, 0.9128)
+  R : 720 + 720*0.8133 = 1305.576
+  S : 3*0.9128 = 2.7384
+  Q : (1305.576/720)*(1+2.7384) = 6.7788
+  A : (0.0111938*(1305.576/720)^0.396136*(1+2.7384)^0.14968)^7.62526 = 3.60848e-14
+  B : 0.00388315^7.62526 = 4.13907e-19
+  FPS : (3.60848e-14 + 4.13907e-19)^(-1/7.62526) = 57.9313
+  FPS_low : (1+57.9313)*0.540678 - 1 = 30.8629
+  shortfall : max(0, (30 - 30.8629)/30) = 0.000000
+  fitness : -6.7788 + 1000000000*0.000000 = -6.7788
+  own best: new fitness -6.7788 is not < old -6.7788, so own best stays (0.8133, 0.9128)
+SWARM BEST after round 1: smallest of (-3.5619, -2.0470, -6.7788) is particle 3 at (0.8133, 0.9128)
+
+--- ROUND 2 ---
+Swarm best used by all particles in this round: (0.8133, 0.9128), found by particle 3
+Particle 1
+  before: position (0.8370, 0.3130), velocity (0.2000, 0.0432), own best (0.8370, 0.3130)
+  velocity x : 0.7*(0.2000) + 2*0.2997*(0.8370 - 0.8370) + 2*0.6154*(0.8133 - 0.8370) = 0.1108
+  new velocity x : max(-0.2, min(0.2, 0.1108)) = 0.1108
+  new position x : max(0, min(1, 0.8370 + (0.1108))) = 0.9478
+  velocity y : 0.7*(0.0432) + 2*0.4227*(0.3130 - 0.3130) + 2*0.3837*(0.9128 - 0.3130) = 0.4905
+  new velocity y : max(-0.2, min(0.2, 0.4905)) = 0.2000
+  new position y : max(0, min(1, 0.3130 + (0.2000))) = 0.5130
+  position (x, y) = (0.9478, 0.5130)
+  R : 720 + 720*0.9478 = 1402.416
+  S : 3*0.5130 = 1.5390
+  Q : (1402.416/720)*(1+1.5390) = 4.9455
+  A : (0.0111938*(1402.416/720)^0.396136*(1+1.5390)^0.14968)^7.62526 = 2.88016e-14
+  B : 0.00388315^7.62526 = 4.13907e-19
+  FPS : (2.88016e-14 + 4.13907e-19)^(-1/7.62526) = 59.6696
+  FPS_low : (1+59.6696)*0.540678 - 1 = 31.8027
+  shortfall : max(0, (30 - 31.8027)/30) = 0.000000
+  fitness : -4.9455 + 1000000000*0.000000 = -4.9455
+  own best: new fitness -4.9455 < old -3.5619, so own best becomes (0.9478, 0.5130)
+Particle 2
+  before: position (0.2410, 0.2165), velocity (0.2000, 0.2000), own best (0.2410, 0.2165)
+  velocity x : 0.7*(0.2000) + 2*0.0283*(0.2410 - 0.2410) + 2*0.9972*(0.8133 - 0.2410) = 1.2814
+  new velocity x : max(-0.2, min(0.2, 1.2814)) = 0.2000
+  new position x : max(0, min(1, 0.2410 + (0.2000))) = 0.4410
+  velocity y : 0.7*(0.2000) + 2*0.1243*(0.2165 - 0.2165) + 2*0.9808*(0.9128 - 0.2165) = 1.5059
+  new velocity y : max(-0.2, min(0.2, 1.5059)) = 0.2000
+  new position y : max(0, min(1, 0.2165 + (0.2000))) = 0.4165
+  position (x, y) = (0.4410, 0.4165)
+  R : 720 + 720*0.4410 = 1037.520
+  S : 3*0.4165 = 1.2495
+  Q : (1037.520/720)*(1+1.2495) = 3.2415
+  A : (0.0111938*(1037.520/720)^0.396136*(1+1.2495)^0.14968)^7.62526 = 1.00941e-14
+  B : 0.00388315^7.62526 = 4.13907e-19
+  FPS : (1.00941e-14 + 4.13907e-19)^(-1/7.62526) = 68.4648
+  FPS_low : (1+68.4648)*0.540678 - 1 = 36.5581
+  shortfall : max(0, (30 - 36.5581)/30) = 0.000000
+  fitness : -3.2415 + 1000000000*0.000000 = -3.2415
+  own best: new fitness -3.2415 < old -2.0470, so own best becomes (0.4410, 0.4165)
+Particle 3
+  before: position (0.8133, 0.9128), velocity (0.0000, 0.0000), own best (0.8133, 0.9128)
+  velocity x : 0.7*(0.0000) + 2*0.6706*(0.8133 - 0.8133) + 2*0.6855*(0.8133 - 0.8133) = 0.0000
+  new velocity x : max(-0.2, min(0.2, 0.0000)) = 0.0000
+  new position x : max(0, min(1, 0.8133 + (0.0000))) = 0.8133
+  velocity y : 0.7*(0.0000) + 2*0.6472*(0.9128 - 0.9128) + 2*0.6505*(0.9128 - 0.9128) = 0.0000
+  new velocity y : max(-0.2, min(0.2, 0.0000)) = 0.0000
+  new position y : max(0, min(1, 0.9128 + (0.0000))) = 0.9128
+  position (x, y) = (0.8133, 0.9128)
+  R : 720 + 720*0.8133 = 1305.576
+  S : 3*0.9128 = 2.7384
+  Q : (1305.576/720)*(1+2.7384) = 6.7788
+  A : (0.0111938*(1305.576/720)^0.396136*(1+2.7384)^0.14968)^7.62526 = 3.60848e-14
+  B : 0.00388315^7.62526 = 4.13907e-19
+  FPS : (3.60848e-14 + 4.13907e-19)^(-1/7.62526) = 57.9313
+  FPS_low : (1+57.9313)*0.540678 - 1 = 30.8629
+  shortfall : max(0, (30 - 30.8629)/30) = 0.000000
+  fitness : -6.7788 + 1000000000*0.000000 = -6.7788
+  own best: new fitness -6.7788 is not < old -6.7788, so own best stays (0.8133, 0.9128)
+SWARM BEST after round 2: smallest of (-4.9455, -3.2415, -6.7788) is particle 3 at (0.8133, 0.9128)
+
+Result of the hand example:
+  R : 720 + 720*0.8133 = 1305.576
+  S : 3*0.9128 = 2.7384
+Two rounds are too few to finish; section 4 shows the full run.
+
+=== 3. EXTRA: HOW THE PENALTY WORKS (no particle above broke the 30 FPS rule) ===
+This point is chosen by us and is not part of the run: the highest settings, x = 1, y = 1.
+  position (x, y) = (1.0000, 1.0000)
+  R : 720 + 720*1.0000 = 1440.000
+  S : 3*1.0000 = 3.0000
+  Q : (1440.000/720)*(1+3.0000) = 8.0000
+  A : (0.0111938*(1440.000/720)^0.396136*(1+3.0000)^0.14968)^7.62526 = 5.24095e-14
+  B : 0.00388315^7.62526 = 4.13907e-19
+  FPS : (5.24095e-14 + 4.13907e-19)^(-1/7.62526) = 55.1641
+  FPS_low : (1+55.1641)*0.540678 - 1 = 29.3667
+  shortfall : max(0, (30 - 29.3667)/30) = 0.021110
+  fitness : -8.0000 + 1000000000*0.021110 = 21109992.0000
+The fitness is huge and positive, so PSO never prefers this point to an allowed one.
+
+=== 4. THE FULL RUN: 40 particles, seed 0 (computed by the code, not by hand) ===
+round   swarm best R   swarm best S         Q     FPS_low
+    0      1305.5546         2.7383   6.77849    30.86316
+    1      1316.9579         2.7417   6.84396    30.75116
+    2      1321.2990         3.0000   7.34055    30.40060
+    5      1362.7934         3.0000   7.57107    30.02491
+   10      1365.5927         3.0000   7.58663    30.00014
+   20      1365.5927         3.0000   7.58663    30.00014
+   28      1365.6010         3.0000   7.58667    30.00007
+   29      1365.6010         3.0000   7.58667    30.00007
+   30      1365.6010         3.0000   7.58667    30.00007   <- the run stops here
+  100      1365.6087         3.0000   7.58672    30.00000   <- same run continued, extra
+
+FINAL ANSWER (round 30): R = 1366, S = 3.00, Q = 7.59, guaranteed FPS = 30.0
+On a real game menu, round DOWN to an option the game offers (here 1080p and Max).
+Round 100 compared with round 30: Q changes by 0.00004.
+
+=== 5. CHECK BY ALGEBRA (possible because the equation is simple) ===
+Set FPS_low = 30 and solve. Here sigma < rho, so quality is gained most cheaply by S: use S = 3,
+then raise R until FPS_low = 30.  U means (R/720)^rho * (1+S)^sigma.
+  FPS needed : 31/0.540678 - 1 = 56.3354
+  U : (56.3354^(-7.62526) - 0.00388315^7.62526)^(1/7.62526) / 0.0111938 = 1.58577
+  R : 720*(1.58577/4^0.14968)^(1/0.396136) = 1365.61
+Exact best with full-precision constants: R = 1365.6087, S = 3. PSO found R = 1365.6010.

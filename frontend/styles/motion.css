@@ -1,0 +1,36 @@
+/* Motion. Only transform and opacity are animated, with one shared easing curve.
+   Everything is switched off at the bottom for people who prefer reduced motion. */
+@keyframes rise { from { opacity: 0; transform: translateY(1rem); } }
+@keyframes fade { from { opacity: 0; } }
+@keyframes pop { from { opacity: 0; transform: scale(0.85); } }
+@keyframes toast-in { from { opacity: 0; transform: translateY(1rem); } }
+@keyframes shimmer { to { transform: translateX(100%); } }
+@keyframes progress { from { transform: translateX(-100%); } to { transform: translateX(250%); } }
+@keyframes float { from { transform: translateY(0); } to { transform: translateY(-0.5rem); } }
+@keyframes glow { from { opacity: 0.55; transform: scale(0.96); } to { opacity: 1; transform: scale(1.04); } }
+@keyframes ribbon { from { transform: translateX(0) rotate(-2deg); } to { transform: translateX(-50%) rotate(-2deg); } }
+
+/* hero entrance: title, tagline, lead and button, one after another */
+.hero__copy > :nth-child(1) { --n: 0; }
+.hero__copy > :nth-child(2) { --n: 1; }
+.hero__copy > :nth-child(3) { --n: 2; }
+.hero__copy > :nth-child(4) { --n: 3; }
+.shot--1 { --n: 0; }
+.shot--2 { --n: 1; }
+.shot--3 { --n: 2; }
+.reveal { animation: rise var(--dur-hero) var(--ease) both; animation-delay: calc(var(--n, 0) * 90ms); }
+.hero__30 { animation: fade var(--dur-hero) var(--ease) 0.2s both; }
+.hero__stack { animation: float 9s ease-in-out infinite alternate; }
+.shot { animation: rise var(--dur-hero) var(--ease) both; animation-delay: calc(0.2s + var(--n, 0) * 120ms); }
+.hero__glow { animation: glow 7s ease-in-out infinite alternate; }
+.ribbon__track { animation: ribbon 80s linear infinite; }
+/* the hero's endless animations pause when the hero is not on screen (toggled by hero.ts) */
+.hero.is-offscreen .hero__stack, .hero.is-offscreen .hero__glow, .hero.is-offscreen .ribbon__track { animation-play-state: paused; }
+
+/* results arrive one after another (60 ms apart); --i is set from code */
+.stagger > * { animation: rise var(--dur-3) var(--ease) both; animation-delay: calc(var(--i, 0) * var(--stagger)); }
+
+@media (prefers-reduced-motion: reduce) {
+  html { scroll-behavior: auto; }
+  *, *::before, *::after { animation: none !important; transition: none !important; }
+}

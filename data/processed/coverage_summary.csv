@@ -1,0 +1,11 @@
+,44992,42737,42737/userbenchmark
+setups,24624.0,71964.0,71964.0
+measurements,24624.0,351076.0,351076.0
+games,24.0,15.0,15.0
+gpus,27.0,438.0,438.0
+min_gpu_fp32,2138000.0,20800.0,20800.0
+weak_gpus_by_fp32,0.0,230.0,230.0
+share_setups_weak,0.0,0.153,0.153
+igpu_names_by_name,0.0,10.0,10.0
+igpu_setups,0.0,776.0,776.0
+fps_median,114.3,90.0,90.0

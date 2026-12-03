@@ -1,0 +1,28 @@
+{
+  "name": "EpicRig",
+  "short_name": "EpicRig",
+  "description": "Know Your PC Power: FPS estimates for cheap laptops.",
+  "start_url": "/",
+  "display": "standalone",
+  "background_color": "#14201A",
+  "theme_color": "#0B0F0D",
+  "icons": [
+    {
+      "src": "/icon-192.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "/icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "maskable"
+    },
+    {
+      "src": "/favicon.svg",
+      "sizes": "any",
+      "type": "image/svg+xml"
+    }
+  ]
+}

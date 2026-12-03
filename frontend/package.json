@@ -1,0 +1,11 @@
+{
+  "name": "epicrig-frontend",
+  "private": true,
+  "scripts": {
+    "build": "tsc && node scripts/build.mjs",
+    "watch": "tsc --watch"
+  },
+  "devDependencies": {
+    "typescript": "^5.6.0"
+  }
+}

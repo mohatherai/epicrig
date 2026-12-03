@@ -1,0 +1,81 @@
+{
+  "threshold": 0.7,
+  "games": {
+    "apexLegends": {
+      "coverage_before": 0.889,
+      "coverage_after": 0.802,
+      "flagged": false
+    },
+    "arkSurvivalEvolved": {
+      "coverage_before": 0.779,
+      "coverage_after": 0.791,
+      "flagged": false
+    },
+    "battlefield1": {
+      "coverage_before": 0.849,
+      "coverage_after": 0.802,
+      "flagged": false
+    },
+    "callOfDutyBlackOps4": {
+      "coverage_before": 0.839,
+      "coverage_after": 0.804,
+      "flagged": false
+    },
+    "counterStrikeGlobalOffensive": {
+      "coverage_before": 0.789,
+      "coverage_after": 0.798,
+      "flagged": false
+    },
+    "dota2": {
+      "coverage_before": 0.795,
+      "coverage_after": 0.797,
+      "flagged": false
+    },
+    "fortnite": {
+      "coverage_before": 0.791,
+      "coverage_after": 0.793,
+      "flagged": false
+    },
+    "grandTheftAuto5": {
+      "coverage_before": 0.858,
+      "coverage_after": 0.799,
+      "flagged": false
+    },
+    "leagueOfLegends": {
+      "coverage_before": 0.793,
+      "coverage_after": 0.795,
+      "flagged": false
+    },
+    "minecraft": {
+      "coverage_before": 0.479,
+      "coverage_after": 0.795,
+      "flagged": false
+    },
+    "overwatch": {
+      "coverage_before": 0.824,
+      "coverage_after": 0.813,
+      "flagged": false
+    },
+    "playerUnknownsBattlegrounds": {
+      "coverage_before": 0.871,
+      "coverage_after": 0.799,
+      "flagged": false
+    },
+    "rocketLeague": {
+      "coverage_before": 0.78,
+      "coverage_after": 0.797,
+      "flagged": false
+    },
+    "rust": {
+      "coverage_before": 0.856,
+      "coverage_after": 0.8,
+      "flagged": false
+    },
+    "worldOfTanks": {
+      "coverage_before": 0.82,
+      "coverage_after": 0.802,
+      "flagged": false
+    }
+  },
+  "flagged": {}
+}

@@ -1,0 +1,70 @@
+WHO EXPLAINS WHAT  (code: notebooks/pso_final.py, hand example: docs/pso_worked_example.txt)
+
+=== PART 1 - Problem and data ===  difficulty: EASY
+You must understand:
+1. We choose two settings, resolution R (720 to 1440) and graphics level S (0 = low to 3 = max), and we want the best picture with at least 30 FPS.
+2. We study 3 laptops and 3 games, so there are 9 cases.
+3. The program reads the saved equation and the hardware numbers, and it throws away the test GPUs right after loading, so they are never used.
+Doctor may ask:
+Q: Why only two variables?  A: They are the only graphics settings our data records.
+Q: Are the 3 laptops real machines from the data?  A: The parts are real, but the HD 520 + i5-6500 pair is not a row in the data (the i5-6500 is a desktop processor).
+Q: Did you test on the test split?  A: No. Those GPUs are removed before any calculation.
+
+=== PART 2 - Equation and guaranteed FPS ===  difficulty: HARD
+You must understand:
+1. The graphics card gives one FPS limit and the processor gives another, and a "soft minimum" lets the slower one decide.
+2. The equation was fitted earlier (here nothing is fitted), and it often misses, so we measure its errors on GPUs each version never saw.
+3. "Guaranteed FPS" moves the estimate down by the 10th percentile of those errors: times about 0.54 for dedicated cards and 0.39 for integrated ones (applied to 1 + FPS).
+Doctor may ask:
+Q: Is it really a guarantee?  A: No. About 1 in 10 past results of that group fell below it; it is a cautious estimate.
+Q: How accurate is the equation?  A: The main version has a mean error of 0.372 on log(1+FPS), which is roughly a factor of 1.45.
+Q: Why is the integrated margin wider?  A: The equation is much less accurate there, and there are far fewer integrated GPUs (17 against 342).
+
+=== PART 3 - Fitness, grid check and picture ===  difficulty: MEDIUM
+You must understand:
+1. Quality is Q = (R/720) x (1+S), which is our own assumption and goes from 1 to 8.
+2. Fitness = -Q + 1,000,000,000 x shortfall below 30 FPS, and smaller is better.
+3. The grid check tries 2500 settings and "agrees" if PSO is not below the grid's best Q and at most 0.25 above it, or if both find nothing.
+Doctor may ask:
+Q: Why such a big penalty?  A: Q is at most 8, so even a tiny shortfall (about 0.00000025 FPS) costs more than any quality gain.
+Q: Why not simply delete bad particles?  A: The penalty still tells a particle which direction is less bad.
+Q: What is the green area in the figure?  A: All settings whose guaranteed FPS is at least 30.
+
+=== PART 4 - The algorithm: PSO ===  difficulty: HARD (the hardest)
+You must understand:
+1. Each of 40 particles is one setting, and its new speed = 0.7 x old speed + a random pull to its own best + a random pull to the swarm best.
+2. Speed is limited to 0.2 of the box, positions stay inside the box, and the run lasts 30 rounds with seed 0.
+3. These settings were chosen by a rule written before testing: the cheapest setting within 0.05 of the grid's best in all 9 cases and 20 seeds.
+Doctor may ask:
+Q: Can PSO guarantee the best answer?  A: No. On 980 new seeds per case it missed by more than 0.05 in 35 of 6860 runs (7 solvable cases).
+Q: Why is this different from PSO.ipynb and the website (100 rounds, inertia 0.9 to 0.4)?  A: The old setting failed our rule in 1 of 180 runs and costs 4000 evaluations instead of 1200; on new seeds both are about equally reliable.
+Q: Where does it fail?  A: Mostly older dedicated laptop with GTA V: the swarm can get stuck at S = 0, a little below the best.
+
+=== PART 5 - Results and how far to trust them ===  difficulty: MEDIUM
+You must understand:
+1. At the usual 1080p High, 4 of 9 cases are under 30 guaranteed FPS; lowering settings fixes 2, and 2 have no solution.
+2. "Stable" means all 15 saved versions of the equation agree whether a solution exists, R differs by at most 150 and S by at most 0.5.
+3. Only 5 of 9 cases are stable, and the stable ones are the easy ones (maximum settings, or no solution at all).
+Doctor may ask:
+Q: Can a buyer trust these numbers?  A: Not as exact advice. Nothing was tested on real laptops, and 4 cases change with the equation version.
+Q: Does "not smooth" mean the game will not run?  A: No. It means we cannot promise 30 FPS even at the lowest setting.
+Q: Do you even need PSO?  A: Not for 2 variables: a grid works, and our main equation can even be solved by algebra (section 5 of the hand example). PSO is the method of the assignment and extends to more settings.
+
+SUGGESTED ASSIGNMENT (Student A = weakest ... Student E = strongest)
+  Student A: Part 1  (reading data, no mathematics)
+  Student B: Part 3  (two short formulas and a clear picture)
+  Student C: Part 5  (reading a table, but must be careful and honest about limits)
+  Student D: Part 2  (powers, logarithms and percentiles)
+  Student E: Part 4  (the algorithm itself; expect the most questions here)
+Why: the easiest part goes to the weakest and the hardest to the strongest. Parts 3 and 5 are both medium: Part 3 needs
+more formulas and Part 5 needs more careful speaking, so B and C may swap according to their strengths.
+The code parts have 20 to 38 non-empty lines (Part 3, which includes the picture, is longest). Size is NOT difficulty.
+
+WHICH PARTS DEPEND ON WHICH
+  Part 1 -> nothing
+  Part 2 -> Part 1 (data, laptops, saved equation)
+  Part 3 -> Part 2 (guaranteed FPS); its picture also draws the particle positions made by Part 4
+  Part 4 -> Part 3 (fitness)
+  Part 5 -> all of Parts 1 to 4
+Prepare together: D with B (Part 2 feeds Part 3), and B with E (fitness feeds PSO).
+Everyone should do section 2 of the hand example once.

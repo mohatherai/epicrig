@@ -1,0 +1,42 @@
+"""Serving the web page quickly: compression for text files and cache headers for static files."""
+from starlette.middleware.gzip import GZipMiddleware
+from starlette.staticfiles import StaticFiles
+
+# Pictures and fonts are already compressed; gzip would only cost time.
+ALREADY_COMPRESSED = (".webp", ".jpg", ".jpeg", ".png", ".ico", ".woff2")
+YEAR = 31_536_000
+WEEK = 604_800
+
+
+class SelectiveGZip(GZipMiddleware):
+    """GZip for text (HTML, CSS, JS, JSON, SVG) but not for files that are already compressed."""
+
+    async def __call__(self, scope, receive, send):
+        if scope["type"] == "http" and scope["path"].lower().endswith(ALREADY_COMPRESSED):
+            await self.app(scope, receive, send)
+            return
+        await super().__call__(scope, receive, send)
+
+
+class CachedStaticFiles(StaticFiles):
+    """Static files with a cache rule per kind of file.
+
+    - JS and CSS asked for with ?v=<hash> never change under that address: cache for a year.
+    - Pictures, fonts and icons: cache for a week.
+    - Everything else (index.html, the manifest): always ask the server; the ETag makes it a tiny 304.
+    """
+
+    async def get_response(self, path, scope):
+        response = await super().get_response(path, scope)
+        if response.status_code in (200, 304):
+            response.headers["Cache-Control"] = self.policy(path, scope)
+        return response
+
+    @staticmethod
+    def policy(path: str, scope) -> str:
+        versioned = b"v=" in scope.get("query_string", b"")
+        if versioned and path.endswith((".js", ".css")):
+            return f"public, max-age={YEAR}, immutable"
+        if path.startswith("assets/") or path.endswith(ALREADY_COMPRESSED):
+            return f"public, max-age={WEEK}"
+        return "no-cache"

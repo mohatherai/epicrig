@@ -1,0 +1,124 @@
+// Shapes of what the backend sends and receives (mirror of backend/schemas.py),
+// plus the page's own state types. If the backend changes a field, change it here
+// first: the compiler then points to every place that needs updating.
+
+export type Verdict = "smooth" | "playable" | "borderline" | "poor";
+
+export interface Options {
+  gpus: string[];
+  cpus: string[];
+  games: string[];
+  resolutions: number[];
+  settings: string[];
+}
+
+export interface PredictRequest {
+  gpu: string;
+  cpu: string;
+  game: string;
+  resolution: number;
+  setting: string;
+}
+
+// The catalog asks for every game, so it sends everything except the game.
+export type CatalogRequest = Omit<PredictRequest, "game">;
+// "Best settings" needs the machine and the game only; the target (30 FPS) is fixed.
+export type SettingsRequest = Pick<PredictRequest, "gpu" | "cpu" | "game">;
+
+export interface PredictResponse {
+  fps_low: number;
+  fps_mid: number;
+  fps_high: number;
+  verdict: Verdict;
+  verdict_label: string;
+  warnings: string[];
+  is_estimate: boolean;
+}
+
+export interface GameCard {
+  game_key: string;
+  display_name: string;
+  release_year: number | null;
+  genre: string | null;
+  description: string | null;
+  age_rating: string | null;
+  status: "ok" | "no_estimate";
+  fps_low: number | null;
+  fps_mid: number | null;
+  fps_high: number | null;
+  verdict: Verdict | null;
+  verdict_label: string | null;
+}
+
+export interface CatalogResponse {
+  cards: GameCard[];
+  warnings: string[];
+}
+
+export interface SettingsResponse {
+  status: "ok" | "approximate" | "no_solution";
+  resolution: number | null;
+  setting: string | null;
+  guaranteed_fps: number | null;
+  middle_fps: number | null;
+  website_low_fps: number | null;
+  pso_point: { resolution: number; setting: number; guaranteed_fps: number };
+  fits_agreeing: number;
+  fits_total: number;
+  notes: string[];
+  is_estimate: boolean;
+}
+
+// One of the 12 menu options and what each model says about it (shown only when none passes both).
+export interface OptionRow {
+  resolution: number;
+  setting: string;
+  equation_low_fps: number;
+  equation_ok: boolean;
+  website_low_fps: number;
+  website_ok: boolean;
+}
+
+// frontend/assets/game-art.json: which picture belongs to which game, and where it came from.
+export interface GameArtEntry {
+  image: string | null;
+  width?: number;
+  height?: number;
+  steam_app_id: number | null;
+  source: string | null;
+  credit: string | null;
+  reason: string | null;
+}
+export type GameArt = Record<string, GameArtEntry>;
+
+// ---- page state ----
+export type Remote<T> =
+  | { status: "idle" }
+  | { status: "loading" }
+  | { status: "ready"; data: T }
+  | { status: "error"; message: string }
+  | { status: "hidden" };
+
+export interface SettingsView {
+  answer: SettingsResponse;
+  options: OptionRow[];
+}
+
+export type Tone = "good" | "warn" | "fail";
+
+export interface ToastMessage {
+  id: number;
+  tone: Tone;
+  message: string;
+}
+
+export interface AppState {
+  busy: boolean;
+  slow: boolean;                           // the work is taking longer than usual
+  lastChoice: PredictRequest | null;       // what "Try again" repeats
+  toast: ToastMessage | null;
+  estimate: Remote<PredictResponse>;
+  catalog: Remote<CatalogResponse>;
+  settings: Remote<SettingsView>;
+  art: GameArt;
+}

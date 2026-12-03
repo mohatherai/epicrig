@@ -1,0 +1,300 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>EpicRig — Know Your PC Power</title>
+  <meta name="description" content="EpicRig estimates the FPS your laptop can reach in popular games and suggests the best settings that keep 30 FPS. Estimates from public benchmark data, not measurements.">
+  <meta name="theme-color" content="#0B0F0D">
+  <link rel="icon" href="favicon.svg" type="image/svg+xml">
+  <link rel="icon" href="favicon.ico" sizes="48x48">
+  <link rel="apple-touch-icon" href="apple-touch-icon.png">
+  <link rel="manifest" href="site.webmanifest">
+  <meta property="og:type" content="website">
+  <meta property="og:title" content="EpicRig — Know Your PC Power">
+  <meta property="og:description" content="Which settings can your cheap laptop really run? An FPS estimate, not a measurement.">
+  <meta property="og:image" content="/og-image.png">
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="630">
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="twitter:title" content="EpicRig — Know Your PC Power">
+  <meta name="twitter:description" content="Which settings can your cheap laptop really run? An FPS estimate, not a measurement.">
+  <meta name="twitter:image" content="/og-image.png">
+  <!-- fonts are served from this site; preloaded because the first screen uses both -->
+  <link rel="preload" href="assets/fonts/anton-latin.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="preload" href="assets/fonts/inter-latin.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="stylesheet" href="style.css?v=ea166e63">
+  <!-- build:modulepreload -->
+  <link rel="modulepreload" href="js/main.js?v=3202eae0">
+  <link rel="modulepreload" href="js/actions.js?v=e4d842c7">
+  <link rel="modulepreload" href="js/api.js?v=980be739">
+  <link rel="modulepreload" href="js/components/badge.js?v=2559045d">
+  <link rel="modulepreload" href="js/components/catalog.js?v=9f14b9d0">
+  <link rel="modulepreload" href="js/components/estimateForm.js?v=7850a131">
+  <link rel="modulepreload" href="js/components/gameCard.js?v=0bb2119f">
+  <link rel="modulepreload" href="js/components/hero.js?v=085e31df">
+  <link rel="modulepreload" href="js/components/resultCard.js?v=c447e9a3">
+  <link rel="modulepreload" href="js/components/settingsPanel.js?v=a4857de9">
+  <link rel="modulepreload" href="js/components/skeleton.js?v=13849192">
+  <link rel="modulepreload" href="js/components/toast.js?v=c60bbd47">
+  <link rel="modulepreload" href="js/icons.js?v=aa026521">
+  <link rel="modulepreload" href="js/state.js?v=38649d32">
+  <link rel="modulepreload" href="js/utils/dom.js?v=ea6f22a5">
+  <link rel="modulepreload" href="js/utils/format.js?v=efca2d4b">
+  <link rel="modulepreload" href="js/utils/motion.js?v=b60fa6bd">
+  <!-- /build -->
+</head>
+<body>
+  <a class="skip-link" href="#tool">Skip to the estimator</a>
+
+  <header class="topbar">
+    <a class="brand" href="#top" aria-label="EpicRig home">
+      <svg class="logo" viewBox="0 0 64 64" aria-hidden="true">
+        <rect class="logo__tile" width="64" height="64" rx="14"/>
+        <path class="logo__arc" d="M39.1 5.4A27.5 27.5 0 0 1 59.1 27.2"/>
+        <path class="logo__mark" transform="translate(3.5 4.5) scale(.88)" d="M17 13h35l-3.2 9H27.5v6H46l-3 8H27.5v6H46.8l-3.4 9H14z"/>
+      </svg>
+      <span class="brand__name">EpicRig</span>
+    </a>
+    <nav class="topnav" aria-label="Sections">
+      <a class="btn btn--ghost" href="#tool">Try it</a>
+      <a class="btn btn--ghost" href="#settings">Best settings</a>
+      <a class="btn btn--ghost" href="#games">Games</a>
+      <a class="btn btn--ghost" href="#idea">Idea</a>
+      <a class="btn btn--ghost" href="#read">How to read</a>
+    </nav>
+    <a class="btn btn--primary" href="#tool">Try the estimator</a>
+  </header>
+
+  <main id="main">
+    <!-- 1. HERO -->
+    <section id="top" class="hero" aria-labelledby="hero-title">
+      <div class="hero__grid">
+        <div class="hero__copy">
+          <p class="chip chip--lime reveal">Know Your PC Power</p>
+          <h1 id="hero-title" class="reveal">Which settings can your cheap laptop <em>really run?</em></h1>
+          <p class="lead reveal">Pick your laptop’s graphics card, processor and a game. We estimate the FPS range and find the best settings that both of our models say keep 30 FPS.</p>
+          <a class="btn btn--primary btn--lg reveal" href="#tool">Try the estimator <span aria-hidden="true">↓</span></a>
+        </div>
+        <div class="hero__art">
+          <span class="hero__30" aria-hidden="true">30</span>
+          <div class="hero__glow" aria-hidden="true"></div>
+          <div class="hero__stack">
+            <figure class="shot shot--1"><img src="assets/games/dota2.webp" width="460" height="215" alt="Game art: Dota 2" decoding="async"></figure>
+            <figure class="shot shot--2"><img src="assets/games/apexLegends.webp" width="460" height="215" alt="Game art: Apex Legends" decoding="async"></figure>
+            <figure class="shot shot--3"><img src="assets/games/rust.webp" width="460" height="215" alt="Game art: Rust" decoding="async"></figure>
+          </div>
+        </div>
+      </div>
+      <div class="ribbon">
+        <div class="ribbon__track" aria-hidden="true">
+          <span>ESTIMATE - NOT A MEASUREMENT - 30 FPS TARGET</span><span>ESTIMATE - NOT A MEASUREMENT - 30 FPS TARGET</span>
+          <span>ESTIMATE - NOT A MEASUREMENT - 30 FPS TARGET</span><span>ESTIMATE - NOT A MEASUREMENT - 30 FPS TARGET</span>
+          <span>ESTIMATE - NOT A MEASUREMENT - 30 FPS TARGET</span><span>ESTIMATE - NOT A MEASUREMENT - 30 FPS TARGET</span>
+          <span>ESTIMATE - NOT A MEASUREMENT - 30 FPS TARGET</span><span>ESTIMATE - NOT A MEASUREMENT - 30 FPS TARGET</span>
+          <span>ESTIMATE - NOT A MEASUREMENT - 30 FPS TARGET</span><span>ESTIMATE - NOT A MEASUREMENT - 30 FPS TARGET</span>
+          <span>ESTIMATE - NOT A MEASUREMENT - 30 FPS TARGET</span><span>ESTIMATE - NOT A MEASUREMENT - 30 FPS TARGET</span>
+        </div>
+        <p class="sr-only">Estimate - not a measurement - 30 FPS target</p>
+      </div>
+      <p class="facts">
+        <span class="chip">Source / UserBenchmark</span>
+        <span class="chip">438 GPUs · 71,964 setups</span>
+        <span class="chip hide-sm">Estimate, not a measurement</span>
+      </p>
+    </section>
+
+    <!-- 2. PICK A LAPTOP AND A GAME, THEN THE RESULT -->
+    <section id="tool" class="band">
+      <div class="wrap">
+        <div class="section-head">
+          <p class="kicker">02 / TRY IT</p>
+          <h2>Pick your laptop</h2>
+          <p>Choose a graphics card, a processor and a game. The result appears next to it.</p>
+        </div>
+        <div class="tool">
+          <form id="form" class="card" autocomplete="off" novalidate>
+            <div>
+              <p class="kicker">Your machine</p>
+              <h3>Your computer</h3>
+            </div>
+            <div class="field">
+              <label class="field__label" for="gpu"><span class="icon-slot" data-icon="gpu"></span>Graphics card (GPU)</label>
+              <input class="field__control" id="gpu" list="gpu-list" placeholder="Start typing, e.g. Intel HD Graphics 5500" required aria-describedby="form-hint">
+              <datalist id="gpu-list"></datalist>
+            </div>
+            <div class="field">
+              <label class="field__label" for="cpu"><span class="icon-slot" data-icon="cpu"></span>Processor (CPU)</label>
+              <input class="field__control" id="cpu" list="cpu-list" placeholder="Start typing, e.g. Intel Core i5-6200U" required aria-describedby="form-hint">
+              <datalist id="cpu-list"></datalist>
+            </div>
+            <div class="field">
+              <label class="field__label" for="game"><span class="icon-slot" data-icon="game"></span>Game</label>
+              <select class="field__control" id="game" required></select>
+            </div>
+            <div class="row">
+              <div class="field">
+                <label class="field__label" for="resolution"><span class="icon-slot" data-icon="resolution"></span>Resolution</label>
+                <select class="field__control" id="resolution" required></select>
+              </div>
+              <div class="field">
+                <label class="field__label" for="setting"><span class="icon-slot" data-icon="settings"></span>Graphics setting</label>
+                <select class="field__control" id="setting" required></select>
+              </div>
+            </div>
+            <p class="field__hint">TIP / Type a few letters of your GPU or CPU name, then pick it from the list. The name must match the list exactly.</p>
+            <p id="form-hint" class="field__hint" role="status"></p>
+            <button type="submit" id="go" class="btn btn--primary btn--lg btn--block" disabled><span id="go-label">Estimate performance</span> <span aria-hidden="true">→</span></button>
+          </form>
+
+          <section class="card result" aria-labelledby="result-title">
+            <div>
+              <p class="kicker"><span class="icon-slot" data-icon="fps"></span> The estimate</p>
+              <h3 id="result-title">Estimated result</h3>
+            </div>
+            <p id="result-status" class="sr-only" role="status"></p>
+
+            <div id="empty" class="result__idle">
+              <strong aria-hidden="true">– – FPS</strong>
+              <p>Choose your computer and a game, then press the button. Your estimate will appear here.</p>
+            </div>
+
+            <div id="result-skeleton" hidden aria-hidden="true">
+              <div class="skeleton skeleton--figure"></div>
+              <div class="skeleton skeleton--badge"></div>
+              <div class="skeleton skeleton--bar"></div>
+              <div class="skeleton skeleton--line"></div>
+              <p id="slow-note" class="slow-note" hidden>Still working… the server is taking longer than usual.</p>
+            </div>
+
+            <div id="result" class="stagger" hidden>
+              <div class="result__figure"><span id="range" class="result__range"></span><span class="result__unit">FPS</span></div>
+              <div><span id="verdict" class="badge"></span></div>
+              <div class="gauge" aria-hidden="true">
+                <div class="gauge__bar">
+                  <div class="gauge__fill" id="fill"></div>
+                  <div class="gauge__tick" id="tick30"><span>30</span></div>
+                  <div class="gauge__tick" id="tick60"><span>60</span></div>
+                </div>
+                <div class="gauge__scale"><span>0</span><span id="scale-max"></span></div>
+              </div>
+              <ul id="warnings" class="notes"></ul>
+            </div>
+
+            <div id="error" class="result__fail" role="alert" hidden>
+              <p id="error-text"></p>
+              <button type="button" id="retry-estimate" class="btn btn--secondary">Try again</button>
+            </div>
+
+            <div>
+              <p class="kicker">The verdict, explained</p>
+              <ul class="legend">
+                <li><span class="badge" data-tone="good">Smooth</span> the low end is 60+ FPS</li>
+                <li><span class="badge" data-tone="good">Playable</span> the low end is 30+ FPS</li>
+                <li><span class="badge" data-tone="warn">Borderline</span> the middle is 30+, the low end is not</li>
+                <li><span class="badge" data-tone="fail">Poor</span> the middle is under 30 FPS</li>
+              </ul>
+            </div>
+          </section>
+        </div>
+      </div>
+    </section>
+
+    <!-- 3. BEST SETTING, THEN THE 12-OPTION TABLE -->
+    <section id="settings" class="band band--b">
+      <div class="wrap">
+        <div class="section-head">
+          <p class="kicker">03 / BEST SETTINGS FOR THIS GAME</p>
+          <h2>Best settings</h2>
+          <p class="settings-intro">Best picture quality where both of our models keep at least 30 FPS. These are estimates, not measurements or a promise.</p>
+        </div>
+        <div id="settings-body" aria-live="polite">
+          <p class="note">Press “Estimate performance” to see a suggestion for the chosen game.</p>
+        </div>
+      </div>
+    </section>
+
+    <!-- 4. GAMES FOR THIS PC -->
+    <section id="games" class="band">
+      <div class="wrap">
+        <div class="section-head">
+          <p class="kicker">04 / GAMES FOR THIS PC</p>
+          <h2>Games for this PC</h2>
+        </div>
+        <div aria-live="polite">
+          <p id="catalog-message" class="note">Press “Estimate performance” to see the games for your computer.</p>
+          <ul id="catalog-warnings" class="notes"></ul>
+          <ul id="catalog-cards" class="grid game-grid stagger"></ul>
+        </div>
+      </div>
+    </section>
+
+    <!-- THE IDEA -->
+    <section id="idea" class="band band--b">
+      <div class="wrap">
+        <div class="section-head">
+          <p class="kicker">05 / IDEA</p>
+          <h2>The idea</h2>
+        </div>
+        <ol class="grid idea-cards">
+          <li class="card card--lift idea-card">
+            <span class="idea-card__no">01</span>
+            <span class="idea-card__icon" data-icon="game"></span>
+            <h3>THE PROBLEM</h3>
+            <p>Cheap laptops often have old or built-in graphics.</p>
+            <p>With so many games, it is unclear which settings will run.</p>
+          </li>
+          <li class="card card--lift idea-card">
+            <span class="idea-card__no">02</span>
+            <span class="idea-card__icon" data-icon="fps"></span>
+            <h3>THE MODEL</h3>
+            <p>FPS is estimated from real benchmark data.</p>
+            <p>It is shown as a range, not a promise.</p>
+          </li>
+          <li class="card card--lift idea-card">
+            <span class="idea-card__no">03</span>
+            <span class="idea-card__icon" data-icon="settings"></span>
+            <h3>THE OPTIMIZER</h3>
+            <p>PSO searches resolution and graphics level for the best picture that keeps 30 FPS in our equation.</p>
+            <p>The setting we show passes two models, checked on all 12 menu options.</p>
+          </li>
+        </ol>
+        <p class="idea-note">Built from public benchmark data; not yet validated on real laptops.</p>
+      </div>
+    </section>
+
+    <!-- HOW TO READ -->
+    <section id="read" class="band">
+      <div class="wrap">
+        <div class="section-head">
+          <p class="kicker">06 / HOW TO READ THIS</p>
+        </div>
+        <div class="read">
+          <h2>A range,<br>not a promise.</h2>
+          <ol class="grid steps">
+            <li><span>01</span><h3>Eight in ten</h3><p>Roughly 8 in 10 real results land inside the range we show.</p></li>
+            <li><span>02</span><h3>Big decisions</h3><p>Good for “will it run?” and “will it feel smooth?”. Not for exact numbers.</p></li>
+            <li><span>03</span><h3>Settings are weak</h3><p>The graphics-setting signal is weak in our data. Don't read much into Low vs Medium.</p></li>
+          </ol>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <!-- 5. FOOTER NOTE -->
+  <footer id="site-footer" class="band band--edge">
+    <div class="wrap foot">
+      <p class="foot__note">Estimate, not a measurement.</p>
+      <p class="foot__facts"><span>Make performance visible.</span><span>Estimates from similar devices</span><span>EpicRig / MVP</span></p>
+      <p class="credit">Game images: Steam / the game publishers; for a university demo</p>
+    </div>
+  </footer>
+
+  <div id="toasts" class="toasts" role="region" aria-label="Notifications"></div>
+
+  <!-- The build script (scripts/build.mjs) writes the version of every module here, so a browser never
+       mixes a new main.js with an old cached module. -->
+  <script type="importmap">{"imports":{"./js/actions.js":"./js/actions.js?v=e4d842c7","./js/api.js":"./js/api.js?v=980be739","./js/components/badge.js":"./js/components/badge.js?v=2559045d","./js/components/catalog.js":"./js/components/catalog.js?v=9f14b9d0","./js/components/estimateForm.js":"./js/components/estimateForm.js?v=7850a131","./js/components/gameCard.js":"./js/components/gameCard.js?v=0bb2119f","./js/components/hero.js":"./js/components/hero.js?v=085e31df","./js/components/resultCard.js":"./js/components/resultCard.js?v=c447e9a3","./js/components/settingsPanel.js":"./js/components/settingsPanel.js?v=a4857de9","./js/components/skeleton.js":"./js/components/skeleton.js?v=13849192","./js/components/toast.js":"./js/components/toast.js?v=c60bbd47","./js/icons.js":"./js/icons.js?v=aa026521","./js/state.js":"./js/state.js?v=38649d32","./js/utils/dom.js":"./js/utils/dom.js?v=ea6f22a5","./js/utils/format.js":"./js/utils/format.js?v=efca2d4b","./js/utils/motion.js":"./js/utils/motion.js?v=b60fa6bd"}}</script>
+  <script type="module" src="js/main.js?v=3202eae0"></script>
+</body>
+</html>

@@ -1,0 +1,61 @@
+// What happens when the form is sent: three requests start together, each one fills its own state slice.
+import { getCatalog, getSettingOptions, getSettings, hasNoPerformanceData, predict, userMessage } from "./api.js";
+import { isConsistent } from "./components/settingsPanel.js";
+import { getState, notify, setState } from "./state.js";
+const SLOW_AFTER_MS = 4000; // after this long we tell the person we are still working
+async function runEstimate(choice) {
+    try {
+        setState({ estimate: { status: "ready", data: await predict(choice) } });
+    }
+    catch (err) {
+        const message = userMessage(err);
+        setState({ estimate: { status: "error", message } });
+        notify("fail", message);
+    }
+}
+async function runCatalog({ game: _game, ...machine }) {
+    try {
+        setState({ catalog: { status: "ready", data: await getCatalog(machine) } });
+    }
+    catch {
+        setState({ catalog: { status: "error", message: "Could not load the games list." } });
+    }
+}
+// An extra: if it fails, the section is hidden (or says why) and the rest of the page is unaffected.
+async function runSettings({ gpu, cpu, game }) {
+    const request = { gpu, cpu, game };
+    try {
+        const answer = await getSettings(request);
+        if (!isConsistent(answer)) {
+            setState({ settings: { status: "hidden" } });
+            return;
+        }
+        // The table is only needed when nothing passes; if it cannot be loaded, the card is shown without it.
+        const options = answer.status === "no_solution" ? await getSettingOptions(request).catch(() => []) : [];
+        setState({ settings: { status: "ready", data: { answer, options } } });
+    }
+    catch (err) {
+        setState({
+            settings: hasNoPerformanceData(err)
+                ? { status: "error", message: userMessage(err) }
+                : { status: "hidden" },
+        });
+    }
+}
+/** All three start at once. The button stays busy until all finish, so old answers can't overwrite new ones. */
+export async function runAll(choice) {
+    setState({
+        busy: true, slow: false, lastChoice: choice,
+        estimate: { status: "loading" }, catalog: { status: "loading" }, settings: { status: "loading" },
+    });
+    const slowTimer = window.setTimeout(() => setState({ slow: true }), SLOW_AFTER_MS);
+    await Promise.all([runEstimate(choice), runCatalog(choice), runSettings(choice)]);
+    window.clearTimeout(slowTimer);
+    setState({ busy: false, slow: false });
+}
+/** "Try again": repeat the last choice. */
+export function retry() {
+    const { lastChoice, busy } = getState();
+    if (lastChoice && !busy)
+        void runAll(lastChoice);
+}

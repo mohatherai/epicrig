@@ -1,0 +1,27 @@
+# secrets
+.env
+.env.*
+
+# generated
+__pycache__/
+*.pyc
+node_modules/
+.venv/
+venv/
+
+# old work and backups
+_archive/
+backup_*/
+
+# big data, not needed to run the site
+data/raw/
+data/processed/*dedup*
+
+# editor and OS files
+.vscode/
+Thumbs.db
+
+
+
+# database scripts with server names
+db/

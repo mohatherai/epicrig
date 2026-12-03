@@ -1,0 +1,11 @@
+# Use the SAME environment (and scikit-learn version) that trained the model:
+# the .joblib files only load reliably with the version that saved them.
+numpy
+pandas
+scikit-learn
+joblib
+fastapi
+uvicorn
+pyodbc
+python-dotenv
+matplotlib==3.10.8

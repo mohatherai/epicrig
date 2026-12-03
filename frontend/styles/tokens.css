@@ -1,0 +1,90 @@
+/* EpicRig design tokens. The ONLY file with colour values, sizes, spacing and timings.
+   Every other stylesheet reads these variables. */
+:root {
+  color-scheme: dark;
+
+  /* ---- colour: green-tinted layers (edge is used thinly: top bar, footer, field wells) ---- */
+  --edge: #0B0F0D;
+  --surface-1: #14201A;
+  --surface-2: #1C2C23;
+  --surface-3: #263A2E;
+  --text: #F2F5EC;
+  --muted: #A9B6AC;
+
+  /* ---- colour: three accents, each with one fixed role ---- */
+  --lime: #C6F432;                 /* the main action, and a good result */
+  --amber: #F2B84B;                /* notes and warnings */
+  --coral: #FF7F6E;                /* fails 30 FPS, no solution, errors */
+  --on-lime: var(--edge);
+
+  /* ---- colour: derived (no new hues) ---- */
+  --line: color-mix(in srgb, var(--text) 14%, transparent);
+  --line-strong: color-mix(in srgb, var(--text) 30%, transparent);
+  --lime-soft: color-mix(in srgb, var(--lime) 14%, transparent);
+  --lime-hover: color-mix(in srgb, var(--lime) 80%, var(--text));
+  --scrim: color-mix(in srgb, var(--edge) 94%, transparent);
+  --shadow-ink: var(--edge);
+
+  /* ---- colour: dark-green panels for games without art (start, end); each game gets its own ---- */
+  --panel-0-a: #263A2E;  --panel-0-b: #14201A;
+  --panel-1-a: #1F4A33;  --panel-1-b: #0C1712;
+  --panel-2-a: #3A4A1C;  --panel-2-b: #111A0C;
+  --panel-3-a: #14463F;  --panel-3-b: #0A1514;
+  --panel-4-a: #2C3F2A;  --panel-4-b: #0E1A14;
+
+  /* ---- type: Anton for headlines only, Inter for everything else; five sizes ---- */
+  --font-display: "Anton", "Anton Fallback", Impact, "Arial Narrow Bold", sans-serif;
+  --font-body: "Inter", "Inter Fallback", system-ui, "Segoe UI", sans-serif;
+  --fs-1: 0.8125rem;               /* labels, captions, badges */
+  --fs-2: 1rem;                    /* body */
+  --fs-3: 1.375rem;                /* lead text, card figures */
+  --fs-4: clamp(2rem, 4.5vw, 3rem);          /* section headings, big figures */
+  --fs-5: clamp(2.75rem, 6.6vw, 5.25rem);       /* hero headline, result figure */
+  --fw-regular: 400;
+  --fw-semibold: 600;
+  --fw-heavy: 800;
+  --lh-tight: 1;
+  --lh-body: 1.6;
+
+  /* ---- space: 8 px steps ---- */
+  --s-1: 0.5rem;
+  --s-2: 1rem;
+  --s-3: 1.5rem;
+  --s-4: 2rem;
+  --s-5: 3rem;
+  --s-6: 4rem;
+  --s-7: 6rem;
+  --tap: 2.75rem;                  /* smallest touch target: 44 px */
+  --wrap: 75rem;
+  --gutter: clamp(1rem, 4vw, 2rem);
+
+  /* ---- shape, depth, border ---- */
+  --r-1: 0.5rem;
+  --r-2: 1rem;
+  --r-3: 1.5rem;
+  --r-pill: 999px;
+  --border: 1px solid var(--line);
+  --shadow-1: 0 1px 2px color-mix(in srgb, var(--shadow-ink) 40%, transparent);
+  --shadow-2: 0 10px 30px color-mix(in srgb, var(--shadow-ink) 45%, transparent);
+  --shadow-3: 0 24px 64px color-mix(in srgb, var(--shadow-ink) 55%, transparent);
+  --glow-1: 0 0 0 1px color-mix(in srgb, var(--lime) 55%, transparent),
+            0 0 28px color-mix(in srgb, var(--lime) 22%, transparent);
+
+  /* ---- motion: one curve; UI 150-300 ms, hero up to 600 ms ---- */
+  --ease: cubic-bezier(0.22, 0.8, 0.24, 1);
+  --dur-1: 150ms;
+  --dur-2: 220ms;
+  --dur-3: 300ms;
+  --dur-hero: 600ms;
+  --stagger: 60ms;
+
+  /* ---- layers ---- */
+  --z-topbar: 20;
+  --z-toast: 40;
+  --z-skip: 50;
+
+  /* ---- textures (cheap CSS, no image files) ---- */
+  --grid-lines: linear-gradient(color-mix(in srgb, var(--text) 4%, transparent) 1px, transparent 1px),
+                linear-gradient(90deg, color-mix(in srgb, var(--text) 4%, transparent) 1px, transparent 1px);
+  --noise: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='2' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 1 0 0 0 0 1 0 0 0 0 1 0 0 0 .6 0'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+}
