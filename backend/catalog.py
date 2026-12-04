@@ -23,14 +23,19 @@ def build_catalog(gpu, cpu, resolution, setting):
     except Exception as error:
         raise ConnectionError("Could not read the games table.") from error
 
+    # One batch for every game the model knows (same numbers as one predict() per game).
+    known = [game["game_key"] for game in games if game["game_key"] in services.GAMES]
+    estimates = dict(zip(known, services.predict_many(
+        gpu, cpu, [(key, resolution, setting) for key in known])))
+
     cards = []
     warnings = {}                                    # a dict keeps order and drops repeats
     for game in games:
         card = {field: game[field] for field in INFO_FIELDS}
         card.update({field: None for field in ESTIMATE_FIELDS})
         card["status"] = "no_estimate"
-        if game["game_key"] in services.GAMES:       # the same check predict() makes
-            result = services.predict(gpu, cpu, game["game_key"], resolution, setting)
+        if game["game_key"] in estimates:
+            result = estimates[game["game_key"]]
             card.update({field: result[field] for field in ESTIMATE_FIELDS})
             card["status"] = "ok"
             warnings.update(dict.fromkeys(result["warnings"]))

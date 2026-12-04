@@ -159,3 +159,66 @@ def predict(gpu, cpu, game, resolution, setting):
         "fps_low": int(round(low)), "fps_mid": int(round(mid)), "fps_high": int(round(high)),
         "verdict": code, "verdict_label": label, "warnings": warnings,
     }
+
+
+def predict_many(gpu, cpu, combos):
+    """Same answer as predict(), for one GPU + CPU and many (game, resolution, setting) at once.
+
+    The slow part of predict() is a fixed cost per call (pandas + sklearn), so the rows go through
+    the preprocessor and the model together, once. Returns a list of the same dicts predict() returns,
+    in the same order. predict() stays as it is; tests compare the two for equal results.
+    Raises ValueError for the first bad name, with the same messages as predict().
+    """
+    combos = list(combos)
+    if not combos:
+        return []
+    if gpu not in GPU_SPECS:
+        raise ValueError(f"Unknown GPU: {gpu!r}")
+    if cpu not in CPU_SPECS:
+        raise ValueError(f"Unknown CPU: {cpu!r}")
+    for game, resolution, setting in combos:
+        if game not in GAMES:
+            raise ValueError(f"Unknown game: {game!r}")
+        if resolution not in RESOLUTIONS:
+            raise ValueError(f"Unsupported resolution: {resolution!r}")
+        if setting not in SETTINGS:
+            raise ValueError(f"Unsupported setting: {setting!r}")
+
+    hardware = {**GPU_SPECS[gpu], **CPU_SPECS[cpu]}
+    rows = [{**hardware, "GameName": game, "GameSetting": setting, "GameResolution": resolution}
+            for game, resolution, setting in combos]
+    d = add_structural_flags(pd.DataFrame(rows))
+    d[COLS["cat_cols"]] = d[COLS["cat_cols"]].astype(object)
+    preds = model.predict(preprocessor.transform(d[INPUT_COLS]))             # log1p(FPS), one per row
+
+    integrated = _is_integrated(gpu)
+    results = []
+    for (game, resolution, _setting), pred in zip(combos, preds):
+        pred = float(pred)
+        lo_off, hi_off = _range_offsets(game, integrated)
+        shift = min(max(_bias(game, integrated, resolution), lo_off), hi_off)
+        low = max(float(np.expm1(pred + lo_off)), 0.0)
+        mid = max(float(np.expm1(pred + shift)), 0.0)
+        high = max(float(np.expm1(pred + hi_off)), 0.0)
+        code, label = _verdict(low, mid)
+
+        warnings = ["This is an estimate from similar devices, not a measurement."]
+        n = int(GPU_MEASUREMENTS.get(gpu, 0))
+        if n < FEW_MEASUREMENTS:
+            warnings.append(f"Only {n} measurements for this graphics card in our data: "
+                            "treat the range with extra caution.")
+        if integrated:
+            warnings.append("Integrated graphics are underrepresented in our data, "
+                            "so the estimate is less certain.")
+            warnings.append(SHARED_MEMORY_NOTE)
+        flagged = RELIABILITY["flagged"] if RELIABILITY else {}
+        if game in flagged:
+            warnings.append(f"Estimates for {flagged[game]} are less reliable in our data.")
+        if game == "minecraft":
+            warnings.append("Estimates for Minecraft are less reliable.")
+
+        results.append({
+            "fps_low": int(round(low)), "fps_mid": int(round(mid)), "fps_high": int(round(high)),
+            "verdict": code, "verdict_label": label, "warnings": warnings,
+        })
+    return results

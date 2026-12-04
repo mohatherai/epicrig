@@ -114,6 +114,18 @@ def pso(fit, game, hw):
     return float(R), float(S)
 
 
+@lru_cache(maxsize=1024)
+def _website_estimates(gpu, cpu, game):
+    """The website's estimate for all 12 menu options, {(resolution, level): result}.
+
+    Same numbers as 12 calls of services.predict, computed in one batch and remembered (bounded).
+    Read-only: do not change the results. /api/settings and the option table both need them.
+    """
+    combos = [(game, resolution, name) for resolution in RESOLUTIONS for name in LEVELS]
+    results = services.predict_many(gpu, cpu, combos)
+    return {(resolution, name): result for (_, resolution, name), result in zip(combos, results)}
+
+
 def website_options(gpu, cpu, game):
     """The menu options whose low end on the website is 30 FPS or more: {(resolution, level): low}.
 
@@ -121,9 +133,10 @@ def website_options(gpu, cpu, game):
     exactly when the unrounded low end is at least 30.
     """
     good = {}
+    estimates = _website_estimates(gpu, cpu, game)
     for resolution in RESOLUTIONS:
         for name in LEVELS:
-            estimate = services.predict(gpu, cpu, game, resolution, name)
+            estimate = estimates[resolution, name]
             if estimate["verdict"] in ("smooth", "playable"):
                 good[resolution, name] = estimate["fps_low"]
     return good
@@ -155,6 +168,7 @@ def option_table(gpu, cpu, game):
     if game not in services.GAMES or game not in main_fit["game_difficulty"]:
         raise ValueError(f"Unknown game: {game!r}")
     good = website_options(gpu, cpu, game)
+    estimates = _website_estimates(gpu, cpu, game)
     rows = []
     for resolution in RESOLUTIONS:
         for level, name in enumerate(LEVELS):
@@ -162,7 +176,7 @@ def option_table(gpu, cpu, game):
             rows.append({
                 "resolution": resolution, "setting": name,
                 "equation_low_fps": round(low, 1), "equation_ok": low >= TARGET_FPS,
-                "website_low_fps": services.predict(gpu, cpu, game, resolution, name)["fps_low"],
+                "website_low_fps": estimates[resolution, name]["fps_low"],
                 "website_ok": (resolution, name) in good,
             })
     return rows
@@ -221,3 +235,12 @@ def best_settings(gpu, cpu, game):
         "fits_total": len(fits),
         "notes": notes,
     }
+
+
+# ---- Cached versions used by the routes --------------------------------------
+# The same (gpu, cpu, game) always gives the same answer, so we remember it.
+# Bounded: after CACHE_SIZE different inputs the least recently used one is dropped,
+# so memory cannot grow forever (a few KB per entry). Errors (ValueError) are not cached.
+CACHE_SIZE = 1024
+best_settings_cached = lru_cache(maxsize=CACHE_SIZE)(best_settings)
+option_table_cached = lru_cache(maxsize=CACHE_SIZE)(option_table)

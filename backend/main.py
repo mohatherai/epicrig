@@ -93,7 +93,7 @@ def best_settings(req: SettingsRequest):
         logging.getLogger("uvicorn.error").exception("Could not load the settings optimizer")
         raise unavailable
     try:
-        return optimizer.best_settings(req.gpu, req.cpu, req.game)
+        return optimizer.best_settings_cached(req.gpu, req.cpu, req.game)
     except ValueError as e:                      # unknown name, or no figures for this hardware
         raise HTTPException(status_code=422, detail=str(e))
 
@@ -109,7 +109,7 @@ def setting_options(req: SettingsRequest):
         logging.getLogger("uvicorn.error").exception("Could not load the settings optimizer")
         raise unavailable
     try:
-        return optimizer.option_table(req.gpu, req.cpu, req.game)
+        return optimizer.option_table_cached(req.gpu, req.cpu, req.game)
     except ValueError as e:
         raise HTTPException(status_code=422, detail=str(e))
 
