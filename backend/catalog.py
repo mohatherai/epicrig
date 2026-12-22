@@ -3,12 +3,20 @@ from backend import services
 from backend.db import list_games
 
 # None = no estimate
-SORT_ORDER = {"smooth": 0, "playable": 1, "borderline": 2, "poor": 3, None: 4}
-INFO_FIELDS = ["game_key", "display_name", "release_year", "genre", "description", "age_rating"]
-ESTIMATE_FIELDS = ["fps_low", "fps_mid", "fps_high", "verdict", "verdict_label"]
+SORT_ORDER = {"smooth": 0, "playable": 1, "borderline": 2, "unknown": 3, "poor": 4, None: 5}
+INFO_FIELDS = ["game_key", "display_name", "description", "age_rating"]
+ESTIMATE_FIELDS = ["fps_low", "fps_mid", "fps_high", "verdict", "verdict_label",
+                   "sample_count", "confidence", "estimate_label", "ram_warning"]
 
 
-def build_catalog(gpu, cpu, resolution, setting):
+def game_details(row):
+    """A site_games row under the API's names. The year is the one on Steam. The genre is marked unreliable:
+    Steam's primary genre is "Action" for every game that has one."""
+    return {**{field: row[field] for field in INFO_FIELDS},
+            "steam_release_year": row["release_year"], "genre": row["genre"], "genre_reliable": False}
+
+
+def build_catalog(gpu, cpu, resolution, setting, ram_gb=None):
     """Return {"cards": [...], "warnings": [...]}, best games first.
 
     Raises ValueError for a bad choice and ConnectionError if the database fails.
@@ -26,12 +34,12 @@ def build_catalog(gpu, cpu, resolution, setting):
     # One batch for every game the model knows (same numbers as one predict() per game).
     known = [game["game_key"] for game in games if game["game_key"] in services.GAMES]
     estimates = dict(zip(known, services.predict_many(
-        gpu, cpu, [(key, resolution, setting) for key in known])))
+        gpu, cpu, [(key, resolution, setting) for key in known], ram_gb)))
 
     cards = []
     warnings = {}                                    # a dict keeps order and drops repeats
     for game in games:
-        card = {field: game[field] for field in INFO_FIELDS}
+        card = game_details(game)
         card.update({field: None for field in ESTIMATE_FIELDS})
         card["status"] = "no_estimate"
         if game["game_key"] in estimates:

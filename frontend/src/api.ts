@@ -1,8 +1,8 @@
 // Everything that talks to the server lives here, so the rest of the page never calls fetch().
 // Every failure becomes one ApiError, and userMessage() is the one place that words it.
 import type {
-  CatalogRequest, CatalogResponse, GameArt, OptionRow, Options, PredictRequest, PredictResponse,
-  SettingsRequest, SettingsResponse,
+  CatalogRequest, CatalogResponse, Confidence, GameArt, OptionRow, Options, PredictRequest, PredictResponse,
+  SettingsRequest, SettingsResponse, Verdict,
 } from "./types.js";
 
 const NETWORK_MESSAGE = "Could not reach the server. Is it running?";
@@ -26,8 +26,10 @@ async function request<T>(path: string, init: RequestInit | undefined, fallback:
     throw new ApiError("network", NETWORK_MESSAGE);
   }
   if (!res.ok) {
-    const body = (await res.json().catch(() => null)) as { detail?: unknown } | null;
-    throw new ApiError("http", fallback, typeof body?.detail === "string" ? body.detail : undefined);
+    const body = (await res.json().catch(() => null)) as { error?: { code?: string; message?: unknown } } | null;
+    const { code, message } = body?.error ?? {};
+    throw new ApiError("http", fallback,
+      code === "unknown_value" && typeof message === "string" ? message : undefined);
   }
   return (await res.json()) as T;
 }
@@ -38,24 +40,77 @@ const post = (body: object): RequestInit => ({
   body: JSON.stringify(body),
 });
 
-export const getOptions = () =>
-  request<Options>("/api/options", undefined, "Could not load options from the server.");
+// ---- /api/v1 (docs/API.md), turned into the shapes the components already use ----
+const V1 = "/api/v1";
 
-export const predict = (req: PredictRequest) =>
-  request<PredictResponse>("/api/predict", post(req), "Please check your choices.");
+interface ApiGame {
+  game_key: string; name: string; steam_release_year: number | null; genre: string | null; genre_reliable: boolean;
+  description: string | null; age_rating: string | null;
+}
+interface ApiResult {
+  game_key: string; game_name: string; fps_low: number; fps_mid: number; fps_high: number;
+  verdict: Verdict; verdict_label: string; confidence: Confidence; sample_count: number | null;
+  gpu_sample_count: number | null; label: string; model: "old" | "v2"; details: string[]; ram_note: string | null;
+}
+interface ApiPrediction { results: ApiResult[] }
+interface Named { items: { name: string }[] }
 
-export function getCatalog(req: CatalogRequest): Promise<CatalogResponse> {
-  const query = new URLSearchParams({
-    gpu: req.gpu, cpu: req.cpu, resolution: String(req.resolution), setting: req.setting,
+export async function getOptions(): Promise<Options> {
+  const failed = "Could not load options from the server.";
+  const [gpus, cpus, menu] = await Promise.all([
+    request<Named>(`${V1}/gpus?limit=1000`, undefined, failed),
+    request<Named>(`${V1}/cpus?limit=1000`, undefined, failed),
+    request<{ resolutions: number[]; settings: string[] }>(`${V1}/options`, undefined, failed),
+  ]);
+  // The games list needs the database.
+  const games = await request<{ games: ApiGame[] }>(`${V1}/games`, undefined, failed);
+  return {
+    gpus: gpus.items.map((g) => g.name).sort(),
+    cpus: cpus.items.map((c) => c.name).sort(),
+    games: games.games.map((g) => g.game_key).sort(),
+    resolutions: menu.resolutions,
+    settings: menu.settings,
+  };
+}
+
+const ask = (body: CatalogRequest | PredictRequest): Promise<ApiPrediction> =>
+  request<ApiPrediction>(`${V1}/predict`, post(body), "Please check your choices.");
+
+export async function predict(req: PredictRequest): Promise<PredictResponse> {
+  const r = (await ask(req)).results[0];
+  if (!r) throw new ApiError("http", "Please check your choices.");
+  return {
+    fps_low: r.fps_low, fps_mid: r.fps_mid, fps_high: r.fps_high, verdict: r.verdict,
+    verdict_label: r.verdict_label, warnings: r.details, sample_count: r.sample_count,
+    gpu_sample_count: r.gpu_sample_count, confidence: r.confidence, estimate_label: r.label,
+    model: r.model, ram_warning: r.ram_note, is_estimate: true,
+  };
+}
+
+export async function getCatalog(req: CatalogRequest): Promise<CatalogResponse> {
+  const [prediction, list] = await Promise.all([
+    ask(req),
+    request<{ games: ApiGame[] }>(`${V1}/games`, undefined, "Could not load the games catalog."),
+  ]);
+  const info = new Map(list.games.map((g) => [g.game_key, g]));
+  const cards = prediction.results.map((r) => {
+    const game = info.get(r.game_key);
+    return {
+      game_key: r.game_key, display_name: r.game_name, steam_release_year: game?.steam_release_year ?? null,
+      genre: game?.genre ?? null, genre_reliable: game?.genre_reliable ?? false, description: game?.description ?? null, age_rating: game?.age_rating ?? null,
+      status: "ok" as const, fps_low: r.fps_low, fps_mid: r.fps_mid, fps_high: r.fps_high, verdict: r.verdict,
+      verdict_label: r.verdict_label, sample_count: r.sample_count, confidence: r.confidence,
+      estimate_label: r.label, ram_warning: r.ram_note,
+    };
   });
-  return request<CatalogResponse>(`/api/catalog?${query}`, undefined, "Could not load the games catalog.");
+  return { cards, warnings: [...new Set(prediction.results.flatMap((r) => r.details))] };
 }
 
 export const getSettings = (req: SettingsRequest) =>
-  request<SettingsResponse>("/api/settings", post(req), "Could not load the best settings.");
+  request<SettingsResponse>(`${V1}/settings`, post(req), "Could not load the best settings.");
 
 export const getSettingOptions = (req: SettingsRequest) =>
-  request<OptionRow[]>("/api/settings/options", post(req), "Could not load the option table.");
+  request<OptionRow[]>(`${V1}/settings/options`, post(req), "Could not load the option table.");
 
 // The pictures are an extra: if the file is missing, every card simply shows its placeholder.
 export async function getGameArt(): Promise<GameArt> {

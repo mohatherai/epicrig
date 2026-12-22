@@ -18,7 +18,8 @@ async function request(path, init, fallback) {
     }
     if (!res.ok) {
         const body = (await res.json().catch(() => null));
-        throw new ApiError("http", fallback, typeof body?.detail === "string" ? body.detail : undefined);
+        const { code, message } = body?.error ?? {};
+        throw new ApiError("http", fallback, code === "unknown_value" && typeof message === "string" ? message : undefined);
     }
     return (await res.json());
 }
@@ -27,16 +28,57 @@ const post = (body) => ({
     headers: { "Content-Type": "application/json" },
     body: JSON.stringify(body),
 });
-export const getOptions = () => request("/api/options", undefined, "Could not load options from the server.");
-export const predict = (req) => request("/api/predict", post(req), "Please check your choices.");
-export function getCatalog(req) {
-    const query = new URLSearchParams({
-        gpu: req.gpu, cpu: req.cpu, resolution: String(req.resolution), setting: req.setting,
-    });
-    return request(`/api/catalog?${query}`, undefined, "Could not load the games catalog.");
+// ---- /api/v1 (docs/API.md), turned into the shapes the components already use ----
+const V1 = "/api/v1";
+export async function getOptions() {
+    const failed = "Could not load options from the server.";
+    const [gpus, cpus, menu] = await Promise.all([
+        request(`${V1}/gpus?limit=1000`, undefined, failed),
+        request(`${V1}/cpus?limit=1000`, undefined, failed),
+        request(`${V1}/options`, undefined, failed),
+    ]);
+    // The games list needs the database.
+    const games = await request(`${V1}/games`, undefined, failed);
+    return {
+        gpus: gpus.items.map((g) => g.name).sort(),
+        cpus: cpus.items.map((c) => c.name).sort(),
+        games: games.games.map((g) => g.game_key).sort(),
+        resolutions: menu.resolutions,
+        settings: menu.settings,
+    };
 }
-export const getSettings = (req) => request("/api/settings", post(req), "Could not load the best settings.");
-export const getSettingOptions = (req) => request("/api/settings/options", post(req), "Could not load the option table.");
+const ask = (body) => request(`${V1}/predict`, post(body), "Please check your choices.");
+export async function predict(req) {
+    const r = (await ask(req)).results[0];
+    if (!r)
+        throw new ApiError("http", "Please check your choices.");
+    return {
+        fps_low: r.fps_low, fps_mid: r.fps_mid, fps_high: r.fps_high, verdict: r.verdict,
+        verdict_label: r.verdict_label, warnings: r.details, sample_count: r.sample_count,
+        gpu_sample_count: r.gpu_sample_count, confidence: r.confidence, estimate_label: r.label,
+        model: r.model, ram_warning: r.ram_note, is_estimate: true,
+    };
+}
+export async function getCatalog(req) {
+    const [prediction, list] = await Promise.all([
+        ask(req),
+        request(`${V1}/games`, undefined, "Could not load the games catalog."),
+    ]);
+    const info = new Map(list.games.map((g) => [g.game_key, g]));
+    const cards = prediction.results.map((r) => {
+        const game = info.get(r.game_key);
+        return {
+            game_key: r.game_key, display_name: r.game_name, steam_release_year: game?.steam_release_year ?? null,
+            genre: game?.genre ?? null, genre_reliable: game?.genre_reliable ?? false, description: game?.description ?? null, age_rating: game?.age_rating ?? null,
+            status: "ok", fps_low: r.fps_low, fps_mid: r.fps_mid, fps_high: r.fps_high, verdict: r.verdict,
+            verdict_label: r.verdict_label, sample_count: r.sample_count, confidence: r.confidence,
+            estimate_label: r.label, ram_warning: r.ram_note,
+        };
+    });
+    return { cards, warnings: [...new Set(prediction.results.flatMap((r) => r.details))] };
+}
+export const getSettings = (req) => request(`${V1}/settings`, post(req), "Could not load the best settings.");
+export const getSettingOptions = (req) => request(`${V1}/settings/options`, post(req), "Could not load the option table.");
 // The pictures are an extra: if the file is missing, every card simply shows its placeholder.
 export async function getGameArt() {
     try {

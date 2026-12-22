@@ -3,6 +3,7 @@ const VERDICT_TONE = {
     smooth: "good",
     playable: "good",
     borderline: "warn",
+    unknown: "neutral",
     poor: "fail",
 };
 export const verdictTone = (verdict) => VERDICT_TONE[verdict];

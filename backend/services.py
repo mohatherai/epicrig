@@ -5,6 +5,7 @@ we build lookup tables (GPU name -> specs, CPU name -> specs) from the cleaned d
 and assemble the row ourselves before calling the saved pipeline.
 """
 import json
+import math
 import re
 import sys
 from pathlib import Path
@@ -16,6 +17,7 @@ import pandas as pd
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT))                       # so `src` can be imported
 from src.features import add_structural_flags       # noqa: E402
+from backend import evidence, model_v2                # noqa: E402
 
 MODELS = ROOT / "models"
 PROCESSED = ROOT / "data" / "processed"
@@ -39,6 +41,12 @@ def _spec_table(df, name_col, prefix):
 
 GPU_SPECS = _spec_table(_agg, "GpuName", "Gpu")
 CPU_SPECS = _spec_table(_agg, "CpuName", "Cpu")
+# Laptop CPUs that are not in the FPS data, described by their published specs (see the file's note).
+_LAPTOP = json.loads((MODELS / "laptop_cpus.json").read_text()) if (MODELS / "laptop_cpus.json").exists() \
+    else {"cpus": {}, "widen_factor": 1.0}
+UNSEEN_CPUS = {name for name in _LAPTOP["cpus"] if name not in CPU_SPECS}
+CPU_SPECS.update({name: {k: (np.nan if v is None else v) for k, v in _LAPTOP["cpus"][name]["specs"].items()}
+                  for name in UNSEEN_CPUS})
 GPU_MEASUREMENTS = _agg.groupby("GpuName")["n"].sum().to_dict()   # how much data backs each GPU
 
 GAMES = sorted(_agg["GameName"].dropna().unique().tolist())
@@ -49,6 +57,8 @@ IGPU_PATTERN = "Intel HD|Intel UHD|Intel Iris|Vega"
 SHARED_MEMORY_NOTE = ("Integrated graphics share the computer's memory; real FPS depends on "
                       "RAM size and channels, which our data does not contain.")
 FEW_MEASUREMENTS = 20     # our choice: fewer measurements than this -> warn
+ENOUGH_SAMPLES = 5        # our choice: fewer trusted measurements of this exact setup -> "low"
+PLAYABLE_FPS, BORDERLINE_FPS = 30, 20
 
 
 # ---- optional calibration files ----
@@ -63,23 +73,51 @@ IGPU_LIST = _optional("igpu_names.json")
 GROUP_OFFSETS = _optional("range_offsets_by_group.json")
 BIAS = _optional("bias_corrections.json")
 RELIABILITY = _optional("game_reliability.json")
+# GPUs whose identity is not exact (memory type or clock differs): made by scripts/apply_gpu_decisions.py.
+_LOW = _optional("low_confidence_gpus.json") or {"names": [], "widen_factor": 1.0}
+LOW_CONFIDENCE = set(_LOW["names"])
+WIDEN = math.log(_LOW["widen_factor"])              # added to both ends of the range, in log space
+LOW_CONFIDENCE_NOTE = ("This graphics card was sold in versions with different memory or clocks: "
+                       "the range is widened.")
+UNSEEN_CPU_WIDEN = math.log(_LAPTOP["widen_factor"])
+NO_DATA_WIDEN = math.log(1.25)                      # no trusted rows for the GPU
+UNSEEN_CPU_NOTE = ("Our data has no measurements with this laptop processor; it is described by its "
+                   "published specs and the range is widened.")
+UNSEEN_CPU_NOTE_V2 = ("Our data has no measurements with this laptop processor; it is rated by a processor "
+                      "benchmark score and the range is widened.")
 
 
-def _is_integrated(gpu):
+def min_ram(game):
+    """The game's minimum RAM from its store page, or None."""
+    return _RAM["games"].get(game, {}).get("minimum")
+
+
+def is_integrated(gpu):
     if IGPU_LIST is None:
         return re.search(IGPU_PATTERN, gpu) is not None
     return gpu in IGPU_LIST["names"]
 
 
-def _range_offsets(game, integrated):
+def extra_widening(gpu, cpu):
+    """Extra log-space width for weak evidence. The two kinds of reason add up once each.
+
+    Sizes are judgement calls, not measured errors.
+    """
+    identity = WIDEN if gpu in LOW_CONFIDENCE else 0.0
+    unseen = max(UNSEEN_CPU_WIDEN if cpu in UNSEEN_CPUS else 0.0,
+                 NO_DATA_WIDEN if evidence.gpu_count(gpu) == 0 else 0.0)
+    return identity + unseen
+
+
+def _range_offsets(game, integrated, extra=0.0):
     """(low, high) added to the prediction in log space. Integrated: the wider of two ranges."""
     if GROUP_OFFSETS is None:
-        return OFFSETS["lo"], OFFSETS["hi"]
+        return OFFSETS["lo"] - extra, OFFSETS["hi"] + extra
     kind = GROUP_OFFSETS["integrated" if integrated else "dedicated"]
     picks = [GROUP_OFFSETS["games"].get(game, kind)] + ([kind] if integrated else [])
     # Never narrower than the old range: saying "it runs" when it does not is the worse error.
-    return (min([OFFSETS["lo"]] + [p["lo"] for p in picks]),
-            max([OFFSETS["hi"]] + [p["hi"] for p in picks]))
+    return (min([OFFSETS["lo"]] + [p["lo"] for p in picks]) - extra,
+            max([OFFSETS["hi"]] + [p["hi"] for p in picks]) + extra)
 
 
 def _bias(game, integrated, resolution):
@@ -101,81 +139,69 @@ def get_options():
     }
 
 
-def _verdict(low, mid):
-    """Our rule (not validated): judge by the LOWER end of the range, to be cautious."""
+def _verdict(low, high, weak=False):
+    """Our rule (not validated): judged by the lower end of the range, to be cautious.
+
+    weak = integrated graphics or no trusted measurements of the card: "not playable" is then
+    said only when the whole range is below BORDERLINE_FPS; otherwise the answer is "unknown".
+    """
     if low >= 60:
         return "smooth", "Smooth (60+ FPS expected)"
-    if low >= 30:
+    if low >= PLAYABLE_FPS:
         return "playable", "Playable (30+ FPS expected)"
-    if mid >= 30:
+    if low >= BORDERLINE_FPS:
         return "borderline", "Borderline (may drop below 30 FPS)"
-    return "poor", "Likely poor (under 30 FPS)"
+    if weak and high >= BORDERLINE_FPS:
+        return "unknown", "Unknown - not enough data"
+    return "poor", "Likely not playable (low end under 20 FPS)"
 
 
-def predict(gpu, cpu, game, resolution, setting):
-    """Return an estimated FPS range for one device + game + resolution + setting."""
+def _evidence_fields(gpu, cpu, game, resolution, setting, integrated):
+    """Sample counts, confidence and label. Confidence never goes above "medium":
+    nothing here has been checked on a real laptop."""
+    exact = evidence.exact_count(gpu, game, resolution, setting)
+    total = evidence.gpu_count(gpu)
+    weak = integrated or gpu in LOW_CONFIDENCE or cpu in UNSEEN_CPUS or total == 0
+    confidence = "medium" if not weak and exact is not None and exact >= ENOUGH_SAMPLES else "low"
+    return {"sample_count": exact, "gpu_sample_count": total, "confidence": confidence,
+            "estimate_label": "Estimate, not measured" if weak else "Estimate"}
+
+
+_RAM = _optional("game_ram.json") or {"games": {}}
+
+
+def _ram_warning(game, ram_gb):
+    """A rule from the store page, not a measured effect: the model knows nothing about RAM."""
+    minimum = _RAM["games"].get(game, {}).get("minimum")
+    if ram_gb is None or not minimum or ram_gb >= minimum:
+        return None
+    return (f"Below the game's minimum RAM ({minimum:g} GB). This is a rule from its store page, "
+            "not a measured effect; the FPS range does not account for it.")
+
+
+def _check_names(gpu, cpu):
     if gpu not in GPU_SPECS:
         raise ValueError(f"Unknown GPU: {gpu!r}")
     if cpu not in CPU_SPECS:
         raise ValueError(f"Unknown CPU: {cpu!r}")
-    if game not in GAMES:
-        raise ValueError(f"Unknown game: {game!r}")
-    if resolution not in RESOLUTIONS:
-        raise ValueError(f"Unsupported resolution: {resolution!r}")
-    if setting not in SETTINGS:
-        raise ValueError(f"Unsupported setting: {setting!r}")
-
-    row = {**GPU_SPECS[gpu], **CPU_SPECS[cpu],
-           "GameName": game, "GameSetting": setting, "GameResolution": resolution}
-    d = add_structural_flags(pd.DataFrame([row]))                 # same step as training
-    d[COLS["cat_cols"]] = d[COLS["cat_cols"]].astype(object)      # same as notebook 03
-    pred = float(model.predict(preprocessor.transform(d[INPUT_COLS]))[0])   # log1p(FPS)
-
-    integrated = _is_integrated(gpu)
-    lo_off, hi_off = _range_offsets(game, integrated)
-    # the correction stays inside the range
-    shift = min(max(_bias(game, integrated, resolution), lo_off), hi_off)
-    low = max(float(np.expm1(pred + lo_off)), 0.0)
-    mid = max(float(np.expm1(pred + shift)), 0.0)
-    high = max(float(np.expm1(pred + hi_off)), 0.0)
-    code, label = _verdict(low, mid)
-
-    warnings = ["This is an estimate from similar devices, not a measurement."]
-    n = int(GPU_MEASUREMENTS.get(gpu, 0))
-    if n < FEW_MEASUREMENTS:
-        warnings.append(f"Only {n} measurements for this graphics card in our data: "
-                        "treat the range with extra caution.")
-    if integrated:
-        warnings.append("Integrated graphics are underrepresented in our data, "
-                        "so the estimate is less certain.")
-        warnings.append(SHARED_MEMORY_NOTE)
-    flagged = RELIABILITY["flagged"] if RELIABILITY else {}
-    if game in flagged:
-        warnings.append(f"Estimates for {flagged[game]} are less reliable in our data.")
-    if game == "minecraft":
-        warnings.append("Estimates for Minecraft are less reliable.")
-
-    return {
-        "fps_low": int(round(low)), "fps_mid": int(round(mid)), "fps_high": int(round(high)),
-        "verdict": code, "verdict_label": label, "warnings": warnings,
-    }
 
 
-def predict_many(gpu, cpu, combos):
-    """Same answer as predict(), for one GPU + CPU and many (game, resolution, setting) at once.
+def predict(gpu, cpu, game, resolution, setting, ram_gb=None):
+    """Return an estimated FPS range for one device + game + resolution + setting."""
+    return predict_many(gpu, cpu, [(game, resolution, setting)], ram_gb)[0]
 
-    The slow part of predict() is a fixed cost per call (pandas + sklearn), so the rows go through
-    the preprocessor and the model together, once. Returns a list of the same dicts predict() returns,
-    in the same order. predict() stays as it is; tests compare the two for equal results.
-    Raises ValueError for the first bad name, with the same messages as predict().
+
+def predict_many(gpu, cpu, combos, ram_gb=None):
+    """One GPU + CPU and many (game, resolution, setting) at once, in the same order.
+
+    The slow part is a fixed cost per call (pandas + sklearn), so the rows go through
+    the preprocessor and the model together, once.
+    Raises ValueError for the first bad name or choice.
     """
     combos = list(combos)
     if not combos:
         return []
-    if gpu not in GPU_SPECS:
-        raise ValueError(f"Unknown GPU: {gpu!r}")
-    if cpu not in CPU_SPECS:
-        raise ValueError(f"Unknown CPU: {cpu!r}")
+    _check_names(gpu, cpu)
     for game, resolution, setting in combos:
         if game not in GAMES:
             raise ValueError(f"Unknown game: {game!r}")
@@ -184,34 +210,55 @@ def predict_many(gpu, cpu, combos):
         if setting not in SETTINGS:
             raise ValueError(f"Unsupported setting: {setting!r}")
 
-    hardware = {**GPU_SPECS[gpu], **CPU_SPECS[cpu]}
-    rows = [{**hardware, "GameName": game, "GameSetting": setting, "GameResolution": resolution}
-            for game, resolution, setting in combos]
-    d = add_structural_flags(pd.DataFrame(rows))
-    d[COLS["cat_cols"]] = d[COLS["cat_cols"]].astype(object)
-    preds = model.predict(preprocessor.transform(d[INPUT_COLS]))             # log1p(FPS), one per row
+    integrated = is_integrated(gpu)
+    use_v2 = model_v2.ENABLED and model_v2.usable(gpu, cpu)
+    if use_v2:
+        preds = model_v2.predict(gpu, cpu, combos, integrated)              # (low, middle, high)
+    else:
+        hardware = {**GPU_SPECS[gpu], **CPU_SPECS[cpu]}
+        rows = [{**hardware, "GameName": game, "GameSetting": setting, "GameResolution": resolution}
+                for game, resolution, setting in combos]
+        d = add_structural_flags(pd.DataFrame(rows))                          # same step as training
+        d[COLS["cat_cols"]] = d[COLS["cat_cols"]].astype(object)              # same as notebook 03
+        preds = model.predict(preprocessor.transform(d[INPUT_COLS]))         # log1p(FPS), one per row
 
-    integrated = _is_integrated(gpu)
+    extra = extra_widening(gpu, cpu)
+    total = evidence.gpu_count(gpu)
     results = []
-    for (game, resolution, _setting), pred in zip(combos, preds):
-        pred = float(pred)
-        lo_off, hi_off = _range_offsets(game, integrated)
-        shift = min(max(_bias(game, integrated, resolution), lo_off), hi_off)
-        low = max(float(np.expm1(pred + lo_off)), 0.0)
-        mid = max(float(np.expm1(pred + shift)), 0.0)
-        high = max(float(np.expm1(pred + hi_off)), 0.0)
-        code, label = _verdict(low, mid)
+    for (game, resolution, setting), pred in zip(combos, preds):
+        if use_v2:
+            low_log, mid_log, high_log = (float(v) for v in pred)
+            low_log, high_log = low_log - extra, high_log + extra
+        else:
+            pred = float(pred)
+            lo_off, hi_off = _range_offsets(game, integrated, extra)
+            # the correction stays inside the range
+            shift = min(max(_bias(game, integrated, resolution), lo_off), hi_off)
+            low_log, mid_log, high_log = pred + lo_off, pred + shift, pred + hi_off
+        low = max(float(np.expm1(low_log)), 0.0)
+        mid = max(float(np.expm1(mid_log)), 0.0)
+        high = max(float(np.expm1(high_log)), 0.0)
+        code, label = _verdict(int(round(low)), int(round(high)), integrated or total == 0)
 
         warnings = ["This is an estimate from similar devices, not a measurement."]
-        n = int(GPU_MEASUREMENTS.get(gpu, 0))
-        if n < FEW_MEASUREMENTS:
-            warnings.append(f"Only {n} measurements for this graphics card in our data: "
+        if total is None:
+            warnings.append("Sample counts are unavailable right now: treat the range with extra caution.")
+        elif total == 0:
+            warnings.append("We have no trusted measurements for this graphics card: the range is widened.")
+        elif total < FEW_MEASUREMENTS:
+            warnings.append(f"Only {total} trusted measurements for this graphics card in our data: "
                             "treat the range with extra caution.")
+        if gpu in LOW_CONFIDENCE:
+            warnings.append(LOW_CONFIDENCE_NOTE)
+        if cpu in UNSEEN_CPUS:
+            warnings.append(UNSEEN_CPU_NOTE_V2 if use_v2 else UNSEEN_CPU_NOTE)
+        if model_v2.ENABLED and not use_v2:
+            warnings.append("No benchmark score for this hardware: the older model was used.")
         if integrated:
             warnings.append("Integrated graphics are underrepresented in our data, "
                             "so the estimate is less certain.")
             warnings.append(SHARED_MEMORY_NOTE)
-        flagged = RELIABILITY["flagged"] if RELIABILITY else {}
+        flagged = RELIABILITY["flagged"] if RELIABILITY and not use_v2 else {}
         if game in flagged:
             warnings.append(f"Estimates for {flagged[game]} are less reliable in our data.")
         if game == "minecraft":
@@ -220,5 +267,7 @@ def predict_many(gpu, cpu, combos):
         results.append({
             "fps_low": int(round(low)), "fps_mid": int(round(mid)), "fps_high": int(round(high)),
             "verdict": code, "verdict_label": label, "warnings": warnings,
+            "model": "v2" if use_v2 else "old", "ram_warning": _ram_warning(game, ram_gb),
+            **_evidence_fields(gpu, cpu, game, resolution, setting, integrated),
         })
     return results

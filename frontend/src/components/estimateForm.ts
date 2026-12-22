@@ -74,6 +74,7 @@ export function mountEstimateForm(onSubmit: (choice: PredictRequest) => void): E
       game: select("game").value,
       resolution: Number(select("resolution").value),
       setting: select("setting").value,
+      ...(select("ram").value ? { ram_gb: Number(select("ram").value) } : {}),
     });
   });
 

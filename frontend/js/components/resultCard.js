@@ -10,6 +10,7 @@ export function mountResultCard(onRetry) {
         errorText: byId("error-text"), status: byId("result-status"), slowNote: byId("slow-note"),
         range: byId("range"), verdict: byId("verdict"), fill: byId("fill"), tick30: byId("tick30"),
         tick60: byId("tick60"), scaleMax: byId("scale-max"), warnings: byId("warnings"),
+        evidence: byId("evidence"),
     };
     const views = {
         empty: node.empty, skeleton: node.skeleton, result: node.result, error: node.error,
@@ -31,7 +32,11 @@ export function mountResultCard(onRetry) {
         setVars(node.tick30, { "--left": `${percentOf(30, max)}%` });
         setVars(node.tick60, { "--left": `${percentOf(60, max)}%` });
         node.scaleMax.textContent = String(max);
-        fillList(node.warnings, r.warnings);
+        const counts = r.sample_count === null || r.gpu_sample_count === null
+            ? "sample count unavailable"
+            : `samples: ${r.sample_count} for this setup, ${r.gpu_sample_count} for this graphics card`;
+        node.evidence.textContent = `${r.estimate_label} · Confidence: ${r.confidence} · ${counts}`;
+        fillList(node.warnings, r.ram_warning ? [r.ram_warning, ...r.warnings] : r.warnings);
         node.warnings.querySelectorAll("li").forEach((item, i) => setVars(item, { "--i": String(i + 3) }));
         node.status.textContent = "Estimate ready.";
     }

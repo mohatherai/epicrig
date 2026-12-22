@@ -56,14 +56,18 @@ export function createGameCard(game, art, index) {
     // With no picture the panel shows the name large, so the heading stays only for screen readers.
     const hasArt = Boolean(art?.image);
     info.append(el("h3", hasArt ? "game-card__name" : "game-card__name sr-only", game.display_name));
-    // Genre and year only when the database has them: no placeholders.
-    const facts = [game.genre, game.release_year].filter((v) => v !== null && v !== "");
-    if (facts.length > 0)
-        info.append(el("p", "game-card__facts", facts.join(" · ")));
+    // The year on Steam, only when known. Genre is not shown: it is marked unreliable.
+    if (game.steam_release_year !== null) {
+        info.append(el("p", "game-card__facts", `On Steam: ${game.steam_release_year}`));
+    }
     if (game.status === "ok" && game.fps_low !== null && game.fps_high !== null && game.verdict !== null) {
         const range = el("p", "game-card__fps");
         countUp(range, [game.fps_low, game.fps_high], ([low, high]) => `${fpsRange(low ?? 0, high ?? 0)} FPS`);
         info.append(range, verdictBadge(game.verdict_label ?? "", game.verdict));
+        const samples = game.sample_count === null ? "samples unknown" : `samples: ${game.sample_count}`;
+        info.append(el("p", "game-card__facts", `${game.estimate_label} · ${game.confidence} confidence · ${samples}`));
+        if (game.ram_warning)
+            info.append(el("p", "game-card__facts", game.ram_warning));
     }
     else {
         info.append(el("p", "game-card__none", "No estimate for this game"));

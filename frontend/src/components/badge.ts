@@ -6,6 +6,7 @@ const VERDICT_TONE: Record<Verdict, Tone> = {
   smooth: "good",
   playable: "good",
   borderline: "warn",
+  unknown: "neutral",
   poor: "fail",
 };
 

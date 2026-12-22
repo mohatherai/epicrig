@@ -32,7 +32,7 @@ function optionTable(rows: OptionRow[]): HTMLElement {
     table.append(row);
   };
   const verdict = (fps: string, ok: boolean): [string, string] => [`${fps} FPS · ${ok ? "yes" : "no"}`, ok ? "yes" : "no"];
-  addRow("th", [["Option", ""], ["Equation low end", ""], ["Website low end", ""]]);
+  addRow("th", [["Option", ""], ["Settings model low end", ""], ["Website low end", ""]]);
   for (const o of rows) {
     addRow("td", [
       [`${o.resolution}p, ${levelLabel(o.setting)}`, ""],
@@ -46,12 +46,12 @@ function optionTable(rows: OptionRow[]): HTMLElement {
 function settingsCard({ answer: r, options }: SettingsView): HTMLElement {
   const none = r.status === "no_solution";
   const card = el("div", `card settings-card${none ? " settings-card--none" : ""}`);
-  const solved = !none && r.setting !== null && r.guaranteed_fps !== null;
+  const solved = !none && r.setting !== null && r.fps_low_estimate !== null;
   card.append(el("p", "figure", solved ? `${r.resolution}p, ${levelLabel(r.setting ?? "")}` : "No setting to recommend"));
-  if (solved && r.guaranteed_fps !== null) {
+  if (solved && r.fps_low_estimate !== null) {
     const cautious = el("p");
-    countUp(cautious, [r.guaranteed_fps], ([fps]) => `Cautious (low-end) estimate: ${(fps ?? 0).toFixed(1)} FPS`, 1);
-    card.append(cautious, el("p", "", `Equation low end: ${r.guaranteed_fps.toFixed(1)} FPS; website model low end: ${r.website_low_fps} FPS`));
+    countUp(cautious, [r.fps_low_estimate], ([fps]) => `Cautious (low-end) estimate: ${(fps ?? 0).toFixed(1)} FPS`, 1);
+    card.append(cautious, el("p", "", `Settings model low end: ${r.fps_low_estimate.toFixed(1)} FPS; website model low end: ${r.website_low_fps} FPS`));
   }
   card.append(badge(STATUS_LABELS[r.status], STATUS_TONES[r.status]));
   if (none && options.length > 0) {

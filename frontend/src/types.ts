@@ -2,7 +2,8 @@
 // plus the page's own state types. If the backend changes a field, change it here
 // first: the compiler then points to every place that needs updating.
 
-export type Verdict = "smooth" | "playable" | "borderline" | "poor";
+export type Verdict = "smooth" | "playable" | "borderline" | "unknown" | "poor";
+export type Confidence = "low" | "medium";
 
 export interface Options {
   gpus: string[];
@@ -18,6 +19,7 @@ export interface PredictRequest {
   game: string;
   resolution: number;
   setting: string;
+  ram_gb?: number;
 }
 
 // The catalog asks for every game, so it sends everything except the game.
@@ -32,14 +34,21 @@ export interface PredictResponse {
   verdict: Verdict;
   verdict_label: string;
   warnings: string[];
+  sample_count: number | null;       // trusted measurements of this exact setup; null = unknown
+  gpu_sample_count: number | null;
+  confidence: Confidence;
+  estimate_label: string;
+  model: "old" | "v2";
+  ram_warning: string | null;
   is_estimate: boolean;
 }
 
 export interface GameCard {
   game_key: string;
   display_name: string;
-  release_year: number | null;
+  steam_release_year: number | null;
   genre: string | null;
+  genre_reliable: boolean;
   description: string | null;
   age_rating: string | null;
   status: "ok" | "no_estimate";
@@ -48,6 +57,10 @@ export interface GameCard {
   fps_high: number | null;
   verdict: Verdict | null;
   verdict_label: string | null;
+  sample_count: number | null;
+  confidence: Confidence | null;
+  estimate_label: string | null;
+  ram_warning: string | null;
 }
 
 export interface CatalogResponse {
@@ -59,10 +72,10 @@ export interface SettingsResponse {
   status: "ok" | "approximate" | "no_solution";
   resolution: number | null;
   setting: string | null;
-  guaranteed_fps: number | null;
+  fps_low_estimate: number | null;
   middle_fps: number | null;
   website_low_fps: number | null;
-  pso_point: { resolution: number; setting: number; guaranteed_fps: number };
+  pso_point: { resolution: number; setting: number; fps_low_estimate: number };
   fits_agreeing: number;
   fits_total: number;
   notes: string[];
@@ -104,7 +117,7 @@ export interface SettingsView {
   options: OptionRow[];
 }
 
-export type Tone = "good" | "warn" | "fail";
+export type Tone = "good" | "warn" | "fail" | "neutral";
 
 export interface ToastMessage {
   id: number;

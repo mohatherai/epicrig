@@ -25,3 +25,14 @@ Thumbs.db
 
 # database scripts with server names
 db/
+
+data/raw/*passmark*
+
+# local match reports; they contain PassMark scores (do not publish)
+scratch/
+
+# cleaned data; some files are derived from PassMark (do not publish)
+data/clean/
+
+# model v2 holds PassMark scores (must not be published)
+models/v2/

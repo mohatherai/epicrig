@@ -1,7 +1,7 @@
 """Best settings for one laptop and game (the same idea as notebooks/PSO.ipynb).
 
 Find the resolution R and graphics level S with the best picture quality whose
-cautious (low-end) FPS is at least 30. The code calls that number "guaranteed"
+cautious (low-end) FPS is at least 30. The code calls that number the "low estimate"
 FPS; it is not a guarantee. A simple equation estimates the FPS and Particle
 Swarm Optimization (PSO) searches R 720..1440 and S 0..3; its point is returned
 separately. The recommended MENU option is the one with the highest
@@ -52,6 +52,7 @@ def _hardware(gpu, cpu):
         "cpu_clock": services.CPU_SPECS[cpu]["CpuTurboClock"] / 1000,
         "cpu_cores": services.CPU_SPECS[cpu]["CpuNumberOfCores"],
         "integrated": gpu in services.IGPU_LIST["names"],
+        "extra_widening": services.extra_widening(gpu, cpu),
     }
     # also catches NaN
     if not (hw["gpu_power"] > 0 and hw["cpu_clock"] > 0 and hw["cpu_cores"] > 0):
@@ -69,10 +70,11 @@ def equation_fps(fit, game, hw, R, S):
     return (fps_gpu ** -p["p"] + fps_cpu ** -p["p"]) ** (-1 / p["p"])     # the slower part wins
 
 
-def guaranteed_fps(fit, game, hw, R, S):
+def fps_low_estimate(fit, game, hw, R, S):
     """Cautious low-end FPS: the estimate minus a safety offset (wider for integrated GPUs)."""
     constants = load_constants()[1]
     offset = constants["offset_integrated" if hw["integrated"] else "offset_dedicated"]
+    offset -= hw.get("extra_widening", 0.0)       # same widening as the estimate range
     return np.expm1(np.log1p(equation_fps(fit, game, hw, R, S)) + offset)
 
 
@@ -83,7 +85,7 @@ def quality(R, S):
 
 def fitness(fit, game, hw, R, S):
     """Smaller is better: minus the quality, plus a huge penalty below 30 FPS."""
-    shortfall = np.maximum(0, (TARGET_FPS - guaranteed_fps(fit, game, hw, R, S)) / TARGET_FPS)
+    shortfall = np.maximum(0, (TARGET_FPS - fps_low_estimate(fit, game, hw, R, S)) / TARGET_FPS)
     return -quality(R, S) + PENALTY * shortfall
 
 
@@ -151,7 +153,7 @@ def menu_choice(fit, game, hw, website):
     allowed = []
     for (resolution, name), website_low in website.items():
         level = LEVELS.index(name)
-        low = float(guaranteed_fps(fit, game, hw, resolution, level))
+        low = float(fps_low_estimate(fit, game, hw, resolution, level))
         if low >= TARGET_FPS:                                            # no tolerance here
             allowed.append((quality(resolution, level), min(low, website_low), resolution, name))
     return max(allowed)[2:] if allowed else None
@@ -172,7 +174,7 @@ def option_table(gpu, cpu, game):
     rows = []
     for resolution in RESOLUTIONS:
         for level, name in enumerate(LEVELS):
-            low = float(guaranteed_fps(main_fit, game, hw, resolution, level))
+            low = float(fps_low_estimate(main_fit, game, hw, resolution, level))
             rows.append({
                 "resolution": resolution, "setting": name,
                 "equation_low_fps": round(low, 1), "equation_ok": low >= TARGET_FPS,
@@ -208,9 +210,9 @@ def best_settings(gpu, cpu, game):
         resolution, setting = choice
         website_low = website[resolution, setting]          # the number /api/predict shows
         level = LEVELS.index(setting)
-        low = float(guaranteed_fps(main_fit, game, hw, resolution, level))
+        low = float(fps_low_estimate(main_fit, game, hw, resolution, level))
         middle = float(equation_fps(main_fit, game, hw, resolution, level))
-        agreeing = sum(bool(guaranteed_fps(f, game, hw, resolution, level) >= TARGET_FPS)
+        agreeing = sum(bool(fps_low_estimate(f, game, hw, resolution, level) >= TARGET_FPS)
                        for f in fits)
         status = "ok" if agreeing == len(fits) else "approximate"
         if status == "approximate":
@@ -225,12 +227,12 @@ def best_settings(gpu, cpu, game):
         "status": status,
         "resolution": resolution if choice else None,
         "setting": setting if choice else None,
-        "guaranteed_fps": round(low, 1) if choice else None,
+        "fps_low_estimate": round(low, 1) if choice else None,
         "middle_fps": round(middle, 1) if choice else None,
         "website_low_fps": website_low,                   # low end from the website's own model
-        # if guaranteed_fps is below 30 here, PSO found no solution
+        # if fps_low_estimate is below 30 here, PSO found no solution
         "pso_point": {"resolution": R, "setting": S,
-                      "guaranteed_fps": float(guaranteed_fps(main_fit, game, hw, R, S))},
+                      "fps_low_estimate": float(fps_low_estimate(main_fit, game, hw, R, S))},
         "fits_agreeing": agreeing,
         "fits_total": len(fits),
         "notes": notes,

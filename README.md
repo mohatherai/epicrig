@@ -28,8 +28,31 @@ All commands are run from the project folder (`C:\EpicRig`).
 
     uvicorn backend.main:app --reload
 
-Then open http://127.0.0.1:8000. The games list also needs the SQL Server database named in `.env`
-(copy `.env.example`; set it up with `db/schema.sql` and `python db/seed_games.py`).
+Then open http://127.0.0.1:8000.
+
+**Database.** The website reads only `EpicRigData` (server and login from `EPICRIG_DB` in `.env`; copy `.env.example`.
+The database name written there is replaced; `EPICRIG_DB_NAME` overrides it). On this computer it is already set up.
+To add the two later changes to an `EpicRigData` built earlier:
+
+    python -I scripts/db_run.py sql/migrations/002_low_confidence.sql
+    python -I scripts/db_run.py sql/migrations/003_site_games.sql
+    python -I scripts/load_site_games.py      # copies the game list; only reads the old EpicRig database
+    python -I scripts/run_checks.py           # 2 checks fail today: names not yet matched
+
+Without the database, estimates still work (sample counts show as unavailable) and the games list does not.
+
+**Model.** The retrained model (v2) is the default. To go back to the first one, set `EPICRIG_MODEL=old` in `.env` and restart.
+v2 is weaker on integrated graphics: see `data/clean/DATA_QUALITY_REPORT.md`.
+To rebuild it: `python -I scripts/train_v2.py compare` (hours), then `python -I scripts/train_v2.py save quantile`.
+`models/v2/` holds PassMark scores and is git-ignored; without that file the old model is used.
+
+**API.** A new frontend should use `/api/v1`, described in [docs/API.md](docs/API.md)
+(changes in [CHANGELOG.md](CHANGELOG.md)). Test a running server with `python -I scripts/test_api.py`.
+
+**What an answer means.** Always a range. The verdict uses the low end only: 60+ smooth, 30+ playable,
+20+ borderline, under 20 likely not playable. Confidence is `low` or `medium`, never higher, because nothing
+has been checked on a real laptop. "Estimate, not measured" marks integrated graphics, cards flagged
+`low_confidence`, cards without trusted rows, and laptop processors added in `models/laptop_cpus.json`.
 On start the server does a short warm-up (one test prediction, a few seconds), so the first request is fast.
 After editing `frontend/src` or `frontend/styles`, run `npm run build` inside `frontend`: it compiles the TypeScript,
 bundles the stylesheets into `style.css` and writes file versions into `index.html`.

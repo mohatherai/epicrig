@@ -1,4 +1,5 @@
 """Serving the web page quickly: compression for text files and cache headers for static files."""
+from starlette.exceptions import HTTPException
 from starlette.middleware.gzip import GZipMiddleware
 from starlette.staticfiles import StaticFiles
 
@@ -26,7 +27,15 @@ class CachedStaticFiles(StaticFiles):
     - Everything else (index.html, the manifest): always ask the server; the ETag makes it a tiny 304.
     """
 
+    # Only the built page is public: not the TypeScript sources, node_modules or build files.
+    PUBLIC_FILES = {".", "index.html", "style.css", "favicon.ico", "favicon.svg", "apple-touch-icon.png",
+                    "icon-192.png", "icon-512.png", "og-image.png", "site.webmanifest"}
+    PUBLIC_FOLDERS = {"js", "assets"}
+
     async def get_response(self, path, scope):
+        clean = path.replace("\\", "/")
+        if clean not in self.PUBLIC_FILES and clean.split("/")[0] not in self.PUBLIC_FOLDERS:
+            raise HTTPException(status_code=404)
         response = await super().get_response(path, scope)
         if response.status_code in (200, 304):
             response.headers["Cache-Control"] = self.policy(path, scope)

@@ -1,0 +1,1 @@
+{ "version": "0.0.1", "configurations": [ { "name": "epicrig", "runtimeExecutable": "python", "runtimeArgs": ["-I", "-m", "uvicorn", "backend.main:app", "--port", "8000"], "port": 8000 } ] }

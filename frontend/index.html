@@ -27,14 +27,14 @@
   <!-- build:modulepreload -->
   <link rel="modulepreload" href="js/main.js?v=3202eae0">
   <link rel="modulepreload" href="js/actions.js?v=e4d842c7">
-  <link rel="modulepreload" href="js/api.js?v=980be739">
-  <link rel="modulepreload" href="js/components/badge.js?v=2559045d">
+  <link rel="modulepreload" href="js/api.js?v=dbdeb308">
+  <link rel="modulepreload" href="js/components/badge.js?v=3d017e9c">
   <link rel="modulepreload" href="js/components/catalog.js?v=9f14b9d0">
-  <link rel="modulepreload" href="js/components/estimateForm.js?v=7850a131">
-  <link rel="modulepreload" href="js/components/gameCard.js?v=0bb2119f">
+  <link rel="modulepreload" href="js/components/estimateForm.js?v=88426a19">
+  <link rel="modulepreload" href="js/components/gameCard.js?v=ecce0a9d">
   <link rel="modulepreload" href="js/components/hero.js?v=085e31df">
-  <link rel="modulepreload" href="js/components/resultCard.js?v=c447e9a3">
-  <link rel="modulepreload" href="js/components/settingsPanel.js?v=a4857de9">
+  <link rel="modulepreload" href="js/components/resultCard.js?v=11a4742b">
+  <link rel="modulepreload" href="js/components/settingsPanel.js?v=8fc062c3">
   <link rel="modulepreload" href="js/components/skeleton.js?v=13849192">
   <link rel="modulepreload" href="js/components/toast.js?v=c60bbd47">
   <link rel="modulepreload" href="js/icons.js?v=aa026521">
@@ -142,6 +142,17 @@
                 <select class="field__control" id="setting" required></select>
               </div>
             </div>
+            <div class="field">
+              <label class="field__label" for="ram">RAM (optional)</label>
+              <select class="field__control" id="ram">
+                <option value="">Not sure</option>
+                <option value="4">4 GB</option>
+                <option value="8">8 GB</option>
+                <option value="12">12 GB</option>
+                <option value="16">16 GB</option>
+                <option value="32">32 GB</option>
+              </select>
+            </div>
             <p class="field__hint">TIP / Type a few letters of your GPU or CPU name, then pick it from the list. The name must match the list exactly.</p>
             <p id="form-hint" class="field__hint" role="status"></p>
             <button type="submit" id="go" class="btn btn--primary btn--lg btn--block" disabled><span id="go-label">Estimate performance</span> <span aria-hidden="true">→</span></button>
@@ -170,6 +181,7 @@
             <div id="result" class="stagger" hidden>
               <div class="result__figure"><span id="range" class="result__range"></span><span class="result__unit">FPS</span></div>
               <div><span id="verdict" class="badge"></span></div>
+              <p id="evidence" class="field__hint"></p>
               <div class="gauge" aria-hidden="true">
                 <div class="gauge__bar">
                   <div class="gauge__fill" id="fill"></div>
@@ -191,8 +203,9 @@
               <ul class="legend">
                 <li><span class="badge" data-tone="good">Smooth</span> the low end is 60+ FPS</li>
                 <li><span class="badge" data-tone="good">Playable</span> the low end is 30+ FPS</li>
-                <li><span class="badge" data-tone="warn">Borderline</span> the middle is 30+, the low end is not</li>
-                <li><span class="badge" data-tone="fail">Poor</span> the middle is under 30 FPS</li>
+                <li><span class="badge" data-tone="warn">Borderline</span> the low end is 20 to 29 FPS</li>
+                <li><span class="badge" data-tone="neutral">Unknown</span> integrated or unmeasured graphics, too little data to say</li>
+                <li><span class="badge" data-tone="fail">Not playable</span> the low end is under 20 FPS</li>
               </ul>
             </div>
           </section>
@@ -294,7 +307,7 @@
 
   <!-- The build script (scripts/build.mjs) writes the version of every module here, so a browser never
        mixes a new main.js with an old cached module. -->
-  <script type="importmap">{"imports":{"./js/actions.js":"./js/actions.js?v=e4d842c7","./js/api.js":"./js/api.js?v=980be739","./js/components/badge.js":"./js/components/badge.js?v=2559045d","./js/components/catalog.js":"./js/components/catalog.js?v=9f14b9d0","./js/components/estimateForm.js":"./js/components/estimateForm.js?v=7850a131","./js/components/gameCard.js":"./js/components/gameCard.js?v=0bb2119f","./js/components/hero.js":"./js/components/hero.js?v=085e31df","./js/components/resultCard.js":"./js/components/resultCard.js?v=c447e9a3","./js/components/settingsPanel.js":"./js/components/settingsPanel.js?v=a4857de9","./js/components/skeleton.js":"./js/components/skeleton.js?v=13849192","./js/components/toast.js":"./js/components/toast.js?v=c60bbd47","./js/icons.js":"./js/icons.js?v=aa026521","./js/state.js":"./js/state.js?v=38649d32","./js/utils/dom.js":"./js/utils/dom.js?v=ea6f22a5","./js/utils/format.js":"./js/utils/format.js?v=efca2d4b","./js/utils/motion.js":"./js/utils/motion.js?v=b60fa6bd"}}</script>
+  <script type="importmap">{"imports":{"./js/actions.js":"./js/actions.js?v=e4d842c7","./js/api.js":"./js/api.js?v=dbdeb308","./js/components/badge.js":"./js/components/badge.js?v=3d017e9c","./js/components/catalog.js":"./js/components/catalog.js?v=9f14b9d0","./js/components/estimateForm.js":"./js/components/estimateForm.js?v=88426a19","./js/components/gameCard.js":"./js/components/gameCard.js?v=ecce0a9d","./js/components/hero.js":"./js/components/hero.js?v=085e31df","./js/components/resultCard.js":"./js/components/resultCard.js?v=11a4742b","./js/components/settingsPanel.js":"./js/components/settingsPanel.js?v=8fc062c3","./js/components/skeleton.js":"./js/components/skeleton.js?v=13849192","./js/components/toast.js":"./js/components/toast.js?v=c60bbd47","./js/icons.js":"./js/icons.js?v=aa026521","./js/state.js":"./js/state.js?v=38649d32","./js/utils/dom.js":"./js/utils/dom.js?v=ea6f22a5","./js/utils/format.js":"./js/utils/format.js?v=efca2d4b","./js/utils/motion.js":"./js/utils/motion.js?v=b60fa6bd"}}</script>
   <script type="module" src="js/main.js?v=3202eae0"></script>
 </body>
 </html>
