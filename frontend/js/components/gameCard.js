@@ -1,40 +1,32 @@
+import { setServerText, t } from "../i18n.js";
 import { icon } from "../icons.js";
-import { el, setVars } from "../utils/dom.js";
-import { fpsRange } from "../utils/format.js";
+import { el, setVars, steamHeader } from "../utils/dom.js";
+import { fpsRange, initials } from "../utils/format.js";
 import { countUp } from "../utils/motion.js";
-import { verdictBadge } from "./badge.js";
+import { evidenceTerm, verdictBadge } from "./badge.js";
+import { needChips } from "./checklist.js";
+import { likelyBand, rangeBar } from "./rangeBar.js";
+import { term } from "./term.js";
 const MAX_STAGGER_STEPS = 10; // later cards do not wait longer than this
 const EAGER_IMAGES = 4; // the first row loads at once; the rest wait until scrolled near
-// Each game without art gets its own green; unknown games fall back to a hash of the key (colours 1 to 4).
-const PANEL_FOR = {
-    leagueOfLegends: 1, minecraft: 2, fortnite: 3, callOfDutyBlackOps4: 4,
-};
-function panelNumber(key) {
-    if (key in PANEL_FOR)
-        return PANEL_FOR[key] ?? 0;
-    let sum = 0;
-    for (const ch of key)
-        sum += ch.charCodeAt(0);
-    return (sum % 4) + 1;
-}
-// The branded panel: a small controller icon and the game name, drawn in code (no picture, no logo).
-// It sits under every picture, so a card is never an empty box while the picture loads or if it fails.
-function panel(name, key, withArt) {
-    const box = el("div", `panel panel--${withArt ? 0 : panelNumber(key)}`);
-    box.setAttribute("aria-hidden", "true"); // the card's own heading names the game
-    box.append(icon("game"), el("span", "panel__name", name));
+// The panel under every picture, drawn in code, so a card without a picture still looks finished.
+function panel(name) {
+    const box = el("div", "panel");
+    box.setAttribute("aria-hidden", "true");
+    box.append(el("span", "", initials(name)), icon("game"));
     return box;
 }
 function artFor(game, art, index) {
-    const name = game.display_name;
     const frame = el("div", "game-card__art");
-    const withArt = Boolean(art?.image);
-    frame.append(panel(name, game.game_key, withArt));
-    if (!art?.image)
+    frame.append(panel(game.display_name));
+    const steam = art?.steam_app_id ? steamHeader(art.steam_app_id) : null;
+    const first = art?.image ?? steam;
+    if (!art || !first)
         return frame;
     const image = el("img");
-    image.src = art.image;
-    image.alt = `Game art: ${name}`;
+    image.referrerPolicy = "no-referrer";
+    image.src = first;
+    image.alt = t("card.art", { name: game.display_name });
     image.loading = index < EAGER_IMAGES ? "eager" : "lazy";
     image.decoding = "async";
     if (art.width && art.height) { // the real size lets the browser reserve the space
@@ -43,35 +35,81 @@ function artFor(game, art, index) {
     }
     const show = () => image.classList.add("is-loaded");
     image.addEventListener("load", show, { once: true });
-    image.addEventListener("error", () => image.remove(), { once: true }); // the panel stays
+    image.addEventListener("error", () => {
+        if (steam && image.src !== steam)
+            image.src = steam;
+        else
+            image.remove();
+    });
     frame.append(image);
     if (image.complete && image.naturalWidth > 0)
         show();
     return frame;
 }
-export function createGameCard(game, art, index) {
+/** "Full range 34–93 FPS": the honest outer range, always next to the inner band. */
+export function fullRange(low, high) {
+    const line = el("p", "fine", `${t("range.full")} `);
+    const numbers = el("bdi", "", `${fpsRange(low, high)} FPS`);
+    numbers.dir = "ltr";
+    line.append(numbers);
+    return line;
+}
+/** max: the shared end of the scale, so bars can be compared from card to card. */
+export function createGameCard(game, art, index, max, needs) {
     const card = el("li", "card card--lift game-card");
     setVars(card, { "--i": String(Math.min(index, MAX_STAGGER_STEPS)) });
+    const quiet = index > 0; // one card is enough in the tab order
     const info = el("div", "game-card__info");
-    // With no picture the panel shows the name large, so the heading stays only for screen readers.
-    const hasArt = Boolean(art?.image);
-    info.append(el("h3", hasArt ? "game-card__name" : "game-card__name sr-only", game.display_name));
+    const name = el("h3", "game-card__name", game.display_name);
+    name.dir = "auto";
+    info.append(name);
     // The year on Steam, only when known. Genre is not shown: it is marked unreliable.
-    if (game.steam_release_year !== null) {
-        info.append(el("p", "game-card__facts", `On Steam: ${game.steam_release_year}`));
-    }
-    if (game.status === "ok" && game.fps_low !== null && game.fps_high !== null && game.verdict !== null) {
+    if (game.steam_release_year !== null)
+        info.append(el("p", "fine", t("card.steam", { year: game.steam_release_year })));
+    const { fps_low: low, fps_mid: mid, fps_high: high } = game;
+    if (game.status === "ok" && low !== null && mid !== null && high !== null && game.verdict !== null) {
         const range = el("p", "game-card__fps");
-        countUp(range, [game.fps_low, game.fps_high], ([low, high]) => `${fpsRange(low ?? 0, high ?? 0)} FPS`);
-        info.append(range, verdictBadge(game.verdict_label ?? "", game.verdict));
-        const samples = game.sample_count === null ? "samples unknown" : `samples: ${game.sample_count}`;
-        info.append(el("p", "game-card__facts", `${game.estimate_label} · ${game.confidence} confidence · ${samples}`));
-        if (game.ram_warning)
-            info.append(el("p", "game-card__facts", game.ram_warning));
+        range.dir = "ltr";
+        const likely = likelyBand(game);
+        countUp(range, likely ?? [low, high], ([a, b]) => `${fpsRange(a ?? 0, b ?? 0)} FPS`);
+        if (likely) {
+            const label = el("p", "game-card__likely");
+            label.append(term("likely", undefined, quiet));
+            info.append(label);
+        }
+        info.append(range, rangeBar(low, mid, high, max, likely));
+        if (likely)
+            info.append(fullRange(low, high));
+        info.append(verdictBadge(game.verdict));
+        const facts = el("dl", "facts");
+        const fact = (key, value) => {
+            const title = el("dt");
+            title.append(term(key, undefined, quiet));
+            const pair = el("div");
+            pair.append(title, el("dd", "", value));
+            facts.append(pair);
+        };
+        fact("confidence", t(`conf.${game.confidence}`));
+        fact("samples", game.game_sample_count === null ? t("samples.none") : String(game.game_sample_count));
+        info.append(el("p", "fine", t(game.estimate_label === "Estimate" || (game.game_sample_count ?? 0) > 0 ? "label.estimate" : "label.unmeasured")), facts);
+        if (needs) {
+            const title = el("p", "game-card__needs");
+            title.append(term("needs", undefined, quiet));
+            info.append(title, needChips(needs));
+        }
+        if (game.ram_warning) {
+            const ram = el("p", "game-card__ram");
+            setServerText(ram, game.ram_warning);
+            info.append(ram);
+        }
     }
     else {
-        info.append(el("p", "game-card__none", "No estimate for this game"));
+        info.append(el("p", "game-card__none", t("card.none")));
     }
-    card.append(artFor(game, art, index), el("div", "game-card__scrim"), info);
+    const frame = artFor(game, art, index);
+    const evidence = evidenceTerm(game.game_sample_count, quiet);
+    evidence.classList.add("game-card__measured");
+    frame.append(evidence);
+    card.append(frame, info);
     return card;
 }

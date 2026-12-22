@@ -3,7 +3,7 @@
 Inside /api/v1 fields are only ever added. A breaking change goes to /api/v2.
 """
 import logging
-from typing import Annotated
+from typing import Annotated, Literal
 
 from fastapi import APIRouter, Query
 from pydantic import BaseModel, ConfigDict, StringConstraints
@@ -97,11 +97,14 @@ class Result(BaseModel):
     fps_low: int
     fps_mid: int
     fps_high: int
+    likely_low: int | None       # "most likely" band inside the range (about half of the results); null = old model
+    likely_high: int | None
     verdict: str                 # smooth | playable | borderline | unknown | poor
     verdict_label: str
     confidence: str              # low | medium
     sample_count: int | None     # trusted measurements of this card, game and settings; null = unknown
     gpu_sample_count: int | None
+    game_sample_count: int | None   # trusted measurements of this card in this game, any settings; 0 = pure estimate
     label: str                   # "Estimate, not measured" | "Estimate"
     model: str                   # v2 | old (old = fallback for hardware without a benchmark score)
     flags: Flags
@@ -114,6 +117,37 @@ class PredictOut(BaseModel):
     input: PredictIn
     count: int
     results: list[Result]
+
+
+class RequirementPart(BaseModel):
+    part: str                    # gpu | cpu | ram
+    yours: str | None
+    minimum: str | None          # what the store page names; null = it names nothing we can compare
+    recommended: str | None
+    minimum_ok: bool | None      # null = cannot tell
+    recommended_ok: bool | None
+
+
+class RequirementGame(BaseModel):
+    steam_appid: int
+    name: str
+    steam_release_year: int | None
+    measured_game_key: str | None   # set when /predict can estimate this game from measured FPS data
+    status: str | None              # recommended | minimum | below | cannot_tell; null when no computer was given
+    status_label: str | None
+    reason: str | None
+    tier: str | None             # light | medium_or_heavier: how demanding the game is, estimated from its requirements
+    tier_label: str | None       # "Estimated from requirements, not measured": show it with the tier
+    parts: list[RequirementPart]
+
+
+class RequirementPage(BaseModel):
+    label: str                   # "Requirements check, not an FPS prediction": always show it
+    total: int
+    page: int
+    page_size: int
+    pages: int
+    items: list[RequirementGame]
 
 
 # ---------------------------------------------------------------- helpers
@@ -136,11 +170,12 @@ def _games():
 
 def _result(game_key, name, r, gpu):
     lead = "Estimate, not measured." if r["estimate_label"] != "Estimate" else "Estimate from similar devices."
-    note = f"{lead} Expect about {r['fps_low']} to {r['fps_high']} FPS. {VERDICT_TEXT[r['verdict']]}"
+    likely = f", most likely {r['likely_low']} to {r['likely_high']}" if r["likely_low"] is not None else ""
+    note = f"{lead} Expect about {r['fps_low']} to {r['fps_high']} FPS{likely}. {VERDICT_TEXT[r['verdict']]}"
     if r["ram_warning"]:
         note += " Your RAM is below this game's stated minimum."
-    keep = ("fps_low", "fps_mid", "fps_high", "verdict", "verdict_label", "confidence",
-            "sample_count", "gpu_sample_count", "model")
+    keep = ("fps_low", "fps_mid", "fps_high", "likely_low", "likely_high", "verdict", "verdict_label", "confidence",
+            "sample_count", "gpu_sample_count", "game_sample_count", "model")
     return {**{k: r[k] for k in keep}, "game_key": game_key, "game_name": name, "label": r["estimate_label"],
             "flags": {"estimate": True, "low_confidence": gpu in services.LOW_CONFIDENCE,
                       "ram_warning": r["ram_warning"] is not None},
@@ -244,3 +279,27 @@ def setting_options(req: SettingsRequest):
         return optimizer.option_table_cached(req.gpu, req.cpu, req.game)
     except ValueError as e:
         raise ApiError(422, "unknown_value", str(e))
+
+
+@router.get("/requirements", response_model=RequirementPage)
+def requirements_check(
+        q: Search = "", gpu: Annotated[str | None, Query(max_length=100)] = None,
+        cpu: Annotated[str | None, Query(max_length=100)] = None, ram_gb: Annotated[int | None, Query(ge=1, le=256)] = None,
+        status: Literal["recommended", "minimum", "below", "cannot_tell"] | None = None,
+        year_from: Annotated[int | None, Query(ge=1980, le=2100)] = None,
+        year_to: Annotated[int | None, Query(ge=1980, le=2100)] = None, measured: bool | None = None,
+        sort: Literal["popular", "name", "newest"] = "popular",
+        page: Annotated[int, Query(ge=1, le=10000)] = 1, page_size: Annotated[int, Query(ge=1, le=50)] = 24):
+    if (gpu is None) != (cpu is None):
+        raise ApiError(422, "validation_error", "Send both gpu and cpu, or neither.")
+    if status and gpu is None:
+        raise ApiError(422, "validation_error", "The status filter needs gpu and cpu.")
+    for name, known, kind in ((gpu, services.GPU_SPECS, "GPU"), (cpu, services.CPU_SPECS, "CPU")):
+        if name is not None and name not in known:
+            raise ApiError(422, "unknown_value", f"Unknown {kind}: {name!r}")
+    try:
+        from backend import requirements        # here: a broken database driver must not stop the app
+        return requirements.search(gpu, cpu, ram_gb, q, status, year_from, year_to, measured, sort, page, page_size)
+    except Exception:
+        log.exception("Could not search the requirements")
+        raise ApiError(503, "unavailable", "The requirements check is unavailable right now.")

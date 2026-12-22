@@ -64,6 +64,7 @@ One entry per download in `data/raw/`. Files there are never edited.
 | `cpu_review.csv` | `scripts/load_fps.py` | FPS CPU names without a Blender score | yes (CC BY source) |
 | `gpu_review_for_me.csv` | `scripts/review_gpus.py` | unmatched FPS GPU names, PassMark candidates, my_decision | **No** (contains PassMark names) |
 | `cpu_review_for_me.csv` | `scripts/review_cpus.py` | unmatched FPS CPU names, Blender candidates, my_decision | yes |
+| `steam_hidden_items.csv` | `scripts/build_requirement_index.py` | Steam names hidden as not games, with the reason | No (Steam source not cleared) |
 | `game_link_review.csv` | `scripts/link_games.py` | FPS games with Steam candidates, my_decision | No (Steam source not cleared) |
 
 The database `EpicRigData` (SQL Server, built by `sql/clean_schema.sql` (tracked; `sql/migrations/` upgrades an existing database) and the `scripts/load_*.py` loaders) holds all of the above; its `sources` table records each source's license and `can_publish`.
@@ -72,3 +73,7 @@ Rebuild order: `sql/clean_schema.sql`, `load_sources`, `load_gpus`, `load_cpus`,
 `review_gpus`, `review_cpus`, `link_games` (automatic matches), then `apply_gpu_decisions`, `apply_cpu_decisions`,
 `apply_game_decisions` (your decisions), then `run_checks`. Sources 6 (`epicrig_cpu_matching`, publishable) and
 7 (`epicrig_game_linking`, private) record the matching work.
+
+`data/raw/fps_benchmark_44992.csv` looks like FPS data but is calculated by a formula (checked 2026-12-23): do not train on it.
+`data/measurements/` holds our own runs (source `epicrig_measured`, publishable; no personal details). `data/game_requirements_manual.csv` holds the
+requirements of 8 games that are not linked to Steam, with a source per row.

@@ -22,11 +22,14 @@ class PredictResponse(BaseModel):
     fps_low: int
     fps_mid: int
     fps_high: int
+    likely_low: int | None  # inner band: about half of the results fall here; null for the old model
+    likely_high: int | None
     verdict: str            # smooth | playable | borderline | unknown | poor
     verdict_label: str
     warnings: list[str]
     sample_count: int | None        # trusted measurements of this GPU, game and settings; null = unknown
     gpu_sample_count: int | None    # trusted measurements of this GPU in any game
+    game_sample_count: int | None   # trusted measurements of this GPU in this game, any settings
     confidence: str                 # low | medium
     estimate_label: str
     model: str                      # old | v2
@@ -46,9 +49,12 @@ class GameCard(BaseModel):
     fps_low: int | None     # the FPS and verdict fields are null for no_estimate
     fps_mid: int | None
     fps_high: int | None
+    likely_low: int | None
+    likely_high: int | None
     verdict: str | None
     verdict_label: str | None
     sample_count: int | None
+    game_sample_count: int | None
     confidence: str | None
     estimate_label: str | None
     ram_warning: str | None

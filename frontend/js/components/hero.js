@@ -1,30 +1,80 @@
-// Top bar and hero: mark the navigation link of the section on screen, and pause the hero's endless
-// animations while the hero is out of view (saves battery and frames).
-const CURRENT = "is-current";
+// Page chrome: marks the navigation link of the section on screen, reveals cards as they scroll into view,
+// and loads the 3D hero object only when it is worth loading.
+import { prefersReducedMotion } from "../utils/motion.js";
+/** The 3D code is fetched after the page is usable, and not at all for reduced motion or data saving. */
+function loadHeroObject() {
+    const stage = document.getElementById("stage");
+    const view = document.getElementById("stage-view");
+    const saveData = navigator.connection?.saveData;
+    if (!stage || !view || prefersReducedMotion() || saveData || !("ResizeObserver" in window))
+        return;
+    const load = () => {
+        import("./hero3d.js")
+            .then(({ mountHero3d }) => mountHero3d(view, stage))
+            .catch(() => undefined); // the still image is already there
+    };
+    const whenIdle = () => {
+        if ("requestIdleCallback" in window)
+            window.requestIdleCallback(load, { timeout: 1500 });
+        else
+            setTimeout(load, 200);
+    };
+    if (document.readyState === "complete")
+        whenIdle();
+    else
+        window.addEventListener("load", whenIdle, { once: true });
+}
+function reveal() {
+    if (prefersReducedMotion())
+        return;
+    document.documentElement.classList.add("reveals");
+    const seen = new IntersectionObserver((entries) => {
+        entries.filter((e) => e.isIntersecting).forEach((e) => { e.target.classList.add("is-in"); seen.unobserve(e.target); });
+    }, { rootMargin: "0px 0px -10% 0px" });
+    document.querySelectorAll("[data-reveal]").forEach((node) => seen.observe(node));
+}
+/** A soft light under the pointer on cards. Mouse only; touch screens never pay for it. */
+function pointerLight() {
+    if (prefersReducedMotion() || !window.matchMedia("(hover: hover)").matches)
+        return;
+    document.addEventListener("pointermove", (event) => {
+        const card = event.target instanceof Element ? event.target.closest(".card--lift") : null;
+        if (!card)
+            return;
+        const box = card.getBoundingClientRect();
+        card.style.setProperty("--px", `${event.clientX - box.left}px`);
+        card.style.setProperty("--py", `${event.clientY - box.top}px`);
+    }, { passive: true });
+}
+/** Gliding over thousands of pixels takes seconds: far links jump, near ones glide. The browser still does the rest. */
+function farLinksJump() {
+    document.addEventListener("click", (event) => {
+        const link = event.target instanceof Element ? event.target.closest("a[href^='#']") : null;
+        const target = link && document.getElementById(link.hash.slice(1));
+        if (!target || Math.abs(target.getBoundingClientRect().top) < 2 * window.innerHeight)
+            return;
+        window.setTimeout(() => target.scrollIntoView({ behavior: "instant" })); // after the browser set the address and focus
+    });
+}
 export function mountHero() {
+    loadHeroObject();
+    farLinksJump();
+    pointerLight();
     if (!("IntersectionObserver" in window))
         return;
-    const hero = document.getElementById("top");
-    if (hero) {
-        new IntersectionObserver(([entry]) => hero.classList.toggle("is-offscreen", !entry?.isIntersecting)).observe(hero);
-    }
+    reveal();
     const links = new Map();
     document.querySelectorAll(".topnav a[href^='#']").forEach((link) => {
         links.set(link.hash.slice(1), link);
     });
-    const mark = (id) => {
-        links.forEach((link, linkId) => {
-            if (linkId === id)
+    const sections = new IntersectionObserver((entries) => entries.filter((e) => e.isIntersecting).forEach((e) => {
+        links.forEach((link, id) => {
+            if (id === e.target.id)
                 link.setAttribute("aria-current", "true");
             else
                 link.removeAttribute("aria-current");
-            link.classList.toggle(CURRENT, linkId === id);
+            link.classList.toggle("is-current", id === e.target.id);
         });
-    };
-    const sections = new IntersectionObserver((entries) => entries.filter((e) => e.isIntersecting).forEach((e) => mark(e.target.id)), { rootMargin: "-45% 0px -50% 0px" });
-    links.forEach((_, id) => {
-        const section = document.getElementById(id);
-        if (section)
-            sections.observe(section);
-    });
+    }), { rootMargin: "-45% 0px -50% 0px" });
+    document.querySelectorAll("main section[id]").forEach((section) => sections.observe(section));
 }

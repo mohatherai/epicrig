@@ -7,6 +7,7 @@ let state = {
     catalog: { status: "idle" },
     settings: { status: "idle" },
     art: {},
+    needs: {},
 };
 const listeners = new Set();
 let toastId = 0;

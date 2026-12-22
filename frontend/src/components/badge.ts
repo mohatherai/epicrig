@@ -1,6 +1,8 @@
-// Verdict badges: one place decides which colour role a verdict gets (lime = good, amber = warn, coral = fail).
+// Verdict badges: one place decides how a verdict looks (solid, outline, dashed or grey; never a second colour).
 import type { Tone, Verdict } from "../types.js";
+import { t } from "../i18n.js";
 import { el } from "../utils/dom.js";
+import { term } from "./term.js";
 
 const VERDICT_TONE: Record<Verdict, Tone> = {
   smooth: "good",
@@ -19,5 +21,9 @@ export function badge(label: string, tone: Tone): HTMLSpanElement {
   return node;
 }
 
-export const verdictBadge = (label: string, verdict: Verdict): HTMLSpanElement =>
-  badge(label, verdictTone(verdict));
+/** "Measured data" only when we hold trusted results for this graphics card in this game; otherwise "Estimate". */
+export const evidenceTerm = (samples: number | null, quiet = false): HTMLButtonElement =>
+  term(samples !== null && samples > 0 ? "measured" : "estimated", undefined, quiet);
+
+export const verdictBadge = (verdict: Verdict): HTMLSpanElement =>
+  badge(t(`verdict.${verdict}`), verdictTone(verdict));

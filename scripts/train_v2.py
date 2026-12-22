@@ -2,7 +2,8 @@
 
     python -I scripts/train_v2.py compare   # training sets, models, calibration, unseen games -> data/clean/v2_eval.json
     python -I scripts/train_v2.py resume LOG 10   # finish a stopped run on 10 GPU groups + integrated singly
-    python -I scripts/train_v2.py save      # fit the chosen recipe -> models/v2/ (git-ignored: holds PassMark scores)
+    python -I scripts/train_v2.py bands     # quantile model only: outer range, inner band, noisy games (about 2 minutes)
+    python -I scripts/train_v2.py save quantile   # fit the chosen recipe -> models/v2/ (git-ignored: holds PassMark scores)
 
 Ranges are calibrated on GPUs the model did not see, against the individual raw measurements
 (one machine each), not against setup medians. data/raw is only read.
@@ -27,6 +28,8 @@ from db_run import connect  # noqa: E402
 sys.path.insert(0, str(ROOT))
 from src.features_v2 import MOBILE_GPU, SETTING, features, log_score  # noqa: E402,F401
 
+OWN_CHIPS_NEEDED = 5                                        # ASSUMED: as many as the public data has
+OWN = "epicrig_measured"                                    # source code of our own measurements
 CLEAN, OUT = ROOT / "data" / "clean", ROOT / "models" / "v2"
 KEY = ["CpuName", "GpuName", "GameName", "GameSetting", "GameResolution"]
 HARDWARE = ["gpu_score", "vram_gb", "cpu_score", "cpu_score_low", "cpu_score_high", "resolution", "setting",
@@ -36,6 +39,9 @@ FEATURES = HARDWARE + REQ + ["game"]
 # FPS can only rise with a better GPU or CPU and only fall with more pixels or higher settings.
 MONOTONE = {"gpu_score": 1, "cpu_score": 1, "resolution": -1, "setting": -1}
 TARGET_COVERAGE = 0.80
+INNER_COVERAGE = 0.50                                       # the "most likely" band inside the range
+QUANTILES = (0.1, 0.5, 0.9, 0.25, 0.75)                     # columns of a quantile prediction: outer, middle, inner
+OUTER, INNER = (0, 2), (3, 4)                               # (low, high) columns
 
 
 # ---------------------------------------------------------------- data
@@ -98,7 +104,8 @@ def requirements(cursor, gpus, cpus):
 def load():
     cursor = connect().cursor()
     rows = query(cursor, "SELECT v.game_key, v.gpu_name, v.cpu_name, v.resolution, v.setting, v.fps, v.low_confidence, "
-                         "v.gpu_is_integrated, v.g3d_mark, g.vram_mb, c.score_median, c.score_low, c.score_high "
+                         "v.gpu_is_integrated, v.g3d_mark, g.vram_mb, c.score_median, c.score_low, c.score_high, "
+                         "v.source_code, v.training_weight "
                          "FROM dbo.v_training_rows v LEFT JOIN dbo.gpus g ON g.gpu_id = v.gpu_id "
                          "LEFT JOIN dbo.cpus c ON c.cpu_id = v.cpu_id ORDER BY v.measurement_id")
     gpus = query(cursor, "SELECT name, g3d_mark FROM dbo.gpus WHERE g3d_mark IS NOT NULL ORDER BY g3d_mark DESC")
@@ -109,20 +116,48 @@ def load():
     frame["y"] = np.log1p(rows.fps.astype(float))
     frame["game_key"], frame["GpuName"], frame["CpuName"] = rows.game_key, rows.gpu_name, rows.cpu_name
     frame["low_confidence"] = rows.low_confidence.astype(bool)
+    frame["own"], frame["weight"] = rows.source_code == OWN, rows.training_weight.astype(float)
+    replace_zero_results(frame)
     return frame, reqs, games
 
 
-def individual_measurements(train):
-    """Each raw FPS value behind a trusted setup: (row number in train, log1p FPS)."""
+def raw_results(train):
+    """The single OpenML results behind each trusted setup: columns row, FPS. Results of 0 FPS are left out:
+    a finished benchmark cannot average 0 frames per second."""
     raw = pd.read_csv(ROOT / "data/raw/fps_benchmark_42737.csv", usecols=KEY + ["FPS"])
+    raw = raw[raw.FPS > 0]
     keys = train[["CpuName", "GpuName", "game_key"]].rename(columns={"game_key": "GameName"}).copy()
     inverse = {v: k for k, v in SETTING.items()}
     keys["GameSetting"] = train.setting.astype(int).map(inverse)
     keys["GameResolution"] = train.resolution.astype(int)
     keys["row"] = np.arange(len(train))
-    merged = raw.merge(keys, on=KEY, how="inner")
-    assert merged.row.nunique() == len(train), "a trusted setup has no raw measurement"
-    return merged.row.to_numpy(), np.log1p(merged.FPS.to_numpy(float))
+    found = raw.merge(keys[~train.own.to_numpy()], on=KEY, how="inner")[["row", "FPS"]]
+    assert found.row.nunique() == int((~train.own).sum()), "a trusted setup has no raw measurement"
+    return found
+
+
+def replace_zero_results(train):
+    """Recompute each setup's median without its 0 FPS results (the database keeps them in the median)."""
+    median = raw_results(train).groupby("row").FPS.median()
+    column = train.columns.get_loc("y")
+    before = train.y.to_numpy()[median.index]
+    train.iloc[median.index, column] = np.log1p(median.to_numpy(float))
+    print("setups whose median changed without 0 FPS results:",
+          int((np.abs(before - train.y.to_numpy()[median.index]) > 0.001).sum()))
+
+
+def individual_measurements(train):
+    """Every single result behind a trusted setup: (row number in train, log1p FPS). Our own runs come from the database."""
+    raw = raw_results(train)
+    if train.own.any():
+        own = query(connect().cursor(), "SELECT game_key AS GameName, gpu_name AS GpuName, cpu_name AS CpuName, resolution, "
+                                        "setting, avg_fps AS FPS FROM dbo.own_measurements")
+        own["setting"] = own.setting.map(SETTING)
+        keys = pd.DataFrame({"GameName": train.game_key, "GpuName": train.GpuName, "CpuName": train.CpuName,
+                             "resolution": train.resolution, "setting": train.setting, "row": np.arange(len(train))})
+        own = own.merge(keys[train.own.to_numpy()], on=["GameName", "GpuName", "CpuName", "resolution", "setting"])
+        raw = pd.concat([raw, own[["row", "FPS"]]])
+    return raw.row.to_numpy(int), np.log1p(raw.FPS.to_numpy(float))
 
 
 # ---------------------------------------------------------------- models
@@ -139,14 +174,19 @@ def make(kind, features_used, quantile=None):
 
 
 def fit_predict(kind, train, test, cols, weight):
-    """(n, 3): low guess, middle, high guess. For point models all three are the point estimate."""
+    """(n, 5): see QUANTILES. For point models all three are the point estimate."""
     keep = weight > 0
     x, y, w = train.loc[keep, cols], train.y[keep], weight[keep]
     if kind == "quantile":
-        out = [make(kind, cols, q).fit(x, y, sample_weight=w).predict(test[cols]) for q in (0.1, 0.5, 0.9)]
+        out = [make(kind, cols, q).fit(x, y, sample_weight=w).predict(test[cols]) for q in QUANTILES]
         return np.column_stack(out)
     p = make(kind, cols).fit(x, y, sample_weight=w).predict(test[cols])
-    return np.column_stack([p, p, p])
+    return np.column_stack([p] * len(QUANTILES))
+
+
+def row_weights(frame, low_confidence_weight):
+    """Training weight of each row: our own measurements count more (their weight is in the database)."""
+    return np.where(frame.low_confidence, low_confidence_weight, 1.0) * frame.weight.to_numpy()
 
 
 def gpu_groups(frame, n=0):
@@ -155,8 +195,9 @@ def gpu_groups(frame, n=0):
     if not n:
         return [[g] for g in names]
     integrated = set(frame.GpuName[frame.is_integrated == 1])
-    others = np.random.default_rng(0).permutation([g for g in names if g not in integrated])
-    return [[g] for g in names if g in integrated] + [list(part) for part in np.array_split(others, n)]
+    new = set(names) - set(frame.GpuName[~frame.own]) - integrated          # only ours: alone, so the old groups stay the same
+    others = np.random.default_rng(0).permutation([g for g in names if g not in integrated | new])
+    return [[g] for g in names if g in integrated | new] + [list(part) for part in np.array_split(others, n)]
 
 
 def logo(frame, kind, cols, weight, groups=None):
@@ -165,7 +206,7 @@ def logo(frame, kind, cols, weight, groups=None):
         held = frame.GpuName.isin(group).to_numpy()
         return np.flatnonzero(held), fit_predict(kind, frame[~held], frame[held], cols, weight[~held])
 
-    out = np.full((len(frame), 3), np.nan)
+    out = np.full((len(frame), len(QUANTILES)), np.nan)
     for index, pred in joblib.Parallel(n_jobs=4)(joblib.delayed(one)(g) for g in groups or gpu_groups(frame)):
         out[index] = pred
     assert not np.isnan(out).any()
@@ -196,7 +237,31 @@ def weighted_quantile(values, weights, q):
     return float(np.interp(q, cum / weights.sum(), values[order]))
 
 
-def calibrate(frame, pred, rows, truth, tail):
+def quantile_of_others(residual, who, q):
+    """For each row the q-quantile of the residuals of all OTHER GPUs, every GPU with equal weight.
+
+    Sorted once. A binary search per GPU replaces one new cumulative sum per GPU (hundreds of times faster)."""
+    who = np.unique(who, return_inverse=True)[1]
+    order = np.argsort(residual, kind="stable")
+    value, name = residual[order], who[order]
+    size = np.bincount(name)
+    total = np.cumsum(1.0 / size[name])
+    places = np.split(np.argsort(name, kind="stable"), np.cumsum(size)[:-1])       # sorted positions of each GPU
+    goal = q * (len(size) - 1)
+    answer = np.empty(len(size))
+    for g, own in enumerate(places):
+        lo, hi = 0, len(value) - 1
+        while lo < hi:                                     # first position where the others' weight reaches the goal
+            mid = (lo + hi) // 2
+            if total[mid] - np.searchsorted(own, mid, side="right") / size[g] >= goal:
+                hi = mid
+            else:
+                lo = mid + 1
+        answer[g] = value[lo]
+    return answer[who]
+
+
+def calibrate(frame, pred, rows, truth, tail, columns=OUTER, details=False):
     """Offsets for the group of each GPU, learned from the OTHER GPUs (cross-fitted), and their coverage.
 
     offsets: add to the low guess / high guess. Each GPU has equal weight. tail: share left outside on each side.
@@ -210,15 +275,19 @@ def calibrate(frame, pred, rows, truth, tail):
         group = np.flatnonzero(integrated == flag)
         if not len(group):
             continue
-        for column, q, out in [(0, tail[int(flag)], low), (2, 1 - tail[int(flag)], high)]:
-            residual = truth[group] - pred[rows[group], column]
-            order = np.argsort(residual, kind="stable")                # sorted once per group
-            value, w, who = residual[order], weight[group][order], code[group][order]
-            for name in np.unique(who):
-                other = who != name
-                cum = np.cumsum(w[other]) - 0.5 * w[other]
-                out[code == name] = np.interp(q, cum / w[other].sum(), value[other])
-    lo, hi = pred[rows, 0] + low, pred[rows, 2] + high
+        for column, q, out in [(columns[0], tail[int(flag)], low),
+                               (columns[1], 1 - tail[int(flag)], high)]:
+            out[group] = quantile_of_others(truth[group] - pred[rows[group], column], code[group], q)
+    lo, hi = pred[rows, columns[0]] + low, pred[rows, columns[1]] + high
+    if details:
+        return lo, hi
+    return coverage(frame, rows, truth, lo, hi)
+
+
+def coverage(frame, rows, truth, lo, hi):
+    """Share of single results inside [lo, hi]: all, integrated, dedicated."""
+    gpu = frame.GpuName.to_numpy()[rows]
+    integrated = frame.is_integrated.to_numpy()[rows] == 1
     inside = (truth >= lo) & (truth <= hi)
     report = {}
     for label, m in [("all", np.ones(len(rows), bool)), ("integrated", integrated), ("dedicated", ~integrated)]:
@@ -230,13 +299,13 @@ def calibrate(frame, pred, rows, truth, tail):
     return report
 
 
-def widen_until_honest(frame, pred, rows, truth):
+def widen_until_honest(frame, pred, rows, truth, columns=OUTER, target=TARGET_COVERAGE, start=0.10):
     """Shrink the tails (widen the range) until cross-fitted coverage reaches the target, per group."""
-    tail = {0: 0.10, 1: 0.10}
-    for _ in range(40):
-        report = calibrate(frame, pred, rows, truth, tail)
+    tail = {0: start, 1: start}
+    for _ in range(100):
+        report = calibrate(frame, pred, rows, truth, tail, columns)
         short = [i for i, name in [(0, "dedicated"), (1, "integrated")]
-                 if min(report[name]["inside"], report[name]["inside_per_gpu"]) < TARGET_COVERAGE and tail[i] > 0.004]
+                 if min(report[name]["inside"], report[name]["inside_per_gpu"]) < target and tail[i] > 0.004]
         if not short:
             break
         for i in short:
@@ -244,16 +313,72 @@ def widen_until_honest(frame, pred, rows, truth):
     return tail, report
 
 
-def final_offsets(frame, pred, rows, truth, tail):
+def final_offsets(frame, pred, rows, truth, tail, columns=OUTER):
     gpu = frame.GpuName.to_numpy()[rows]
     integrated = frame.is_integrated.to_numpy()[rows] == 1
     weight = 1.0 / pd.Series(gpu).map(pd.Series(gpu).value_counts()).to_numpy()
     out = {}
     for i, name in [(0, "dedicated"), (1, "integrated")]:
         m = integrated == bool(i)
-        out[name] = {"lo": weighted_quantile((truth - pred[rows, 0])[m], weight[m], tail[i]),
-                     "hi": weighted_quantile((truth - pred[rows, 2])[m], weight[m], 1 - tail[i])}
+        out[name] = {"lo": weighted_quantile((truth - pred[rows, columns[0]])[m], weight[m], tail[i]),
+                     "hi": weighted_quantile((truth - pred[rows, columns[1]])[m], weight[m], 1 - tail[i])}
     return out
+
+
+def game_extra(lo, hi, truth, gpu, target):
+    """Smallest equal widening (log units) of both ends that brings coverage per GPU to the target. 0 if already there."""
+    weight = 1.0 / np.bincount(gpu)[gpu]
+    outside = np.maximum(np.maximum(lo - truth, truth - hi), 0.0)            # how far outside; 0 = inside
+    order = np.argsort(outside)
+    share = np.cumsum(weight[order]) / weight.sum()
+    return float(outside[order][min(np.searchsorted(share, target), len(order) - 1)])
+
+
+def widen_noisy_games(frame, rows, truth, lo, hi, target):
+    """(lo, hi) with the extra width of each game, learned from the other GPUs (10 parts), and the final extra per game."""
+    game = frame.game_key.to_numpy()[rows]
+    gpu = pd.factorize(frame.GpuName.to_numpy()[rows])[0]
+    part = np.random.default_rng(1).integers(0, 10, gpu.max() + 1)[gpu]
+    extra, final = np.zeros(len(rows)), {}
+    for name in np.unique(game):
+        m = game == name
+        final[name] = round(game_extra(lo[m], hi[m], truth[m], gpu[m], target), 4)
+        for k in range(10):
+            learn, use = m & (part != k), m & (part == k)
+            if use.any():
+                extra[use] = game_extra(lo[learn], hi[learn], truth[learn], gpu[learn], target)
+    return lo - extra, hi + extra, final
+
+
+def per_game(frame, rows, truth, lo, hi):
+    """{game: coverage per GPU, median width}."""
+    d = pd.DataFrame({"game": frame.game_key.to_numpy()[rows], "gpu": frame.GpuName.to_numpy()[rows],
+                      "inside": (truth >= lo) & (truth <= hi), "width": np.exp(hi) / np.exp(lo)})
+    share = d.groupby(["game", "gpu"]).inside.mean().groupby("game").mean()
+    return {g: {"inside_per_gpu": round(float(share[g]), 3), "median_width": round(float(w), 2)}
+            for g, w in d.groupby("game").width.median().items()}
+
+
+def bands(frame=None, write=True):
+    """Outer range and inner band of the quantile model on unseen GPUs, before and after widening the noisy games."""
+    frame = load()[0] if frame is None else frame
+    rows, truth = individual_measurements(frame)
+    result = json.loads((CLEAN / "v2_eval.json").read_text(encoding="utf-8"))
+    pred = logo(frame, "quantile", FEATURES, row_weights(frame, result["low_confidence_weight"]), gpu_groups(frame, 10))
+    if write:
+        np.save(CLEAN / "v2_pred_quantile.npy", pred)
+    out = {"errors": errors(frame, pred), "tested_on": "15 GPU groups", "rows": len(frame), "measurements": len(rows)}
+    for name, columns, target, start in [("outer", OUTER, TARGET_COVERAGE, 0.10), ("inner", INNER, INNER_COVERAGE, 0.25)]:
+        tail, report = widen_until_honest(frame, pred, rows, truth, columns, target, start)
+        lo, hi = calibrate(frame, pred, rows, truth, tail, columns, details=True)
+        lo2, hi2, extra = widen_noisy_games(frame, rows, truth, lo, hi, target)
+        out[name] = {"tail": tail, "before_game_widening": report, "coverage": coverage(frame, rows, truth, lo2, hi2),
+                     "game_extra": extra, "per_game_before": per_game(frame, rows, truth, lo, hi),
+                     "per_game": per_game(frame, rows, truth, lo2, hi2)}
+    if write:
+        result["bands"] = out
+        (CLEAN / "v2_eval.json").write_text(json.dumps(result, indent=2), encoding="utf-8")
+    return out, pred
 
 
 # ---------------------------------------------------------------- unseen games
@@ -409,20 +534,41 @@ def finish_old(result, frame, rows, truth, groups):
 
 
 
+def not_narrower(new, old):
+    """The wider of two sets of range offsets, end by end."""
+    return {"lo": min(new["lo"], old["lo"]), "hi": max(new["hi"], old["hi"])}
+
+
 def save(kind):
     frame, reqs, games = load()
     rows, truth = individual_measurements(frame)
     result = json.loads((CLEAN / "v2_eval.json").read_text(encoding="utf-8"))
     w = result["low_confidence_weight"]
-    weight = np.where(frame.low_confidence, w, 1.0)
+    weight = row_weights(frame, w)
     keep = weight > 0
     x, y = frame.loc[keep, FEATURES], frame.y[keep]
     if kind == "quantile":
-        models = [make(kind, FEATURES, q).fit(x, y, sample_weight=weight[keep]) for q in (0.1, 0.5, 0.9)]
+        models = [make(kind, FEATURES, q).fit(x, y, sample_weight=weight[keep]) for q in QUANTILES]
     else:
         models = [make(kind, FEATURES).fit(x, y, sample_weight=weight[keep])]
     pred = np.load(CLEAN / f"v2_pred_{kind}.npy")
-    offsets = final_offsets(frame, pred, rows, truth, {int(k): v for k, v in result["models"][kind]["tail"].items()})
+    band_values = {}
+    if kind == "quantile":                               # outer range, inner band and the noisy games: see bands()
+        offsets, inner = (final_offsets(frame, pred, rows, truth, {int(k): v for k, v in result["bands"][name]["tail"].items()},
+                                        columns) for name, columns in [("outer", OUTER), ("inner", INNER)])
+        band_values = {"inner_offsets": inner, "game_extra": result["bands"]["outer"]["game_extra"],
+                 "inner_game_extra": result["bands"]["inner"]["game_extra"]}
+    else:
+        offsets = final_offsets(frame, pred, rows, truth, {int(k): v for k, v in result["models"][kind]["tail"].items()})
+
+    # One or two laptops of ours must not narrow the ranges of all built-in graphics: a test with 2 made-up laptops did that.
+    own_chips = frame.GpuName[frame.own & (frame.is_integrated == 1)].nunique()
+    if kind == "quantile" and 0 < own_chips < OWN_CHIPS_NEEDED:
+        before = joblib.load(OUT / "model.joblib")
+        offsets["integrated"] = not_narrower(offsets["integrated"], before["offsets"]["integrated"])
+        if "inner_offsets" in before:
+            inner["integrated"] = not_narrower(inner["integrated"], before["inner_offsets"]["integrated"])
+        print(f"only {own_chips} of our own built-in chips (of {OWN_CHIPS_NEEDED} needed): their safety margin is kept at least as wide as before")
 
     cursor = connect().cursor()
     # the aliases, not the FPS rows: a card whose rows were all rejected (HD 520) still has a score
@@ -438,8 +584,14 @@ def save(kind):
         if found:
             more.append((name, *found))
     cpu = pd.concat([cpu, pd.DataFrame(more, columns=cpu.columns)]).drop_duplicates("cpu_name")
+    # laptops we measured ourselves whose card is not in the public FPS data: the site can offer them after this
+    own = query(cursor, "SELECT DISTINCT o.gpu_name, g.g3d_mark, g.vram_mb, o.is_integrated FROM dbo.own_measurements o "
+                        "JOIN dbo.gpus g ON g.gpu_id = o.gpu_id WHERE g.g3d_mark IS NOT NULL")
+    own = own[~own.gpu_name.isin(gpu.gpu_name)]
+    own_gpus = {r.gpu_name: bool(r.is_integrated) for r in own.itertuples()}
+    gpu = pd.concat([gpu, own[["gpu_name", "g3d_mark", "vram_mb"]]]) if len(own) else gpu
     OUT.mkdir(parents=True, exist_ok=True)
-    joblib.dump({"kind": kind, "models": models, "offsets": offsets, "features": FEATURES, "games": games,
+    joblib.dump({"kind": kind, "models": models, "offsets": offsets, **band_values, "own_gpus": own_gpus, "features": FEATURES, "games": games,
                  "requirements": reqs, "low_confidence_weight": w,
                  "gpus": {r.gpu_name: (float(r.g3d_mark) if pd.notna(r.g3d_mark) else None,
                                        float(r.vram_mb) if pd.notna(r.vram_mb) else None) for r in gpu.itertuples()},
@@ -456,6 +608,8 @@ def save(kind):
 if __name__ == "__main__":
     if sys.argv[1:2] == ["save"]:
         save(sys.argv[2])
+    elif sys.argv[1:2] == ["bands"]:
+        print(json.dumps(bands()[0], indent=1))
     elif sys.argv[1:2] == ["resume"]:
         resume(sys.argv[2], int(sys.argv[3]))
     else:

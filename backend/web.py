@@ -28,7 +28,7 @@ class CachedStaticFiles(StaticFiles):
     """
 
     # Only the built page is public: not the TypeScript sources, node_modules or build files.
-    PUBLIC_FILES = {".", "index.html", "style.css", "favicon.ico", "favicon.svg", "apple-touch-icon.png",
+    PUBLIC_FILES = {".", "index.html", "protocol.html", "style.css", "favicon.ico", "favicon.svg", "apple-touch-icon.png",
                     "icon-192.png", "icon-512.png", "og-image.png", "site.webmanifest"}
     PUBLIC_FOLDERS = {"js", "assets"}
 

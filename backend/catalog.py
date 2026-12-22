@@ -5,8 +5,8 @@ from backend.db import list_games
 # None = no estimate
 SORT_ORDER = {"smooth": 0, "playable": 1, "borderline": 2, "unknown": 3, "poor": 4, None: 5}
 INFO_FIELDS = ["game_key", "display_name", "description", "age_rating"]
-ESTIMATE_FIELDS = ["fps_low", "fps_mid", "fps_high", "verdict", "verdict_label",
-                   "sample_count", "confidence", "estimate_label", "ram_warning"]
+ESTIMATE_FIELDS = ["fps_low", "fps_mid", "fps_high", "likely_low", "likely_high", "verdict", "verdict_label",
+                   "sample_count", "game_sample_count", "confidence", "estimate_label", "ram_warning"]
 
 
 def game_details(row):

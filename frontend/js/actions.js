@@ -1,5 +1,5 @@
 // What happens when the form is sent: three requests start together, each one fills its own state slice.
-import { getCatalog, getSettingOptions, getSettings, hasNoPerformanceData, predict, userMessage } from "./api.js";
+import { getCatalog, getRequirements, getSettingOptions, getSettings, hasNoPerformanceData, predict, userMessage } from "./api.js";
 import { isConsistent } from "./components/settingsPanel.js";
 import { getState, notify, setState } from "./state.js";
 const SLOW_AFTER_MS = 4000; // after this long we tell the person we are still working
@@ -20,6 +20,14 @@ async function runCatalog({ game: _game, ...machine }) {
     catch {
         setState({ catalog: { status: "error", message: "Could not load the games list." } });
     }
+}
+// An extra: store-page requirements for the measured games. Without them the cards simply have no chips.
+async function runNeeds({ gpu, cpu, ram_gb }) {
+    try {
+        const { items } = await getRequirements({ gpu, cpu, ...(ram_gb ? { ram_gb } : {}), measured: true, page_size: 50 });
+        setState({ needs: Object.fromEntries(items.map((game) => [game.measured_game_key, game])) });
+    }
+    catch { /* shown without chips */ }
 }
 // An extra: if it fails, the section is hidden (or says why) and the rest of the page is unaffected.
 async function runSettings({ gpu, cpu, game }) {
@@ -45,11 +53,11 @@ async function runSettings({ gpu, cpu, game }) {
 /** All three start at once. The button stays busy until all finish, so old answers can't overwrite new ones. */
 export async function runAll(choice) {
     setState({
-        busy: true, slow: false, lastChoice: choice,
+        busy: true, slow: false, lastChoice: choice, needs: {},
         estimate: { status: "loading" }, catalog: { status: "loading" }, settings: { status: "loading" },
     });
     const slowTimer = window.setTimeout(() => setState({ slow: true }), SLOW_AFTER_MS);
-    await Promise.all([runEstimate(choice), runCatalog(choice), runSettings(choice)]);
+    await Promise.all([runEstimate(choice), runCatalog(choice), runSettings(choice), runNeeds(choice)]);
     window.clearTimeout(slowTimer);
     setState({ busy: false, slow: false });
 }

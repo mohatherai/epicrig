@@ -7,7 +7,7 @@ import logging
 import time
 
 RETRY_SECONDS = 60
-_cache = None                  # (exact counts, per-GPU counts)
+_cache = None                  # (exact counts, per-GPU counts, per GPU and game)
 _failed_at = None
 
 
@@ -19,11 +19,13 @@ def _load():
         return None
     try:
         from backend.db import trusted_counts      # here: a broken pyodbc must not stop the app
-        exact, per_gpu = {}, {}
+        exact, per_gpu, per_game = {}, {}, {}
         for r in trusted_counts():
             exact[r["gpu_name"], r["game_key"], int(r["resolution"]), r["setting"]] = int(r["n"])
             per_gpu[r["gpu_name"]] = per_gpu.get(r["gpu_name"], 0) + int(r["n"])
-        _cache, _failed_at = (exact, per_gpu), None
+            pair = r["gpu_name"], r["game_key"]
+            per_game[pair] = per_game.get(pair, 0) + int(r["n"])
+        _cache, _failed_at = (exact, per_gpu, per_game), None
     except Exception:
         _failed_at = time.monotonic()
         logging.getLogger("uvicorn.error").exception("Could not read sample counts from EpicRigData")
@@ -34,6 +36,12 @@ def gpu_count(gpu):
     """Trusted measurements for this GPU, or None when unknown."""
     data = _load()
     return None if data is None else data[1].get(gpu, 0)
+
+
+def game_count(gpu, game):
+    """Trusted measurements for this GPU in this game, at any settings, or None when unknown."""
+    data = _load()
+    return None if data is None else data[2].get((gpu, game), 0)
 
 
 def exact_count(gpu, game, resolution, setting):

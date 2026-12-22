@@ -1,15 +1,11 @@
 // "Games for this PC": a message, skeleton cards while loading, or the shared notes and one card per game.
+import { onLang, serverList, t } from "../i18n.js";
 import { getState, watch } from "../state.js";
 import type { CatalogResponse, Remote } from "../types.js";
-import { byId, el, fillList } from "../utils/dom.js";
+import { byId, el } from "../utils/dom.js";
+import { scaleMax } from "../utils/format.js";
 import { createGameCard } from "./gameCard.js";
 import { skeletonCards } from "./skeleton.js";
-
-const MESSAGES = {
-  idle: "Press “Estimate performance” to see the games for your computer.",
-  empty: "There are no games in the catalog yet.",
-  error: "Could not load the games list.",
-};
 
 export function mountCatalog(onRetry: () => void): void {
   const message = byId("catalog-message");
@@ -19,7 +15,7 @@ export function mountCatalog(onRetry: () => void): void {
   function showMessage(text: string, withRetry = false): void {
     message.replaceChildren(el("span", "", text));
     if (withRetry) {
-      const retry = el("button", "btn btn--secondary", "Try again");
+      const retry = el("button", "btn btn--secondary", t("retry"));
       retry.type = "button";
       retry.addEventListener("click", onRetry);
       message.append(" ", retry);
@@ -31,22 +27,23 @@ export function mountCatalog(onRetry: () => void): void {
 
   function showCatalog(catalog: CatalogResponse): void {
     if (catalog.cards.length === 0) {
-      showMessage(MESSAGES.empty);
+      showMessage(t("catalog.empty"));
       return;
     }
-    const { art } = getState();
+    const { art, needs } = getState();
+    const max = scaleMax(Math.max(...catalog.cards.map((game) => game.fps_high ?? 0)));
     message.hidden = true;
-    fillList(notes, catalog.warnings);
-    cards.replaceChildren(...catalog.cards.map((game, i) => createGameCard(game, art[game.game_key], i)));
+    serverList(notes, catalog.warnings);
+    cards.replaceChildren(...catalog.cards.map((game, i) => createGameCard(game, art[game.game_key], i, max, needs[game.game_key])));
   }
 
-  watch((s) => s.catalog, (catalog: Remote<CatalogResponse>) => {
+  const render = (catalog: Remote<CatalogResponse>): void => {
     switch (catalog.status) {
       case "ready":
         showCatalog(catalog.data);
         break;
       case "error":
-        showMessage(MESSAGES.error, true);
+        showMessage(t("catalog.error"), true);
         break;
       case "loading":
         message.hidden = true;
@@ -54,7 +51,11 @@ export function mountCatalog(onRetry: () => void): void {
         cards.replaceChildren(...skeletonCards());
         break;
       default:
-        showMessage(MESSAGES.idle);
+        showMessage(t("catalog.idle"));
     }
-  });
+  };
+  watch((s) => s.catalog, render);
+  // the store-page chips can arrive after the cards
+  watch((s) => s.needs, () => { if (getState().catalog.status === "ready") render(getState().catalog); });
+  onLang(() => render(getState().catalog));
 }

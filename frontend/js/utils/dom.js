@@ -19,3 +19,5 @@ export function setVars(node, vars) {
     for (const [name, value] of Object.entries(vars))
         node.style.setProperty(name, value);
 }
+/** Steam's own header picture, loaded from Steam by the visitor's browser; we keep no copy. Not every game has one here. */
+export const steamHeader = (appid) => `https://shared.fastly.steamstatic.com/store_item_assets/steam/apps/${appid}/header.jpg`;

@@ -23,10 +23,10 @@ INSERT @r SELECT N'orphan rows (any foreign key)', SUM(n), ISNULL(STRING_AGG(CAS
 
 -- 3. No duplicate (game, gpu, cpu, resolution, setting) among training rows: by name, and by resolved ids
 INSERT @r SELECT N'no duplicate training setups (by name)', COUNT(*), N'' FROM (
-    SELECT 1 x FROM dbo.v_training_rows GROUP BY game_id, gpu_name, cpu_name, resolution, setting HAVING COUNT(*) > 1) d;
+    SELECT 1 x FROM dbo.v_training_rows GROUP BY game_id, gpu_name, cpu_name, resolution, setting, source_code HAVING COUNT(*) > 1) d;
 INSERT @r SELECT N'no duplicate training setups (by gpu_id, cpu_id)', COUNT(*), N'' FROM (
     SELECT 1 x FROM dbo.v_training_rows WHERE gpu_id IS NOT NULL AND cpu_id IS NOT NULL
-    GROUP BY game_id, gpu_id, cpu_id, resolution, setting HAVING COUNT(*) > 1) d;
+    GROUP BY game_id, gpu_id, cpu_id, resolution, setting, source_code HAVING COUNT(*) > 1) d;
 
 -- 4. FPS within plausible bounds for training: 1 to 1000, and median inside its own min/max
 INSERT @r SELECT N'training FPS between 1 and 1000', SUM(CASE WHEN fps < 1 OR fps > 1000 THEN 1 ELSE 0 END),
@@ -49,8 +49,8 @@ FROM dbo.v_training_rows v JOIN dbo.fps_measurements m ON m.measurement_id = v.m
 INSERT @r SELECT N'no setup in both fps_measurements and fps_rejected', COUNT(*), N''
 FROM dbo.fps_measurements m JOIN dbo.fps_rejected r
   ON r.game_id = m.game_id AND r.gpu_name = m.gpu_name AND r.cpu_name = m.cpu_name AND r.resolution = m.resolution AND r.setting = m.setting;
-INSERT @r SELECT N'all 71,964 setups loaded', ABS(71964 - ((SELECT COUNT(*) FROM dbo.fps_measurements) + (SELECT COUNT(*) FROM dbo.fps_rejected))),
-       CAST((SELECT COUNT(*) FROM dbo.fps_measurements) + (SELECT COUNT(*) FROM dbo.fps_rejected) AS NVARCHAR(20)) + N' loaded';
+INSERT @r SELECT N'all 71,964 setups loaded', ABS(71964 - ((SELECT COUNT(*) FROM dbo.fps_measurements m JOIN dbo.sources s ON s.source_id = m.source_id WHERE s.code <> 'epicrig_measured') + (SELECT COUNT(*) FROM dbo.fps_rejected))),
+       CAST((SELECT COUNT(*) FROM dbo.fps_measurements) + (SELECT COUNT(*) FROM dbo.fps_rejected) AS NVARCHAR(20)) + N' in total, own measurements included';
 
 -- 7. Licensing: PassMark never publishable, and every source states a license
 INSERT @r SELECT N'PassMark source has can_publish = 0', COUNT(*), N'' FROM dbo.sources WHERE code = 'passmark_gpu' AND can_publish <> 0;
@@ -78,5 +78,15 @@ FROM dbo.v_training_rows WHERE low_confidence = 1 AND NOT (fps_range_low < fps_q
 
 INSERT @r SELECT N'every website game exists in the FPS data', COUNT(*), N''
 FROM dbo.site_games s WHERE NOT EXISTS (SELECT 1 FROM dbo.games g WHERE g.game_key = s.game_key);
+
+-- 10. Our own measurements: every run is behind exactly one training setup, with the median of its runs
+INSERT @r SELECT N'own measurements match their training setups', COUNT(*), N'' FROM
+    (SELECT game_id, gpu_name, cpu_name, resolution, setting, COUNT(*) n FROM dbo.own_measurements
+     GROUP BY game_id, gpu_name, cpu_name, resolution, setting) o
+    FULL JOIN (SELECT * FROM dbo.v_training_rows WHERE source_code = 'epicrig_measured') v
+      ON v.game_id = o.game_id AND v.gpu_name = o.gpu_name AND v.cpu_name = o.cpu_name AND v.resolution = o.resolution
+     AND v.setting = o.setting
+    WHERE o.n IS NULL OR v.n_measurements IS NULL OR o.n <> v.n_measurements OR v.kind <> 'measured' OR v.training_weight <= 1;
+INSERT @r SELECT N'no tier on games with measured FPS', COUNT(*), N'' FROM dbo.requirement_index WHERE game_key IS NOT NULL AND tier IS NOT NULL;
 
 SELECT check_name, failures, detail FROM @r;

@@ -1,0 +1,44 @@
+<!doctype html>
+<!-- Made by scripts/build.mjs from docs/MEASUREMENT_PROTOCOL.md: change that file, not this one. -->
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>EpicRig: how to measure FPS</title>
+<link rel="icon" href="favicon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="style.css?v=2340ace4">
+</head>
+<body>
+<main class="guide">
+<p class="guide__links"><a href="./">EpicRig</a> <a href="#ar" lang="ar">العربية</a> <a href="assets/measurement-template.csv" download>CSV</a></p>
+<article><h1>How to measure FPS for EpicRig</h1>
+<p>You need about 45 minutes, your laptop, one or more of the games below, and one free tool. Three runs per game and setting are enough.</p>
+<h2>Which laptops and games help most</h2>
+<ul><li>Laptops with built-in graphics (Intel HD or UHD, Radeon Vega) or a GeForce MX card. We have almost no data for them.</li><li>Start with Minecraft, Counter-Strike, League of Legends, Dota 2 and Grand Theft Auto V. Any other game in the site's list is also welcome.</li><li>One game measured well is worth more than five measured in a hurry.</li></ul>
+<h2>Before you start</h2>
+<ol><li>Plug the charger in and choose the best performance power mode in Windows.</li><li>Close browsers, downloads and other programs. Let the laptop rest for 5 minutes.</li><li>Look in Task Manager, Performance, and write down the processor, the graphics card and the RAM size. On the Memory page, "Slots used" helps you count the sticks: one stick is 1 channel, two equal sticks are normally 2 channels. If you are not sure, the free program CPU-Z shows the channels.</li><li>In the game, turn off V-Sync and every frame limit. A result stuck at 60 only tells us the limit.</li><li>Set the resolution inside the game to 1280x720, 1920x1080 or 2560x1440, full screen. If your screen is 1366x768, choose 1280x720. Turn off any upscaling (FSR, DLSS, XeSS) and dynamic resolution.</li><li>Choose one of the game's own presets: Low, Medium, High or the highest one. Do not mix settings.</li><li>Minecraft only: write the edition (Java or Bedrock), the version, the render distance and any mods in the notes. Without mods is best.</li></ol>
+<h2>The three runs</h2>
+<ol><li>Play for 5 minutes first, so the laptop is warm. A cold laptop is faster than it will stay.</li><li>Choose a normal part of the game: a match against bots, or a walk through a busy place. Not a menu, and not a cutscene.</li><li>Record 60 seconds. Do the same thing in the same place each time.</li><li>Record 3 runs. If the averages differ by more than 10%, do 2 more. Keep all of them: do not delete the slow ones.</li><li>If you want to test another setting, change only that and record 3 runs again.</li></ol>
+<h2>With CapFrameX</h2>
+<ol><li>Install it from <a href="https://www.capframex.com" rel="noopener">capframex.com</a> and open it before the game.</li><li>On the Capture page, see which key starts a recording and set the capture time to 60 seconds.</li><li>Start the game. Press the key when you are ready; it stops by itself.</li><li>On the Analysis page, open each recording. Copy "Average" to <code dir="ltr">avg_fps</code> and "1% Low Average" to <code dir="ltr">low_1pct_fps</code>.</li></ol>
+<h2>With MSI Afterburner</h2>
+<ol><li>Install it from <a href="https://www.msi.com/Landing/afterburner/graphics-cards" rel="noopener">msi.com</a>, together with RivaTuner Statistics Server, which it offers.</li><li>In Settings, on the Benchmark tab, choose one key to begin and one key to end a recording, and see where the results file is saved.</li><li>In the game, press the first key, play for 60 seconds, then press the second key.</li><li>Open the results file. Copy the average framerate to <code dir="ltr">avg_fps</code> and the 1% low framerate to <code dir="ltr">low_1pct_fps</code>.</li></ol>
+<h2>Write it down</h2>
+<ol><li>Get the empty table, <code dir="ltr">template.csv</code>. Use one line per run, so 3 runs are 3 lines.</li><li>Write the full names, for example <code dir="ltr">Intel Core i5-8250U</code> and <code dir="ltr">Intel UHD Graphics 620</code>.</li><li>Write the date as <code dir="ltr">2026-12-23</code>, the resolution as <code dir="ltr">720</code>, <code dir="ltr">1080</code> or <code dir="ltr">1440</code>, and the setting as <code dir="ltr">low</code>, <code dir="ltr">med</code>, <code dir="ltr">high</code> or <code dir="ltr">max</code>.</li><li>In the notes, write anything unusual: running on battery, a hot room, an old driver. Do not write your name or other personal details.</li><li>Give the file to the project team. The website cannot receive files yet.</li></ol></article>
+<article id="ar" lang="ar" dir="rtl"><h1>كيف تقيس الإطارات (FPS) لموقع EpicRig</h1>
+<p>تحتاج إلى نحو 45 دقيقة، ولابتوبك، ولعبة أو أكثر من الألعاب أدناه، وأداة مجانية واحدة. ثلاث جولات لكل لعبة وإعداد تكفي.</p>
+<h2>أي اللابتوبات والألعاب أنفع لنا</h2>
+<ul><li>اللابتوبات ذات الكرت المدمج (Intel HD أو UHD أو Radeon Vega) أو كرت GeForce MX. بياناتنا عنها شبه معدومة.</li><li>ابدأ بـ Minecraft وCounter-Strike وLeague of Legends وDota 2 وGrand Theft Auto V. وأي لعبة أخرى في قائمة الموقع مرحّب بها.</li><li>لعبة واحدة مقيسة بعناية أفضل من خمس على عجل.</li></ul>
+<h2>قبل أن تبدأ</h2>
+<ol><li>وصّل الشاحن، واختر وضع الطاقة «أفضل أداء» في Windows.</li><li>أغلق المتصفح والتنزيلات والبرامج الأخرى، واترك اللابتوب يرتاح 5 دقائق.</li><li>افتح إدارة المهام (Task Manager) ثم الأداء، واكتب اسم المعالج وكرت الشاشة وحجم الذاكرة. في صفحة الذاكرة يساعدك عدد الفتحات المستخدمة: قطعة واحدة تعني قناة واحدة، وقطعتان متساويتان تعنيان عادةً قناتين. إن لم تكن متأكداً فبرنامج CPU-Z المجاني يعرض عدد القنوات.</li><li>داخل اللعبة أوقف V-Sync وأي حد للإطارات. النتيجة الثابتة عند 60 لا تخبرنا إلا بالحد.</li><li>اجعل الدقة داخل اللعبة 1280x720 أو 1920x1080 أو 2560x1440 وبملء الشاشة. إن كانت شاشتك 1366x768 فاختر 1280x720. أوقف رفع الدقة (FSR وDLSS وXeSS) والدقة المتغيرة.</li><li>اختر أحد إعدادات اللعبة الجاهزة: منخفض أو متوسط أو عالٍ أو الأعلى. لا تخلط الإعدادات.</li><li>في Minecraft فقط: اكتب في الملاحظات النسخة (Java أو Bedrock) ورقم الإصدار ومسافة الرؤية وأي إضافات. الأفضل بلا إضافات.</li></ol>
+<h2>الجولات الثلاث</h2>
+<ol><li>العب 5 دقائق أولاً حتى يسخن اللابتوب. اللابتوب البارد أسرع مما سيبقى عليه.</li><li>اختر جزءاً عادياً من اللعبة: مباراة ضد الكمبيوتر أو جولة في مكان مزدحم. لا القوائم ولا المشاهد السينمائية.</li><li>سجّل 60 ثانية. افعل الشيء نفسه في المكان نفسه كل مرة.</li><li>سجّل 3 جولات. إن اختلفت المتوسطات بأكثر من 10% فأضف جولتين. احتفظ بها كلها ولا تحذف البطيئة.</li><li>إن أردت تجربة إعداد آخر فغيّره وحده وسجّل 3 جولات من جديد.</li></ol>
+<h2>باستخدام CapFrameX</h2>
+<ol><li>ثبّته من <a href="https://www.capframex.com" rel="noopener">capframex.com</a> وافتحه قبل اللعبة.</li><li>في صفحة Capture اعرف الزر الذي يبدأ التسجيل، واجعل مدة التسجيل 60 ثانية.</li><li>شغّل اللعبة واضغط الزر عندما تكون جاهزاً؛ يتوقف التسجيل وحده.</li><li>في صفحة Analysis افتح كل تسجيل. انقل «Average» إلى <code dir="ltr">avg_fps</code> و«1% Low Average» إلى <code dir="ltr">low_1pct_fps</code>.</li></ol>
+<h2>باستخدام MSI Afterburner</h2>
+<ol><li>ثبّته من <a href="https://www.msi.com/Landing/afterburner/graphics-cards" rel="noopener">msi.com</a> مع RivaTuner Statistics Server الذي يعرضه عليك.</li><li>في الإعدادات، في تبويب Benchmark، اختر زراً لبدء التسجيل وزراً لإنهائه، واعرف مكان حفظ ملف النتائج.</li><li>داخل اللعبة اضغط الزر الأول، والعب 60 ثانية، ثم اضغط الزر الثاني.</li><li>افتح ملف النتائج. انقل متوسط الإطارات (average framerate) إلى <code dir="ltr">avg_fps</code> و(1% low framerate) إلى <code dir="ltr">low_1pct_fps</code>.</li></ol>
+<h2>اكتب النتائج</h2>
+<ol><li>خذ الجدول الفارغ <code dir="ltr">template.csv</code>. سطر واحد لكل جولة، أي 3 جولات في 3 أسطر.</li><li>اكتب الأسماء كاملة، مثل <code dir="ltr">Intel Core i5-8250U</code> و<code dir="ltr">Intel UHD Graphics 620</code>.</li><li>اكتب التاريخ بالشكل <code dir="ltr">2026-12-23</code>، والدقة <code dir="ltr">720</code> أو <code dir="ltr">1080</code> أو <code dir="ltr">1440</code>، والإعداد <code dir="ltr">low</code> أو <code dir="ltr">med</code> أو <code dir="ltr">high</code> أو <code dir="ltr">max</code>.</li><li>اكتب في الملاحظات أي شيء غير عادي: العمل على البطارية أو غرفة حارة أو تعريف قديم. لا تكتب اسمك أو أي معلومات شخصية.</li><li>سلّم الملف لفريق المشروع. الموقع لا يستقبل الملفات بعد.</li></ol></article>
+</main>
+</body>
+</html>

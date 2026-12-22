@@ -37,6 +37,10 @@ To add the two later changes to an `EpicRigData` built earlier:
     python -I scripts/db_run.py sql/migrations/002_low_confidence.sql
     python -I scripts/db_run.py sql/migrations/003_site_games.sql
     python -I scripts/load_site_games.py      # copies the game list; only reads the old EpicRig database
+    python -I scripts/db_run.py sql/migrations/004_requirement_index.sql
+    python -I scripts/db_run.py sql/migrations/005_own_measurements.sql
+    python -I scripts/db_run.py sql/migrations/006_game_tier.sql
+    python -I scripts/build_requirement_index.py  # Steam requirements check, about 70 seconds
     python -I scripts/run_checks.py           # 2 checks fail today: names not yet matched
 
 Without the database, estimates still work (sample counts show as unavailable) and the games list does not.
@@ -44,19 +48,24 @@ Without the database, estimates still work (sample counts show as unavailable) a
 **Model.** The retrained model (v2) is the default. To go back to the first one, set `EPICRIG_MODEL=old` in `.env` and restart.
 v2 is weaker than the first model on integrated graphics (error 0.392 against 0.275 on held-out chips; lower is better).
 The full data quality report is not in git: it stays on the machine that builds the data, in the ignored `data/clean/` folder.
-To rebuild it: `python -I scripts/train_v2.py compare` (hours), then `python -I scripts/train_v2.py save quantile`.
+To rebuild it: `python -I scripts/train_v2.py compare` (hours), then `python -I scripts/train_v2.py bands`
+(ranges, about 4 minutes) and `python -I scripts/train_v2.py save quantile`.
 `models/v2/` holds PassMark scores and is git-ignored; without that file the old model is used.
+
+**Own measurements.** Measure with [docs/MEASUREMENT_PROTOCOL.md](docs/MEASUREMENT_PROTOCOL.md), then follow
+[data/measurements/README.md](data/measurements/README.md): check and load a CSV, compare the model before and after, save.
+The pass marks and results of every accuracy test are in [docs/EVALUATION_PLAN.md](docs/EVALUATION_PLAN.md).
 
 **API.** A new frontend should use `/api/v1`, described in [docs/API.md](docs/API.md)
 (changes in [CHANGELOG.md](CHANGELOG.md)). Test a running server with `python -I scripts/test_api.py`.
 
-**What an answer means.** Always a range. The verdict uses the low end only: 60+ smooth, 30+ playable,
+**What an answer means.** Always a range, with a "most likely" band inside it (about half of the results; not confirmed for integrated graphics). The verdict uses the low end only: 60+ smooth, 30+ playable,
 20+ borderline, under 20 likely not playable. Confidence is `low` or `medium`, never higher, because nothing
 has been checked on a real laptop. "Estimate, not measured" marks integrated graphics, cards flagged
 `low_confidence`, cards without trusted rows, and laptop processors added in `models/laptop_cpus.json`.
 On start the server does a short warm-up (one test prediction, a few seconds), so the first request is fast.
 After editing `frontend/src` or `frontend/styles`, run `npm run build` inside `frontend`: it compiles the TypeScript,
-bundles the stylesheets into `style.css` and writes file versions into `index.html`.
+bundles the stylesheets into `style.css`, turns `docs/MEASUREMENT_PROTOCOL.md` into `protocol.html` and writes file versions into `index.html`.
 
 **PSO**
 
@@ -75,7 +84,7 @@ the notebooks also need Jupyter, which is not listed.
 - "Guaranteed FPS" in the code and study sheets is shown on the website as "Cautious (low-end) estimate".
   It is **not** a guarantee: about 1 in 10 past results fell below it.
 - Game pictures are Steam header images copied once for a university demo (credits in `frontend/assets/game-art.json`);
-  four games that are not sold on Steam show a placeholder.
+  four games that are not sold on Steam show a placeholder. Pictures in "Steam games" load from Steam in the visitor's browser.
 - Only 5 of the 9 PSO answers stay stable across the 15 saved versions of the equation.
 - The effect of the graphics setting is weak in our data, and integrated graphics are less certain.
 

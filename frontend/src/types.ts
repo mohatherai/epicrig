@@ -8,7 +8,7 @@ export type Confidence = "low" | "medium";
 export interface Options {
   gpus: string[];
   cpus: string[];
-  games: string[];
+  games: { key: string; name: string }[];
   resolutions: number[];
   settings: string[];
 }
@@ -31,11 +31,14 @@ export interface PredictResponse {
   fps_low: number;
   fps_mid: number;
   fps_high: number;
+  likely_low: number | null;         // the inner band; null when the older model answered
+  likely_high: number | null;
   verdict: Verdict;
   verdict_label: string;
   warnings: string[];
   sample_count: number | null;       // trusted measurements of this exact setup; null = unknown
   gpu_sample_count: number | null;
+  game_sample_count: number | null;  // this graphics card in this game, any settings
   confidence: Confidence;
   estimate_label: string;
   model: "old" | "v2";
@@ -55,9 +58,12 @@ export interface GameCard {
   fps_low: number | null;
   fps_mid: number | null;
   fps_high: number | null;
+  likely_low: number | null;
+  likely_high: number | null;
   verdict: Verdict | null;
   verdict_label: string | null;
   sample_count: number | null;
+  game_sample_count: number | null;
   confidence: Confidence | null;
   estimate_label: string | null;
   ram_warning: string | null;
@@ -104,6 +110,49 @@ export interface GameArtEntry {
 }
 export type GameArt = Record<string, GameArtEntry>;
 
+// ---- requirements check (GET /requirements): never an FPS number ----
+export type CheckStatus = "recommended" | "minimum" | "below" | "cannot_tell";
+export interface RequirementPart {
+  part: "gpu" | "cpu" | "ram";
+  yours: string | null;
+  minimum: string | null;
+  recommended: string | null;
+  minimum_ok: boolean | null;              // null = cannot tell
+  recommended_ok: boolean | null;
+}
+export interface RequirementGame {
+  steam_appid: number;
+  name: string;
+  steam_release_year: number | null;
+  measured_game_key: string | null;
+  status: CheckStatus | null;
+  status_label: string | null;
+  reason: string | null;
+  tier: "light" | "medium_or_heavier" | null;   // estimated from the requirements, never measured
+  tier_label: string | null;
+  parts: RequirementPart[];
+}
+export interface RequirementPage {
+  label: string;
+  total: number;
+  page: number;
+  page_size: number;
+  pages: number;
+  items: RequirementGame[];
+}
+export interface RequirementQuery {
+  gpu?: string;
+  cpu?: string;
+  ram_gb?: number;
+  q?: string;
+  status?: string;
+  year_from?: number;
+  measured?: boolean;
+  sort?: string;
+  page?: number;
+  page_size?: number;
+}
+
 // ---- page state ----
 export type Remote<T> =
   | { status: "idle" }
@@ -134,4 +183,5 @@ export interface AppState {
   catalog: Remote<CatalogResponse>;
   settings: Remote<SettingsView>;
   art: GameArt;
+  needs: Record<string, RequirementGame>;   // store-page requirements of the measured games, by game_key
 }

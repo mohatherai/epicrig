@@ -10,6 +10,7 @@ let state: AppState = {
   catalog: { status: "idle" },
   settings: { status: "idle" },
   art: {},
+  needs: {},
 };
 const listeners = new Set<(next: AppState) => void>();
 

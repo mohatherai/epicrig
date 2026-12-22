@@ -20,6 +20,7 @@ A breaking change would go to `/api/v2`. The routes without `/v1` are older and 
 | `POST /predict` | FPS ranges for one game, or for all games when `game` is left out |
 | `POST /settings` | Best picture settings that keep 30 FPS, for one game |
 | `POST /settings/options` | All 12 settings for one game, best picture first |
+| `GET /requirements` | Search about 155,000 Steam games and compare a computer with their store-page requirements. **Not an FPS prediction** |
 
 Names sent to `/predict` and `/settings` must be exact `name` / `game_key` values from the search and games endpoints.
 
@@ -35,12 +36,14 @@ Changes to the contract are listed in [CHANGELOG.md](../CHANGELOG.md).
 
 | Field | Meaning |
 |---|---|
-| `fps_low`, `fps_mid`, `fps_high` | Estimated FPS range. Show the range, not only the middle. |
+| `fps_low`, `fps_mid`, `fps_high` | Estimated full range: about 8 in 10 results fall inside. Show the range, not only the middle. |
+| `likely_low`, `likely_high` | The "most likely" band inside it: about half of the results. Tested on dedicated cards; **not confirmed for integrated graphics** (only 5 chips to test on). `null` when `model` is `old`. Show it together with the full range |
 | `verdict` | `smooth` (low end 60+), `playable` (30+), `borderline` (20+), `unknown`, `poor` |
 | `verdict_label` | Text for the verdict |
 | `confidence` | `low` or `medium`. Never higher: nothing has been checked on a real laptop. |
 | `sample_count` | Trusted measurements for this card, game, resolution and setting. `0` = none; `null` = database unavailable. |
 | `gpu_sample_count` | Trusted measurements for this card, any game |
+| `game_sample_count` | Trusted measurements for this card in this game, any resolution and setting. The page says "Measured data" only when this is above 0 |
 | `label` | `Estimate, not measured` or `Estimate` |
 | `flags.estimate` | Always `true` |
 | `flags.low_confidence` | The card was sold in variants with other memory or clocks |
@@ -60,6 +63,56 @@ Changes to the contract are listed in [CHANGELOG.md](../CHANGELOG.md).
 `fps_low_estimate` is the low estimate of the second, simpler settings model (not a guarantee). `website_low_fps` is
 the low end that `/predict` gives for the same choice. `pso_point` is diagnostic; do not build on it.
 
+## Requirements check
+
+`GET /requirements` compares a graphics card, processor and RAM with the ones named on a game's Steam page.
+It never returns an FPS number. Always show `label` with the answers.
+
+| Parameter | Meaning |
+|---|---|
+| `gpu`, `cpu` | Exact names from the search endpoints. Send both, or neither (then you get a plain list and `status` is `null`) |
+| `ram_gb` | 1-256. Without it a game that states a RAM minimum can only be `below` or `cannot_tell` |
+| `q` | Words that must all be in the name |
+| `status` | `recommended`, `minimum`, `below` or `cannot_tell`; needs `gpu` and `cpu` |
+| `year_from`, `year_to` | Year on Steam |
+| `measured` | `true` = only games that `/predict` can also estimate; their key is in `measured_game_key` |
+| `sort` | `popular` (most Steam reviews, default), `newest`, `name` |
+| `page`, `page_size` | From 1; `page_size` 1-50, default 24. The answer has `total` and `pages` |
+
+| `status` | Rule |
+|---|---|
+| `below` | At least one part is below the stated minimum |
+| `cannot_tell` | Nothing is below, but at least one part cannot be compared: the page names no model ("2 GHz", "DirectX 9 card"), or we have no score for your part |
+| `minimum` | All three reach the minimum |
+| `recommended` | All three also reach the recommended level |
+
+Items that are not games (add-ons, demos, prologues, bundles, soundtracks, tools, films) are hidden by a rule of thumb, because our
+Steam data has no type field: the name, Steam's genre, no achievements, or "Parent - Something" from the company of a game that sells DLC.
+It is not perfect: in a random sample of 100 remaining items about 8 were still add-ons, and a few real games may be hidden.
+
+`tier` is `light`, `medium_or_heavier` or `null`: how demanding the game itself is, not whether it suits the computer. Always show
+`tier_label` ("Estimated from requirements, not measured") with it, and treat it as low confidence. It comes mostly from the RAM the
+page asks for, and was right for 12 of 15 measured games when each was left out. It is `null` for games `/predict` can estimate, when
+the page names no graphics card or RAM, and outside the range of requirements we could test. There is no FPS number for these games:
+that model failed our test (`docs/EVALUATION_PLAN.md`).
+
+In `parts`, `minimum_ok` and `recommended_ok` are `true`, `false` or `null` (cannot tell). When a page names several
+models, reaching the weakest one is enough. A part within 5% of the named model counts as equal (our choice).
+The benchmark scores behind the comparison are private and are never returned.
+
+**How good is it?** Checked with `scripts/eval_requirement_check.py` on the 7 of our 15 measured games that have a usable
+Steam page (graphics card and processor only; the FPS data has no RAM):
+
+- *Reaches the minimum* is reliable: fewer than 1% of those measured results were under 30 FPS on low or medium settings.
+- *Below the minimum* is **not** a sign that a game will not run: 94% of those results still reached 30 FPS. Almost all
+  had a separate graphics card; built-in graphics gave 31 results, 77% at 30 FPS or more.
+- Overall agreement with measured 30 FPS is 71%, worse than always answering "it runs" (98%).
+- Against this site's own cautious verdicts (400 random computers, 1080p low) agreement is 86%. Both use the same
+  benchmark scores, so this is not independent evidence.
+
+Limits: today's store-page text is compared with FPS measured years ago, and "Counter-Strike: Global Offensive"
+carries the requirements of its successor, because Steam replaced the page.
+
 ## Errors
 
 All `/api/v1` errors look like `{"error": {"code", "message", "fields"?}}`.
@@ -71,7 +124,7 @@ All `/api/v1` errors look like `{"error": {"code", "message", "fields"?}}`.
 | 422 | `validation_error` | Missing, unknown or out-of-range field; `fields` lists them |
 | 422 | `unknown_value` | A GPU, CPU, game or setting that does not exist |
 | 500 | `internal_error` | Unexpected; details stay in the server log |
-| 503 | `unavailable` | Best settings cannot be computed right now |
+| 503 | `unavailable` | Best settings or the requirements check cannot be computed right now |
 
 If the database is down, `/predict` and `/games` still answer: sample counts are `null`, `/games` has
 `details_available: false` with keys as names, and `/health` says `"database": "unavailable"`.
@@ -246,13 +299,16 @@ Response `200`:
       "game_key": "rust",
       "game_name": "Rust",
       "fps_low": 6,
-      "fps_mid": 33,
-      "fps_high": 78,
+      "fps_mid": 35,
+      "fps_high": 84,
+      "likely_low": 8,
+      "likely_high": 56,
       "verdict": "unknown",
       "verdict_label": "Unknown - not enough data",
       "confidence": "low",
       "sample_count": 0,
       "gpu_sample_count": 0,
+      "game_sample_count": 0,
       "label": "Estimate, not measured",
       "model": "v2",
       "flags": {
@@ -260,13 +316,14 @@ Response `200`:
         "low_confidence": false,
         "ram_warning": true
       },
-      "note": "Estimate, not measured. Expect about 6 to 78 FPS. We do not have enough data to say whether it runs well. Your RAM is below this game's stated minimum.",
+      "note": "Estimate, not measured. Expect about 6 to 84 FPS, most likely 8 to 56. We do not have enough data to say whether it runs well. Your RAM is below this game's stated minimum.",
       "details": [
         "This is an estimate from similar devices, not a measurement.",
         "We have no trusted measurements for this graphics card: the range is widened.",
         "Our data has no measurements with this laptop processor; it is rated by a processor benchmark score and the range is widened.",
         "Integrated graphics are underrepresented in our data, so the estimate is less certain.",
-        "Integrated graphics share the computer's memory; real FPS depends on RAM size and channels, which our data does not contain."
+        "Integrated graphics share the computer's memory; real FPS depends on RAM size and channels, which our data does not contain.",
+        "The most likely band is not confirmed for built-in graphics: we could test it on only 5 chips."
       ],
       "ram_note": "Below the game's minimum RAM (12 GB). This is a rule from its store page, not a measured effect; the FPS range does not account for it."
     }
@@ -308,14 +365,17 @@ Response `200`:
     {
       "game_key": "counterStrikeGlobalOffensive",
       "game_name": "Counter-Strike: Global Offensive",
-      "fps_low": 94,
-      "fps_mid": 189,
-      "fps_high": 306,
+      "fps_low": 92,
+      "fps_mid": 190,
+      "fps_high": 310,
+      "likely_low": 132,
+      "likely_high": 253,
       "verdict": "smooth",
       "verdict_label": "Smooth (60+ FPS expected)",
       "confidence": "low",
       "sample_count": 643,
       "gpu_sample_count": 28835,
+      "game_sample_count": 9467,
       "label": "Estimate, not measured",
       "model": "v2",
       "flags": {
@@ -323,7 +383,7 @@ Response `200`:
         "low_confidence": true,
         "ram_warning": false
       },
-      "note": "Estimate, not measured. Expect about 94 to 306 FPS. Likely smooth.",
+      "note": "Estimate, not measured. Expect about 92 to 310 FPS, most likely 132 to 253. Likely smooth.",
       "details": [
         "This is an estimate from similar devices, not a measurement.",
         "This graphics card was sold in versions with different memory or clocks: the range is widened."
@@ -331,16 +391,19 @@ Response `200`:
       "ram_note": null
     },
     {
-      "game_key": "rocketLeague",
-      "game_name": "Rocket League",
-      "fps_low": 81,
-      "fps_mid": 155,
-      "fps_high": 280,
+      "game_key": "leagueOfLegends",
+      "game_name": "League of Legends",
+      "fps_low": 83,
+      "fps_mid": 152,
+      "fps_high": 318,
+      "likely_low": 106,
+      "likely_high": 220,
       "verdict": "smooth",
       "verdict_label": "Smooth (60+ FPS expected)",
       "confidence": "low",
-      "sample_count": 12,
+      "sample_count": 33,
       "gpu_sample_count": 28835,
+      "game_sample_count": 1300,
       "label": "Estimate, not measured",
       "model": "v2",
       "flags": {
@@ -348,7 +411,7 @@ Response `200`:
         "low_confidence": true,
         "ram_warning": false
       },
-      "note": "Estimate, not measured. Expect about 81 to 280 FPS. Likely smooth.",
+      "note": "Estimate, not measured. Expect about 83 to 318 FPS, most likely 106 to 220. Likely smooth.",
       "details": [
         "This is an estimate from similar devices, not a measurement.",
         "This graphics card was sold in versions with different memory or clocks: the range is widened."
@@ -384,7 +447,7 @@ Response `200`:
   "setting": "max",
   "fps_low_estimate": 49.8,
   "middle_fps": 92.9,
-  "website_low_fps": 57,
+  "website_low_fps": 59,
   "pso_point": {
     "resolution": 1440.0,
     "setting": 3.0,
@@ -437,6 +500,63 @@ Response `200`:
     "website_ok": false
   }
 ]
+```
+
+### Requirements check
+
+```http
+GET /api/v1/requirements?gpu=NVIDIA%20GeForce%20MX130&cpu=Intel%20Core%20i5-8250U&ram_gb=8&q=stellaris&page_size=1
+```
+
+Response `200`:
+
+```json
+{
+  "label": "Requirements check, not an FPS prediction",
+  "total": 2,
+  "page": 1,
+  "page_size": 1,
+  "pages": 2,
+  "items": [
+    {
+      "steam_appid": 281990,
+      "name": "Stellaris",
+      "steam_release_year": 2016,
+      "measured_game_key": null,
+      "status": "minimum",
+      "status_label": "Meets minimum",
+      "reason": "Reaches the minimum. Below the recommended level: graphics card.",
+      "tier": "light",
+      "tier_label": "Estimated from requirements, not measured",
+      "parts": [
+        {
+          "part": "gpu",
+          "yours": "NVIDIA GeForce MX130",
+          "minimum": "Intel HD 4600",
+          "recommended": "GeForce GTX 560 Ti",
+          "minimum_ok": true,
+          "recommended_ok": false
+        },
+        {
+          "part": "cpu",
+          "yours": "Intel Core i5-8250U",
+          "minimum": "Intel Core i3 530",
+          "recommended": "Intel Core i5-3570K",
+          "minimum_ok": true,
+          "recommended_ok": true
+        },
+        {
+          "part": "ram",
+          "yours": "8 GB",
+          "minimum": "4 GB",
+          "recommended": "4 GB",
+          "minimum_ok": true,
+          "recommended_ok": true
+        }
+      ]
+    }
+  ]
+}
 ```
 
 ### Unknown name

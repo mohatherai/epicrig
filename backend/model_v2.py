@@ -42,7 +42,16 @@ def predict(gpu, cpu, combos, integrated):
                          for game, resolution, setting in combos])
     x = features(rows, BUNDLE["requirements"], BUNDLE["games"])[BUNDLE["features"]]
     out = [model.predict(x) for model in BUNDLE["models"]]
-    lo, mid, hi = (out * 3)[:3] if len(out) == 1 else out
+    lo, mid, hi = (out * 3)[:3] if len(out) == 1 else out[:3]
     offsets = BUNDLE["offsets"]["integrated" if integrated else "dedicated"]
     lo, hi = lo + offsets["lo"], hi + offsets["hi"]
-    return np.column_stack([np.minimum(lo, mid), mid, np.maximum(hi, mid)])
+    lo, hi = np.minimum(lo, mid), np.maximum(hi, mid)
+    if "inner_offsets" not in BUNDLE:                   # a model saved before the inner band existed
+        return np.column_stack([lo, mid, hi, np.full((len(mid), 2), np.nan)])
+    inner = BUNDLE["inner_offsets"]["integrated" if integrated else "dedicated"]
+    wide = np.array([BUNDLE["game_extra"].get(game, 0.0) for game, _, _ in combos])          # noisy games
+    wide_in = np.array([BUNDLE["inner_game_extra"].get(game, 0.0) for game, _, _ in combos])
+    lo, hi = lo - wide, hi + wide
+    in_lo = np.clip(out[3] + inner["lo"] - wide_in, lo, mid)          # always inside the range, around the middle
+    in_hi = np.clip(out[4] + inner["hi"] + wide_in, mid, hi)
+    return np.column_stack([lo, mid, hi, in_lo, in_hi])
