@@ -42,7 +42,8 @@ To add the two later changes to an `EpicRigData` built earlier:
 Without the database, estimates still work (sample counts show as unavailable) and the games list does not.
 
 **Model.** The retrained model (v2) is the default. To go back to the first one, set `EPICRIG_MODEL=old` in `.env` and restart.
-v2 is weaker on integrated graphics: see `data/clean/DATA_QUALITY_REPORT.md`.
+v2 is weaker than the first model on integrated graphics (error 0.392 against 0.275 on held-out chips; lower is better).
+The full data quality report is not in git: it stays on the machine that builds the data, in the ignored `data/clean/` folder.
 To rebuild it: `python -I scripts/train_v2.py compare` (hours), then `python -I scripts/train_v2.py save quantile`.
 `models/v2/` holds PassMark scores and is git-ignored; without that file the old model is used.
 

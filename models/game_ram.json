@@ -1,0 +1,33 @@
+{
+  "note": "RAM from each game's Steam store requirements. Used only as a warning rule, never by the model.",
+  "games": {
+    "apexLegends": {
+      "minimum": 6.0,
+      "recommended": 8.0
+    },
+    "arkSurvivalEvolved": {
+      "minimum": 8.0,
+      "recommended": null
+    },
+    "battlefield1": {
+      "minimum": 8.0,
+      "recommended": 16.0
+    },
+    "dota2": {
+      "minimum": 4.0,
+      "recommended": null
+    },
+    "playerUnknownsBattlegrounds": {
+      "minimum": 8.0,
+      "recommended": 16.0
+    },
+    "rust": {
+      "minimum": 12.0,
+      "recommended": 16.0
+    },
+    "worldOfTanks": {
+      "minimum": 4.0,
+      "recommended": 16.0
+    }
+  }
+}
