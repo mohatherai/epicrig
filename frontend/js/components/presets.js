@@ -1,6 +1,3 @@
-// Common cheap laptops as one-press choices. The pairs are typical; the RAM is a usual size and can be changed.
-import { getLang, onLang, t } from "../i18n.js";
-import { el } from "../utils/dom.js";
 export const PRESETS = [
     { short: "HD 520 · i5-6200U", gpu: "Intel HD Graphics 520", cpu: "Intel Core i5-6200U", ram_gb: 8 },
     { short: "HD 5500 · i5-5200U", gpu: "Intel HD Graphics 5500", cpu: "Intel Core i5-5200U", ram_gb: 8 },
@@ -9,25 +6,5 @@ export const PRESETS = [
     { short: "Vega 8 · Ryzen 5 3500U", gpu: "AMD Radeon Vega 8", cpu: "AMD Ryzen 5 3500U", ram_gb: 8 },
     { short: "GTX 1650 · i7-9750H", gpu: "NVIDIA GeForce GTX 1650 Mobile", cpu: "Intel Core i7-9750H", ram_gb: 16 },
 ];
-export function mountPresets(box, onPick) {
-    const draw = () => {
-        box.replaceChildren(...PRESETS.map((preset) => {
-            const chip = el("button", "chip");
-            chip.type = "button";
-            const name = el("span", "", preset.short);
-            name.dir = "ltr";
-            const ram = el("small", "", `${preset.ram_gb} GB`);
-            ram.dir = "ltr";
-            chip.append(name, ram);
-            chip.addEventListener("click", () => {
-                onPick(preset);
-                box.querySelectorAll(".chip").forEach((other) => other.setAttribute("aria-pressed", String(other === chip)));
-            });
-            return chip;
-        }));
-        box.setAttribute("aria-label", t("presets.label"));
-        box.lang = getLang();
-    };
-    draw();
-    onLang(draw);
-}
+/** "Intel HD Graphics 520 · Intel Core i5-6200U · 8 GB" */
+export const machineText = (m) => `${m.gpu} · ${m.cpu}${m.ram_gb ? ` · ${m.ram_gb} GB` : ""}`;

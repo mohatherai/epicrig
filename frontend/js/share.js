@@ -22,11 +22,13 @@ export function readLink() {
         choice.ram_gb = ram;
     return { choice, other: gpu2 && cpu2 ? { gpu: gpu2, cpu: cpu2, ...(ram2 ? { ram_gb: ram2 } : {}) } : null };
 }
-/** Put the choice (and the second laptop, when there is one) into the address without reloading. */
-export function writeLink(choice, other) {
-    const q = new URLSearchParams({
-        gpu: choice.gpu, cpu: choice.cpu, game: choice.game, res: String(choice.resolution), set: choice.setting,
-    });
+/** Put the choice (and on Compare the second laptop) into the address without reloading. */
+export function writeLink(choice, other = null) {
+    const q = new URLSearchParams({ gpu: choice.gpu, cpu: choice.cpu });
+    if (choice.game)
+        q.set("game", choice.game);
+    q.set("res", String(choice.resolution));
+    q.set("set", choice.setting);
     if (choice.ram_gb)
         q.set("ram", String(choice.ram_gb));
     if (other) {
@@ -35,12 +37,27 @@ export function writeLink(choice, other) {
         if (other.ram_gb)
             q.set("ram2", String(other.ram_gb));
     }
-    history.replaceState(null, "", `${location.pathname}?${q}${location.hash}`);
+    history.replaceState(null, "", `${location.pathname}?${q}`);
+    carryChoice();
+}
+/** Links to our other pages take the laptop along, so nobody has to pick it twice. The second one only matters on Compare. */
+export function carryChoice() {
+    document.querySelectorAll("a[href^='./'], a[href*='.html']").forEach((link) => {
+        const path = (link.getAttribute("href") ?? "").split("?")[0] ?? "", q = new URLSearchParams(location.search);
+        if (path !== "compare.html")
+            ["gpu2", "cpu2", "ram2"].forEach((name) => q.delete(name));
+        link.setAttribute("href", q.size ? `${path}?${q}` : path);
+    });
+}
+/** The laptop in the address, for pages that only need that. */
+export function linkedMachine() {
+    const { gpu, cpu, ram_gb } = readLink().choice;
+    return gpu && cpu ? { gpu, cpu, ...(ram_gb ? { ram_gb } : {}) } : null;
 }
 /** Copy the address; false when the browser refuses (then the person can copy it from the address bar). */
 export async function copyLink() {
     try {
-        await navigator.clipboard.writeText(location.href.replace(/#.*$/, "") + "#tool");
+        await navigator.clipboard.writeText(location.href.replace(/#.*$/, ""));
         return true;
     }
     catch {

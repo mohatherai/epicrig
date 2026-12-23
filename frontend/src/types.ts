@@ -1,4 +1,4 @@
-// Shapes of what the backend sends and receives (mirror of backend/schemas.py),
+// Shapes of what the backend sends and receives (docs/API.md),
 // plus the page's own state types. If the backend changes a field, change it here
 // first: the compiler then points to every place that needs updating.
 
@@ -50,10 +50,6 @@ export interface GameCard {
   game_key: string;
   display_name: string;
   steam_release_year: number | null;
-  genre: string | null;
-  genre_reliable: boolean;
-  description: string | null;
-  age_rating: string | null;
   status: "ok" | "no_estimate";
   fps_low: number | null;
   fps_mid: number | null;
@@ -67,12 +63,10 @@ export interface GameCard {
   confidence: Confidence | null;
   estimate_label: string | null;
   ram_warning: string | null;
+  notes: string[];                   // what the server says about this answer
 }
 
-export interface CatalogResponse {
-  cards: GameCard[];
-  warnings: string[];
-}
+export type CatalogResponse = GameCard[];
 
 export interface SettingsResponse {
   status: "ok" | "approximate" | "no_solution";
@@ -166,7 +160,7 @@ export interface SettingsView {
   options: OptionRow[];
 }
 
-export type Tone = "good" | "warn" | "fail" | "neutral";
+export type Tone = "best" | "good" | "warn" | "fail" | "neutral";
 
 export interface ToastMessage {
   id: number;

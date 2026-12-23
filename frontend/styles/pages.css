@@ -1,0 +1,151 @@
+/* What only one page needs. */
+
+/* ---- Check: the headline on the bright field, the form beside it ---- */
+.hero { display: grid; grid-template-columns: minmax(var(--gutter), 1fr) minmax(0, 43rem) minmax(0, 37rem) minmax(var(--gutter), 1fr); min-height: min(calc(100vh - var(--topbar)), 52rem); }
+.hero__field { grid-column: 1 / 3; display: grid; grid-template: subgrid / subgrid; grid-template-rows: auto 1fr; overflow: hidden; background: var(--accent); color: var(--on-accent); }
+.hero__words { grid-column: 2; display: grid; gap: var(--s-2); padding-block: var(--s-5) var(--s-3); padding-inline-end: var(--s-4); }
+.hero__words h1 { font-size: var(--fs-6); }
+.hero__words .lead { max-width: 32rem; }
+.hero__art { grid-column: 1 / -1; align-self: end; justify-self: end; width: min(100%, 46rem); height: auto; }
+.hero__form { grid-column: 3; align-self: center; padding: var(--s-3) 0 var(--s-3) var(--s-4); padding-inline: var(--s-4) 0; }
+.form { display: grid; gap: var(--s-2); }
+.form h2 { font-size: var(--fs-4); }
+.trio { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: var(--s-2); }
+
+/* ---- Check: the answer ---- */
+#answer { min-height: 40rem; scroll-margin-top: var(--topbar); }
+/* A shared link brings its answer in a moment: what stands below it is not shown before, so it never jumps. */
+:root[data-laptop] main:has(#answer[hidden]) .band, :root[data-laptop] main:has(#answer[hidden]) ~ .footer { visibility: hidden; }
+.answer > .result { grid-column: span 7; min-height: 36rem; }
+.answer > .result:has(.callout) { min-height: 0; }
+.answer > .best { grid-column: span 5; align-self: start; }
+.figure { font: var(--heavy) var(--fs-6)/1 var(--font-display); color: var(--accent); }
+.figure small { font-size: 0.4em; color: var(--text); }
+.figure--word { font-size: var(--fs-4); line-height: var(--lh-title); }
+.result .range { height: 1.25rem; margin-top: var(--s-1); }
+.best details > .stack { padding-top: var(--s-1); }
+summary { cursor: pointer; }
+.best summary { min-height: var(--tap); padding-block: 0.6rem; font-weight: var(--strong); }
+.skeleton--figure { width: min(18rem, 100%); height: 4rem; }
+.skeleton--line { height: 1.5rem; }
+.skeleton--facts { height: 16rem; }
+
+/* ---- Check: every game as one row that opens ---- */
+.rows { display: grid; gap: 2px; }
+.row { background: var(--surface-2); --fill: var(--surface-2); }
+.row summary { display: grid; grid-template-columns: 7.5rem minmax(0, 1.3fr) minmax(0, 1.6fr) 8.5rem 10rem 1.5rem; align-items: center; gap: var(--s-2); min-height: 4.5rem; padding-inline-end: var(--s-2); list-style: none; }
+.row summary::-webkit-details-marker { display: none; }
+.row summary::after { content: ""; width: 0.6rem; height: 0.6rem; margin: 0 0.4rem 0.3rem; border: solid var(--text); border-width: 0 2px 2px 0; transform: rotate(45deg); transition: transform var(--fast) var(--ease); }
+.row[open] summary::after { transform: rotate(225deg); margin-bottom: -0.3rem; }
+.row summary:hover { background: var(--surface-3); }
+.row summary:focus-visible { outline-offset: -3px; }
+.thumb { position: relative; display: grid; place-items: center; align-self: stretch; min-height: 3.5rem; overflow: hidden; background: var(--surface-3); font: var(--heavy) var(--fs-3)/1 var(--font-display); color: var(--muted); }
+.thumb img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
+.row__name strong, .row__name .fine { display: block; }
+.row__name strong { line-height: 1.3; }
+.row__fps { font-size: var(--fs-3); font-weight: var(--strong); color: var(--accent); white-space: nowrap; }
+.row__more { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 24rem), 1fr)); gap: var(--s-2) var(--s-4); padding: var(--s-2); border-top: 1px solid var(--line); }
+.needs { display: flex; flex-wrap: wrap; gap: 0.4rem; }
+.need { display: inline-flex; gap: 0.4rem; padding: 0.15rem 0.5rem; border: 1px solid var(--line-strong); font-size: var(--fs-1); }
+.need[data-ok="yes"] span:first-child { color: var(--accent); }
+.need[data-ok="unknown"] { border-style: dashed; }
+.skeleton--row { height: 4.5rem; }
+
+/* ---- Compare ---- */
+.versus > .card { grid-column: span 6; }
+.letter { display: inline-grid; place-items: center; flex: none; width: 1.75rem; height: 1.75rem; background: var(--accent); color: var(--on-accent); font: var(--heavy) var(--fs-1)/1 var(--font-display); }
+.letter[data-side="B"] { background: var(--text); color: var(--bg); }
+.versus h2 { display: flex; align-items: center; gap: var(--s-1); font-size: var(--fs-3); }
+.versus__go { display: flex; flex-wrap: wrap; align-items: end; gap: var(--s-2); }
+.versus__go .field { flex: 1 1 9rem; max-width: 16rem; }
+.duel { display: grid; gap: 0.6rem; padding: var(--s-2); background: var(--surface-2); --fill: var(--surface-2); }
+.duel h3 { font: var(--strong) var(--fs-2)/1.3 var(--font-body); }
+.duel__side { display: grid; grid-template-columns: auto minmax(0, 1fr) 7.5rem 10rem; align-items: center; gap: var(--s-1) var(--s-2); }
+.duel__side[data-side="B"] .range__likely { background: var(--text); }
+.duel__side[data-side="B"] .range__full { background: var(--surface-3); }
+.duel__side[data-side="B"] .range__mid { background: var(--accent); }
+.duel__fps { font-weight: var(--strong); white-space: nowrap; }
+.skeleton--duel { height: 9rem; }
+
+/* ---- Steam games ---- */
+.tools > .field { grid-column: span 3; }
+.tools > .tools__q { grid-column: span 6; }
+:root:not([data-laptop]) :is(#lib-status, #lib-limit) { display: none; }
+#lib-count { min-height: 1.6em; }
+#lib-cards:empty { min-height: 100vh; }
+.games > li { grid-column: span 4; }
+.lib-card { display: grid; grid-template-rows: subgrid; grid-row: span 4; gap: 0.75rem; padding: var(--s-2); }
+.lib-card__head { display: grid; grid-template-columns: 6.5rem minmax(0, 1fr); gap: 0.75rem; align-items: start; }
+.lib-card h2 { font: var(--strong) var(--fs-2)/1.3 var(--font-body); overflow-wrap: anywhere; }
+.lib-card .thumb { align-self: start; min-height: 0; aspect-ratio: 460 / 215; }
+.check { display: grid; align-content: start; font-size: var(--fs-1); }
+.check > div { display: grid; grid-template-columns: 7.75rem minmax(0, 1fr); gap: 0 0.5rem; padding-block: 0.4rem; border-top: 1px solid var(--line); }
+.check dt { display: flex; gap: 0.4rem; color: var(--muted); }
+.check__mark { flex: none; width: 1rem; color: var(--text); font-weight: var(--strong); }
+[data-ok="yes"] .check__mark { color: var(--accent); }
+.check dd > span { display: block; }
+.check dd > span + span { color: var(--muted); }
+.more { justify-self: center; min-width: 14rem; }
+.skeleton--lib { height: 21rem; }
+
+/* ---- About ---- */
+.steps { counter-reset: step; }
+.steps h2 { font-size: var(--fs-3); }
+.steps > li { grid-column: span 4; }
+.steps > li::before { counter-increment: step; content: counter(step); font: var(--heavy) var(--fs-5)/1 var(--font-display); color: var(--accent); }
+.limits > li { grid-column: span 6; }
+.legend { display: grid; gap: 0; }
+.legend li { display: grid; grid-template-columns: 11rem minmax(0, 1fr); align-items: center; gap: var(--s-2); padding-block: 0.75rem; border-top: 1px solid var(--line); }
+.legend .badge { justify-self: start; }
+
+/* ---- the measuring guide: a plain reading page ---- */
+.guide { max-width: calc(46rem + 2 * var(--gutter)); }
+.guide article { display: grid; gap: var(--s-2); margin-bottom: var(--s-4); }
+:root:lang(en) .guide article[lang="ar"], :root:lang(ar) .guide article[lang="en"] { display: none; }
+.guide article h2 { margin-top: var(--s-2); font-size: var(--fs-4); }
+.guide ol, .guide ul { display: grid; gap: var(--s-1); padding-inline-start: 1.5rem; list-style: revert; }
+.guide li::marker { color: var(--accent); font-weight: var(--strong); }
+.guide code { padding: 0 0.25rem; background: var(--surface-2); overflow-wrap: anywhere; }
+
+@media (max-width: 68rem) {
+  .answer > .result, .answer > .best { grid-column: span 12; }
+  .games > li { grid-column: span 6; }
+  .row summary { grid-template-columns: 6rem minmax(0, 1fr) minmax(0, 1fr) 8rem 9.5rem 1.5rem; }
+}
+@media (max-width: 60rem) {
+  /* one column: the words, then the form at once; the picture would only push the form down */
+  .hero { grid-template-columns: minmax(0, 1fr); min-height: 0; }
+  .hero__field { grid-column: 1; display: block; }
+  .hero__words { gap: var(--s-1); padding: var(--s-3) var(--gutter); }
+  .hero__words .lead { font-size: var(--fs-2); }
+  .hero__art { display: none; }
+  .hero__form { grid-column: 1; padding: var(--s-3) var(--gutter) var(--s-4); }
+}
+@media (max-width: 48rem) {
+  .row summary { grid-template-columns: 3.75rem auto minmax(0, 1fr) 1.4rem; gap: 0.4rem 0.6rem; padding-inline-end: 0.6rem; align-content: center; min-height: 6.5rem; padding-block: 0; }
+  .row .thumb { grid-row: 1 / 4; }
+  .row__name { grid-column: 2 / 4; padding-top: 0.5rem; }
+  .row__name .fine { display: none; }
+  .row__fps { grid-area: 2 / 2; font-size: var(--fs-2); }
+  .row summary .badge { grid-area: 2 / 3; justify-self: end; }
+  .row summary .range { grid-area: 3 / 2 / 4 / 4; height: 0.5rem; margin-bottom: 0.75rem; }
+  .row summary::after { grid-area: 1 / 4 / 4 / 5; }
+  .row summary .badge { padding-inline: 0.4rem; }
+  .skeleton--row { height: 6.5rem; }
+  .versus > .card, .steps > li, .limits > li { grid-column: span 12; }
+  .tools > .field { grid-column: span 6; }
+  .tools > .tools__q { grid-column: span 12; }
+  .versus__go .btn { width: 100%; }
+  .duel__side { grid-template-columns: auto minmax(0, 1fr) auto; }
+  .duel__side .range { grid-column: 2 / 4; }
+  .duel__fps { grid-column: 2; }
+}
+@media (max-width: 40rem) {
+  .games > li { grid-column: span 12; }
+  .trio { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .trio > :last-child:nth-child(3) { grid-column: span 2; }
+  .legend li { grid-template-columns: minmax(0, 1fr); gap: 0.25rem; }
+}
+@media (max-width: 22rem) {
+  .row summary { grid-template-columns: 0 auto minmax(0, 1fr) 1.4rem; }        /* no room for a picture */
+}

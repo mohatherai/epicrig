@@ -1,4 +1,5 @@
 // Short messages in the corner. A failure is announced as an alert, everything else politely.
+import { t } from "../i18n.js";
 import { watch } from "../state.js";
 import { byId, el } from "../utils/dom.js";
 const SHOW_MS = 6000;
@@ -9,7 +10,7 @@ function createToast({ tone, message }) {
     toast.setAttribute("role", tone === "fail" ? "alert" : "status");
     const close = el("button", "toast__close", "×");
     close.type = "button";
-    close.setAttribute("aria-label", "Dismiss message");
+    close.setAttribute("aria-label", t("toast.close"));
     close.addEventListener("click", () => toast.remove());
     toast.append(el("span", "", message), close);
     window.setTimeout(() => toast.remove(), SHOW_MS);

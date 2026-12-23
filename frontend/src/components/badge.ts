@@ -1,29 +1,20 @@
-// Verdict badges: one place decides how a verdict looks (solid, outline, dashed or grey; never a second colour).
-import type { Tone, Verdict } from "../types.js";
+// Verdict badges: one place decides how an answer looks. Each kind has its own icon, words and fill.
+import { icon } from "../icons.js";
 import { t } from "../i18n.js";
+import type { Tone, Verdict } from "../types.js";
 import { el } from "../utils/dom.js";
-import { term } from "./term.js";
 
 const VERDICT_TONE: Record<Verdict, Tone> = {
-  smooth: "good",
-  playable: "good",
-  borderline: "warn",
-  unknown: "neutral",
-  poor: "fail",
+  smooth: "best", playable: "good", borderline: "warn", unknown: "neutral", poor: "fail",
 };
 
-export const verdictTone = (verdict: Verdict): Tone => VERDICT_TONE[verdict];
-
-/** A badge for a verdict; the optional tone overrides it (used for the settings status). */
 export function badge(label: string, tone: Tone): HTMLSpanElement {
-  const node = el("span", "badge verdict", label);
+  const node = el("span", "badge");
   node.dataset.tone = tone;
+  node.append(icon(tone), el("span", "", label));
   return node;
 }
 
-/** "Measured data" only when we hold trusted results for this graphics card in this game; otherwise "Estimate". */
-export const evidenceTerm = (samples: number | null, quiet = false): HTMLButtonElement =>
-  term(samples !== null && samples > 0 ? "measured" : "estimated", undefined, quiet);
-
-export const verdictBadge = (verdict: Verdict): HTMLSpanElement =>
-  badge(t(`verdict.${verdict}`), verdictTone(verdict));
+/** short: one or two words, for lists. The full sentence is on the result and on the About page. */
+export const verdictBadge = (verdict: Verdict, short = false): HTMLSpanElement =>
+  badge(t(`${short ? "legend" : "verdict"}.${verdict}`), VERDICT_TONE[verdict]);

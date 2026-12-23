@@ -1,11 +1,10 @@
 // "Best settings for this game": the recommendation card, or the 12-option table when nothing passes.
-import { onLang, serverList, setServerText, t } from "../i18n.js";
+import { onLang, serverList, t } from "../i18n.js";
 import { getState, watch } from "../state.js";
 import { byId, el } from "../utils/dom.js";
-import { countUp } from "../utils/motion.js";
 import { badge } from "./badge.js";
-import { settingsSkeleton } from "./skeleton.js";
-const STATUS_TONES = { ok: "good", approximate: "warn", no_solution: "fail" };
+import { failure } from "./message.js";
+import { skeletons } from "./skeleton.js";
 const levelLabel = (setting) => t(`level.${setting}`);
 // The 12 menu options and which model accepts each one.
 function optionTable(rows) {
@@ -33,69 +32,40 @@ function optionTable(rows) {
     return table;
 }
 function settingsCard({ answer: r, options }) {
-    const none = r.status === "no_solution";
-    const card = el("div", `card settings-card${none ? " settings-card--none" : ""}`);
-    let both = null;
-    const solved = !none && r.setting !== null && r.fps_low_estimate !== null;
-    card.append(el("p", "figure", solved ? `${r.resolution}p, ${levelLabel(r.setting ?? "")}` : t("settings.none")));
-    if (solved && r.fps_low_estimate !== null) {
-        const cautious = el("p");
-        countUp(cautious, [r.fps_low_estimate], ([fps]) => t("settings.cautious", { fps: (fps ?? 0).toFixed(1) }), 1);
-        card.append(cautious);
-        both = el("p", "fine", t("settings.both", { a: r.fps_low_estimate.toFixed(1), b: r.website_low_fps ?? 0 }));
-    }
-    card.append(badge(t(`settings.${r.status}`), STATUS_TONES[r.status]));
-    const details = el("details", "options");
-    details.append(el("summary", "", t("settings.show")));
-    if (both)
-        details.append(both);
-    if (none) {
+    const details = el("details"), inside = el("div", "stack"), notes = el("ul", "notes");
+    serverList(notes, r.notes);
+    details.append(el("summary", "", t("settings.show")), inside);
+    if (r.status === "no_solution" || r.setting === null || r.fps_low_estimate === null) {
         // some option passes one model only: they disagree; otherwise both say no
         const split = options.some((o) => o.equation_ok || o.website_ok);
-        card.replaceChildren(el("p", "settings-card__plain", t(split ? "settings.disagree" : "settings.neither")));
+        if (options.length > 0) {
+            const scroll = el("div", "scroll");
+            scroll.append(optionTable(options));
+            inside.append(el("p", "hint", t("settings.explain")), scroll, el("p", "hint", t("settings.tableNote")));
+        }
+        inside.append(notes);
+        return [el("p", "", t(split ? "settings.disagree" : "settings.neither")), details];
     }
-    if (none && options.length > 0) {
-        const scroll = el("div", "table-scroll");
-        scroll.append(optionTable(options));
-        details.append(el("p", "explain", t("settings.explain")), scroll, el("p", "table-note", t("settings.tableNote")));
-    }
-    const notes = el("ul", "notes");
-    serverList(notes, r.notes);
-    details.append(notes);
-    card.append(details);
-    return card;
+    const state = el("p");
+    state.append(badge(t(`settings.${r.status}`), r.status === "ok" ? "good" : "warn"));
+    inside.append(el("p", "hint", t("settings.both", { a: r.fps_low_estimate.toFixed(1), b: r.website_low_fps ?? 0 })), notes);
+    return [el("p", "figure figure--word", `${r.resolution}p, ${levelLabel(r.setting)}`),
+        el("p", "", t("settings.cautious", { fps: r.fps_low_estimate.toFixed(1) })), state, details];
 }
 /** A recommendation is only shown when the website's own low end agrees (30 FPS or more). */
 export const isConsistent = (r) => r.status === "no_solution" || (r.website_low_fps ?? 0) >= 30;
 export function mountSettings(onRetry) {
-    const section = byId("settings");
-    const body = byId("settings-body");
-    const showMessage = (text) => body.replaceChildren(el("p", "note", text));
-    const render = (settings) => {
-        section.hidden = settings.status === "hidden";
-        switch (settings.status) {
-            case "ready":
-                body.replaceChildren(settingsCard(settings.data));
-                break;
-            case "loading":
-                body.replaceChildren(settingsSkeleton());
-                break;
-            case "error": {
-                const retry = el("button", "btn btn--secondary", t("retry"));
-                retry.type = "button";
-                retry.addEventListener("click", onRetry);
-                const message = el("p", "note");
-                setServerText(message, settings.message);
-                body.replaceChildren(message, retry);
-                break;
-            }
-            case "idle":
-                showMessage(t("settings.idle"));
-                break;
-            default: // hidden: the section is off, nothing to draw
-                break;
-        }
+    const box = byId("settings"), body = byId("settings-body");
+    const draw = () => {
+        const { settings } = getState();
+        box.hidden = settings.status === "hidden";
+        if (settings.status === "ready")
+            body.replaceChildren(...settingsCard(settings.data));
+        else if (settings.status === "loading")
+            body.replaceChildren(...skeletons(3, "line", "div"));
+        else if (settings.status === "error")
+            body.replaceChildren(failure(settings.message, onRetry));
     };
-    watch((s) => s.settings, render);
-    onLang(() => render(getState().settings));
+    watch((s) => s.settings, draw);
+    onLang(draw);
 }

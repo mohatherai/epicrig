@@ -2,7 +2,7 @@
 export function byId(id) {
     const node = document.getElementById(id);
     if (!node)
-        throw new Error(`Missing element #${id} in index.html`);
+        throw new Error(`Missing element #${id} in the page`);
     return node;
 }
 export function el(tag, className = "", text = "") {
@@ -11,8 +11,24 @@ export function el(tag, className = "", text = "") {
     node.textContent = text;
     return node;
 }
-export function fillList(list, items) {
-    list.replaceChildren(...items.map((text) => el("li", "", text)));
+export function fillSelect(select, options) {
+    select.replaceChildren(...options.map(([value, label]) => {
+        const option = el("option", "", label);
+        option.value = value;
+        return option;
+    }));
+}
+/** A name in its own direction, without moving the line it stands on. */
+export function named(tag, name) {
+    const node = el(tag);
+    node.append(el("bdi", "", name));
+    return node;
+}
+/** "13–92 FPS": always reads left to right, also inside an Arabic sentence. */
+export function ltr(text, tag = "bdi", className = "") {
+    const node = el(tag, className, text);
+    node.dir = "ltr";
+    return node;
 }
 /** Dynamic geometry goes through CSS variables, so no style attribute is ever written. */
 export function setVars(node, vars) {

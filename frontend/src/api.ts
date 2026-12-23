@@ -6,6 +6,8 @@ import type {
 } from "./types.js";
 
 const NETWORK_MESSAGE = "Could not reach the server. Is it running?";
+const SERVER_MESSAGE = "The server had a problem. Your choices are fine: try again in a moment.";
+const BUSY_MESSAGE = "Too many requests. Wait a minute, then try again.";
 
 export class ApiError extends Error {
   constructor(
@@ -28,7 +30,7 @@ async function request<T>(path: string, init: RequestInit | undefined, fallback:
   if (!res.ok) {
     const body = (await res.json().catch(() => null)) as { error?: { code?: string; message?: unknown } } | null;
     const { code, message } = body?.error ?? {};
-    throw new ApiError("http", fallback,
+    throw new ApiError("http", res.status === 429 ? BUSY_MESSAGE : res.status >= 500 ? SERVER_MESSAGE : fallback,
       code === "unknown_value" && typeof message === "string" ? message : undefined);
   }
   return (await res.json()) as T;
@@ -43,10 +45,7 @@ const post = (body: object): RequestInit => ({
 // ---- /api/v1 (docs/API.md), turned into the shapes the components already use ----
 const V1 = "/api/v1";
 
-interface ApiGame {
-  game_key: string; name: string; steam_release_year: number | null; genre: string | null; genre_reliable: boolean;
-  description: string | null; age_rating: string | null;
-}
+interface ApiGame { game_key: string; name: string; steam_release_year: number | null }
 interface ApiResult {
   game_key: string; game_name: string; fps_low: number; fps_mid: number; fps_high: number;
   verdict: Verdict; verdict_label: string; confidence: Confidence; sample_count: number | null;
@@ -56,19 +55,28 @@ interface ApiResult {
 interface ApiPrediction { results: ApiResult[] }
 interface Named { items: { name: string }[] }
 
+let gameList: Promise<ApiGame[]> | null = null;
+
+/** The list of games is asked for once and shared; a failure is forgotten, so "Try again" asks again. */
+function getGames(): Promise<ApiGame[]> {
+  gameList ??= request<{ games: ApiGame[] }>(`${V1}/games`, undefined, "Could not load the games list.")
+    .then((answer) => answer.games)
+    .catch((err: unknown) => { gameList = null; throw err; });
+  return gameList;
+}
+
 export async function getOptions(): Promise<Options> {
   const failed = "Could not load options from the server.";
-  const [gpus, cpus, menu] = await Promise.all([
+  const [gpus, cpus, menu, games] = await Promise.all([
     request<Named>(`${V1}/gpus?limit=1000`, undefined, failed),
     request<Named>(`${V1}/cpus?limit=1000`, undefined, failed),
     request<{ resolutions: number[]; settings: string[] }>(`${V1}/options`, undefined, failed),
+    getGames(),
   ]);
-  // The games list needs the database.
-  const games = await request<{ games: ApiGame[] }>(`${V1}/games`, undefined, failed);
   return {
     gpus: gpus.items.map((g) => g.name).sort(),
     cpus: cpus.items.map((c) => c.name).sort(),
-    games: games.games.map((g) => ({ key: g.game_key, name: g.name })).sort((a, b) => a.name.localeCompare(b.name)),
+    games: games.map((g) => ({ key: g.game_key, name: g.name })).sort((a, b) => a.name.localeCompare(b.name)),
     resolutions: menu.resolutions,
     settings: menu.settings,
   };
@@ -92,21 +100,16 @@ export async function predict(req: PredictRequest): Promise<PredictResponse> {
 export async function getCatalog(req: CatalogRequest): Promise<CatalogResponse> {
   const [prediction, list] = await Promise.all([
     ask(req),
-    request<{ games: ApiGame[] }>(`${V1}/games`, undefined, "Could not load the games catalog."),
+    getGames(),
   ]);
-  const info = new Map(list.games.map((g) => [g.game_key, g]));
-  const cards = prediction.results.map((r) => {
-    const game = info.get(r.game_key);
-    return {
-      game_key: r.game_key, display_name: r.game_name, steam_release_year: game?.steam_release_year ?? null,
-      genre: game?.genre ?? null, genre_reliable: game?.genre_reliable ?? false, description: game?.description ?? null, age_rating: game?.age_rating ?? null,
-      status: "ok" as const, fps_low: r.fps_low, fps_mid: r.fps_mid, fps_high: r.fps_high,
+  const info = new Map(list.map((g) => [g.game_key, g]));
+  return prediction.results.map((r) => ({
+    game_key: r.game_key, display_name: r.game_name, steam_release_year: info.get(r.game_key)?.steam_release_year ?? null,
+    status: "ok" as const, fps_low: r.fps_low, fps_mid: r.fps_mid, fps_high: r.fps_high,
     likely_low: r.likely_low, likely_high: r.likely_high, game_sample_count: r.game_sample_count, verdict: r.verdict,
-      verdict_label: r.verdict_label, sample_count: r.sample_count, confidence: r.confidence,
-      estimate_label: r.label, ram_warning: r.ram_note,
-    };
-  });
-  return { cards, warnings: [...new Set(prediction.results.flatMap((r) => r.details))] };
+    verdict_label: r.verdict_label, sample_count: r.sample_count, confidence: r.confidence,
+    estimate_label: r.label, ram_warning: r.ram_note, notes: r.details,
+  }));
 }
 
 export const getSettings = (req: SettingsRequest) =>
@@ -135,6 +138,9 @@ export async function getGameArt(): Promise<GameArt> {
 export function userMessage(err: unknown): string {
   return err instanceof ApiError ? (err.detail ?? err.message) : "Something went wrong.";
 }
+
+/** True when the server refused a name it does not know (not a network or server problem). */
+export const wasRejected = (err: unknown): boolean => err instanceof ApiError && err.detail !== undefined;
 
 /** True when the server says it has no performance number for this graphics card. */
 export const hasNoPerformanceData = (err: unknown): boolean =>

@@ -2,7 +2,7 @@
 import { t } from "../i18n.js";
 import { el } from "../utils/dom.js";
 import { badge } from "./badge.js";
-const TONES = { recommended: "good", minimum: "warn", below: "fail", cannot_tell: "neutral" };
+const TONES = { recommended: "best", minimum: "good", below: "fail", cannot_tell: "neutral" };
 export const checkBadge = (status) => badge(t(`check.${status}`), TONES[status]);
 const MARK = { yes: "✓", no: "✕", unknown: "?" };
 const answer = (ok) => (ok === null ? "unknown" : ok ? "yes" : "no");
@@ -15,7 +15,7 @@ export function needChips(game) {
         const state = answer(part.minimum_ok);
         const chip = el("li", "need");
         chip.dataset.ok = state;
-        const mark = el("span", "need__mark", MARK[state]);
+        const mark = el("span", "", MARK[state]);
         mark.setAttribute("aria-hidden", "true");
         const name = el("span", "", part.minimum ? shorten(part.minimum) : `${t(`part.${part.part}`)}: ${t("check.unnamed")}`);
         name.dir = part.minimum ? "ltr" : "auto";
@@ -28,11 +28,11 @@ export function checklist(game) {
     const rows = el("dl", "check");
     for (const part of game.parts) {
         const state = game.status ? answer(part.minimum_ok) : "unknown";
-        const row = el("div", "check__row");
+        const row = el("div");
         row.dataset.ok = state;
         const value = el("dd");
         const need = (level) => {
-            const line = el("span", "check__need");
+            const line = el("span");
             const name = el("bdi", "", part[level] ? shorten(part[level]) : t("check.unnamed"));
             line.append(`${t(`level.${level}`)}: `, name);
             return line;

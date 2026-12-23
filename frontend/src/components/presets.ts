@@ -1,7 +1,4 @@
-// Common cheap laptops as one-press choices. The pairs are typical; the RAM is a usual size and can be changed.
-import { getLang, onLang, t } from "../i18n.js";
-import { el } from "../utils/dom.js";
-
+// Common cheap laptops to start from. The pairs are typical; the RAM is a usual size and can be changed.
 export interface Machine {
   gpu: string;
   cpu: string;
@@ -17,25 +14,5 @@ export const PRESETS: (Machine & { short: string })[] = [
   { short: "GTX 1650 · i7-9750H", gpu: "NVIDIA GeForce GTX 1650 Mobile", cpu: "Intel Core i7-9750H", ram_gb: 16 },
 ];
 
-export function mountPresets(box: HTMLElement, onPick: (machine: Machine) => void): void {
-  const draw = (): void => {
-    box.replaceChildren(...PRESETS.map((preset) => {
-      const chip = el("button", "chip");
-      chip.type = "button";
-      const name = el("span", "", preset.short);
-      name.dir = "ltr";
-      const ram = el("small", "", `${preset.ram_gb} GB`);
-      ram.dir = "ltr";
-      chip.append(name, ram);
-      chip.addEventListener("click", () => {
-        onPick(preset);
-        box.querySelectorAll(".chip").forEach((other) => other.setAttribute("aria-pressed", String(other === chip)));
-      });
-      return chip;
-    }));
-    box.setAttribute("aria-label", t("presets.label"));
-    box.lang = getLang();
-  };
-  draw();
-  onLang(draw);
-}
+/** "Intel HD Graphics 520 · Intel Core i5-6200U · 8 GB" */
+export const machineText = (m: Machine): string => `${m.gpu} · ${m.cpu}${m.ram_gb ? ` · ${m.ram_gb} GB` : ""}`;

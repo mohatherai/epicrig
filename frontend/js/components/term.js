@@ -28,13 +28,11 @@ function place(node) {
     bubble.style.setProperty("--left", `${left}px`);
     bubble.style.setProperty("--top", `${above > gap ? above : at.bottom + gap}px`);
 }
-/** A word with a dotted underline. quiet: left out of the tab order (used on every card after the first). */
-export function term(name, text = t(`term.${name}`), quiet = false) {
+/** A word with a dotted underline. */
+export function term(name, text = t(`term.${name}`)) {
     const button = el("button", "term", text);
     button.type = "button";
     button.dataset.term = name;
-    if (quiet)
-        button.tabIndex = -1;
     return button;
 }
 export function mountTerms() {

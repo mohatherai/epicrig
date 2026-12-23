@@ -1,11 +1,11 @@
 {
   "name": "EpicRig",
   "short_name": "EpicRig",
-  "description": "Know Your PC Power: FPS estimates for cheap laptops.",
+  "description": "Which games can your cheap laptop really run? An FPS estimate, not a measurement.",
   "start_url": "/",
   "display": "standalone",
-  "background_color": "#14201A",
-  "theme_color": "#0B0F0D",
+  "background_color": "#0A0D0B",
+  "theme_color": "#0A0D0B",
   "icons": [
     {
       "src": "/icon-192.png",

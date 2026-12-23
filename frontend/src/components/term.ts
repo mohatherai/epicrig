@@ -2,7 +2,7 @@
 import { onLang, t } from "../i18n.js";
 import { el } from "../utils/dom.js";
 
-export type Term = "range" | "likely" | "verdict" | "confidence" | "samples" | "measured" | "estimated" | "tier" | "needs";
+export type Term = "range" | "likely" | "confidence" | "samples" | "tier" | "needs";
 
 const bubble = el("div", "tip");
 bubble.id = "tip";
@@ -34,12 +34,11 @@ function place(node: HTMLElement): void {
   bubble.style.setProperty("--top", `${above > gap ? above : at.bottom + gap}px`);
 }
 
-/** A word with a dotted underline. quiet: left out of the tab order (used on every card after the first). */
-export function term(name: Term, text = t(`term.${name}`), quiet = false): HTMLButtonElement {
+/** A word with a dotted underline. */
+export function term(name: Term, text = t(`term.${name}`)): HTMLButtonElement {
   const button = el("button", "term", text);
   button.type = "button";
   button.dataset.term = name;
-  if (quiet) button.tabIndex = -1;
   return button;
 }
 

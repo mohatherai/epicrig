@@ -3,358 +3,211 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>EpicRig — Know Your PC Power</title>
+  <title data-i18n="page.home">EpicRig: will your laptop run it?</title>
   <meta name="description" content="EpicRig estimates the FPS range your laptop can reach in popular games. Estimates from public benchmark data, not measurements.">
+  <!-- build:head -->
   <meta name="theme-color" content="#0A0D0B">
   <link rel="icon" href="favicon.svg" type="image/svg+xml">
   <link rel="icon" href="favicon.ico" sizes="48x48">
   <link rel="apple-touch-icon" href="apple-touch-icon.png">
   <link rel="manifest" href="site.webmanifest">
   <meta property="og:type" content="website">
-  <meta property="og:title" content="EpicRig — Know Your PC Power">
+  <meta property="og:title" content="EpicRig: will your laptop run it?">
   <meta property="og:description" content="Which games can your cheap laptop really run? An FPS estimate, not a measurement.">
   <meta property="og:image" content="/og-image.png">
   <meta property="og:image:width" content="1200">
   <meta property="og:image:height" content="630">
   <meta name="twitter:card" content="summary_large_image">
-  <link rel="preload" href="assets/fonts/anton-latin.woff2" as="font" type="font/woff2" crossorigin>
-  <link rel="preload" href="assets/fonts/inter-latin.woff2" as="font" type="font/woff2" crossorigin>
-  <link rel="stylesheet" href="style.css?v=2340ace4">
-  <!-- The build script writes the version of every module here, so a browser never mixes a new main.js
-       with an old cached module. The import map must stay above the preloads. -->
-  <script type="importmap">{"imports":{"./js/actions.js":"./js/actions.js?v=8310f091","./js/api.js":"./js/api.js?v=2ba308a1","./js/components/badge.js":"./js/components/badge.js?v=e4d81a21","./js/components/catalog.js":"./js/components/catalog.js?v=65bb1a67","./js/components/checklist.js":"./js/components/checklist.js?v=51254ecc","./js/components/combo.js":"./js/components/combo.js?v=87e6ed6a","./js/components/compare.js":"./js/components/compare.js?v=5dbb1828","./js/components/estimateForm.js":"./js/components/estimateForm.js?v=1efe60af","./js/components/example.js":"./js/components/example.js?v=f95ad291","./js/components/gameCard.js":"./js/components/gameCard.js?v=f47b282f","./js/components/hero.js":"./js/components/hero.js?v=7b4b5858","./js/components/hero3d.js":"./js/components/hero3d.js?v=57dad41e","./js/components/library.js":"./js/components/library.js?v=47282420","./js/components/presets.js":"./js/components/presets.js?v=43586d0e","./js/components/rangeBar.js":"./js/components/rangeBar.js?v=310cf751","./js/components/resultCard.js":"./js/components/resultCard.js?v=a8a28127","./js/components/settingsPanel.js":"./js/components/settingsPanel.js?v=d1ba3277","./js/components/skeleton.js":"./js/components/skeleton.js?v=13849192","./js/components/term.js":"./js/components/term.js?v=57ba4966","./js/components/toast.js":"./js/components/toast.js?v=c60bbd47","./js/i18n.js":"./js/i18n.js?v=1ec72469","./js/icons.js":"./js/icons.js?v=aa026521","./js/share.js":"./js/share.js?v=065f6d32","./js/state.js":"./js/state.js?v=3aa5dff4","./js/utils/dom.js":"./js/utils/dom.js?v=b2f60470","./js/utils/format.js":"./js/utils/format.js?v=efca2d4b","./js/utils/motion.js":"./js/utils/motion.js?v=b60fa6bd"}}</script>
-  <!-- build:modulepreload -->
-  <link rel="modulepreload" href="js/main.js?v=206890a8">
-  <link rel="modulepreload" href="js/actions.js?v=8310f091">
-  <link rel="modulepreload" href="js/api.js?v=2ba308a1">
-  <link rel="modulepreload" href="js/components/badge.js?v=e4d81a21">
-  <link rel="modulepreload" href="js/components/catalog.js?v=65bb1a67">
-  <link rel="modulepreload" href="js/components/checklist.js?v=51254ecc">
+  <script>
+    /* What depends on a laptop in the address has its place from the start (see library.ts). */
+    if (/[?&]gpu=/.test(location.search)) document.documentElement.dataset.laptop = "";
+    /* Language and direction before anything is painted. Arabic waits for its words (see .wait in base.css). */
+    (function (root, lang) {
+      try { lang = localStorage.getItem("epicrig-lang"); } catch (e) { /* private mode */ }
+      if (lang !== "en" && lang !== "ar") lang = /^ar/.test(navigator.language) ? "ar" : "en";
+      if (lang === "en") return;
+      root.lang = "ar"; root.dir = "rtl"; root.className = "wait";
+      ["display-700", "text-400", "text-600"].forEach(function (name) {
+        var link = document.createElement("link");
+        link.rel = "preload"; link.as = "font"; link.type = "font/woff2"; link.crossOrigin = "";
+        link.href = "assets/fonts/" + name + "-arabic.woff2";
+        document.head.appendChild(link);
+      });
+    })(document.documentElement);
+  </script>
+  <link rel="preload" href="assets/fonts/display-700-latin.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="preload" href="assets/fonts/text-400-latin.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="preload" href="assets/fonts/text-600-latin.woff2" as="font" type="font/woff2" crossorigin>
+  <!-- /build:head -->
+  <link rel="stylesheet" href="style.css?v=0e258208">
+  <!-- build:modules -->
+  <script type="importmap">{"imports":{"./js/actions.js":"./js/actions.js?v=d4411e4b","./js/api.js":"./js/api.js?v=612043d4","./js/components/badge.js":"./js/components/badge.js?v=5a57500e","./js/components/catalog.js":"./js/components/catalog.js?v=745fe2e1","./js/components/checklist.js":"./js/components/checklist.js?v=2296aa1a","./js/components/combo.js":"./js/components/combo.js?v=87e6ed6a","./js/components/facts.js":"./js/components/facts.js?v=c5001bda","./js/components/gameRow.js":"./js/components/gameRow.js?v=72868c9b","./js/components/machineFields.js":"./js/components/machineFields.js?v=35aceb06","./js/components/message.js":"./js/components/message.js?v=d53316e0","./js/components/page.js":"./js/components/page.js?v=499a3562","./js/components/presets.js":"./js/components/presets.js?v=dee9f89b","./js/components/rangeBar.js":"./js/components/rangeBar.js?v=795f6023","./js/components/resultCard.js":"./js/components/resultCard.js?v=7a43d371","./js/components/settingsPanel.js":"./js/components/settingsPanel.js?v=34eea2ad","./js/components/skeleton.js":"./js/components/skeleton.js?v=a5eb8088","./js/components/term.js":"./js/components/term.js?v=28d41ecf","./js/components/toast.js":"./js/components/toast.js?v=3f63f96c","./js/i18n.js":"./js/i18n.js?v=27cb17c2","./js/icons.js":"./js/icons.js?v=73ce4341","./js/share.js":"./js/share.js?v=ed1b5478","./js/state.js":"./js/state.js?v=3aa5dff4","./js/utils/dom.js":"./js/utils/dom.js?v=9f8c80d6","./js/utils/format.js":"./js/utils/format.js?v=a0b24171"}}</script>
+  <link rel="modulepreload" href="js/actions.js?v=d4411e4b">
+  <link rel="modulepreload" href="js/api.js?v=612043d4">
+  <link rel="modulepreload" href="js/components/badge.js?v=5a57500e">
+  <link rel="modulepreload" href="js/components/catalog.js?v=745fe2e1">
+  <link rel="modulepreload" href="js/components/checklist.js?v=2296aa1a">
   <link rel="modulepreload" href="js/components/combo.js?v=87e6ed6a">
-  <link rel="modulepreload" href="js/components/compare.js?v=5dbb1828">
-  <link rel="modulepreload" href="js/components/estimateForm.js?v=1efe60af">
-  <link rel="modulepreload" href="js/components/example.js?v=f95ad291">
-  <link rel="modulepreload" href="js/components/gameCard.js?v=f47b282f">
-  <link rel="modulepreload" href="js/components/hero.js?v=7b4b5858">
-  <link rel="modulepreload" href="js/components/library.js?v=47282420">
-  <link rel="modulepreload" href="js/components/presets.js?v=43586d0e">
-  <link rel="modulepreload" href="js/components/rangeBar.js?v=310cf751">
-  <link rel="modulepreload" href="js/components/resultCard.js?v=a8a28127">
-  <link rel="modulepreload" href="js/components/settingsPanel.js?v=d1ba3277">
-  <link rel="modulepreload" href="js/components/skeleton.js?v=13849192">
-  <link rel="modulepreload" href="js/components/term.js?v=57ba4966">
-  <link rel="modulepreload" href="js/components/toast.js?v=c60bbd47">
-  <link rel="modulepreload" href="js/i18n.js?v=1ec72469">
-  <link rel="modulepreload" href="js/icons.js?v=aa026521">
-  <link rel="modulepreload" href="js/share.js?v=065f6d32">
+  <link rel="modulepreload" href="js/components/facts.js?v=c5001bda">
+  <link rel="modulepreload" href="js/components/gameRow.js?v=72868c9b">
+  <link rel="modulepreload" href="js/components/machineFields.js?v=35aceb06">
+  <link rel="modulepreload" href="js/components/message.js?v=d53316e0">
+  <link rel="modulepreload" href="js/components/page.js?v=499a3562">
+  <link rel="modulepreload" href="js/components/presets.js?v=dee9f89b">
+  <link rel="modulepreload" href="js/components/rangeBar.js?v=795f6023">
+  <link rel="modulepreload" href="js/components/resultCard.js?v=7a43d371">
+  <link rel="modulepreload" href="js/components/settingsPanel.js?v=34eea2ad">
+  <link rel="modulepreload" href="js/components/skeleton.js?v=a5eb8088">
+  <link rel="modulepreload" href="js/components/term.js?v=28d41ecf">
+  <link rel="modulepreload" href="js/components/toast.js?v=3f63f96c">
+  <link rel="modulepreload" href="js/i18n.js?v=27cb17c2">
+  <link rel="modulepreload" href="js/icons.js?v=73ce4341">
+  <link rel="modulepreload" href="js/main.js?v=c5a8410a">
+  <link rel="modulepreload" href="js/share.js?v=ed1b5478">
   <link rel="modulepreload" href="js/state.js?v=3aa5dff4">
-  <link rel="modulepreload" href="js/utils/dom.js?v=b2f60470">
-  <link rel="modulepreload" href="js/utils/format.js?v=efca2d4b">
-  <link rel="modulepreload" href="js/utils/motion.js?v=b60fa6bd">
-  <!-- /build -->
+  <link rel="modulepreload" href="js/utils/dom.js?v=9f8c80d6">
+  <link rel="modulepreload" href="js/utils/format.js?v=a0b24171">
+  <!-- /build:modules -->
 </head>
 <body>
-  <a class="skip-link" href="#tool" data-i18n="skip">Skip to the laptop checker</a>
+  <a class="skip-link" href="#form" data-i18n="skip">Skip to the laptop checker</a>
 
+  <!-- build:header -->
   <header class="topbar">
-    <div class="g12 topbar__grid">
-      <a class="brand" href="#top" aria-label="EpicRig">
+    <div class="wrap">
+      <a class="brand" href="./">
         <svg class="logo" viewBox="0 0 64 64" aria-hidden="true">
-          <rect class="logo__tile" width="64" height="64" rx="14"/>
+          <rect class="logo__tile" width="64" height="64"/>
           <path class="logo__arc" d="M39.1 5.4A27.5 27.5 0 0 1 59.1 27.2"/>
           <path class="logo__mark" transform="translate(3.5 4.5) scale(.88)" d="M17 13h35l-3.2 9H27.5v6H46l-3 8H27.5v6H46.8l-3.4 9H14z"/>
         </svg>
-        <span class="brand__name" lang="en" dir="ltr">EpicRig</span>
+        <span lang="en" dir="ltr">EpicRig</span>
       </a>
-      <nav class="topnav" aria-label="Sections">
-        <a href="#how" data-i18n="nav.how">How it works</a>
-        <a href="#tool" data-i18n="nav.check">Checker</a>
-        <a href="#games" data-i18n="nav.results">Results</a>
-        <a href="#compare" data-i18n="nav.compare">Compare</a>
-        <a href="#library" data-i18n="nav.library">Steam games</a>
-        <a href="#about" data-i18n="nav.about">About the data</a>
-        <a href="#contribute" data-i18n="nav.give">Contribute</a>
+      <nav class="topnav" aria-label="Main menu" data-i18n-label="nav.label">
+        <a href="./" aria-current="page" data-i18n="nav.check">Check</a>
+        <a href="compare.html" data-i18n="nav.compare">Compare</a>
+        <a href="games.html" data-i18n="nav.library">Steam games</a>
+        <a href="about.html" data-i18n="nav.about">About</a>
       </nav>
-      <button type="button" id="lang" class="btn btn--secondary lang" lang="ar">العربية</button>
+      <button type="button" id="lang" class="btn lang" lang="ar">العربية</button>
     </div>
   </header>
+  <!-- /build:header -->
 
   <main id="main">
-    <!-- 1 + 2. HERO AND STORY: the laptop stays in place while the three steps pass beside it -->
-    <div class="scene" id="scene">
-      <section id="top" class="hero" aria-labelledby="hero-title">
-        <div class="g12 hero__grid">
-          <h1 id="hero-title" class="hero__title">
-            <span data-i18n="hero.line1">Will your</span>
-            <span data-i18n="hero.line2">laptop</span>
-            <em data-i18n="hero.line3">run it?</em>
-          </h1>
-          <div class="hero__copy">
-            <p class="lead" data-i18n="hero.lead">Pick your graphics card, processor and game. See the FPS range to expect, and how sure we are.</p>
-            <a class="btn btn--primary btn--lg" href="#tool" data-i18n="hero.cta">Check my laptop</a>
-            <p class="fine" data-i18n="hero.fine">Estimate, not a measurement.</p>
-          </div>
-          <aside id="example" class="glass example" hidden></aside>
+    <!-- the headline on the bright field, the form beside it -->
+    <div class="hero">
+      <div class="hero__field">
+        <div class="hero__words">
+          <h1 data-i18n="hero.title">Will your laptop run it?</h1>
+          <p class="lead" data-i18n="hero.lead">Pick your graphics card, processor and game. See the FPS range to expect, and how sure we are.</p>
         </div>
-      </section>
-
-      <div id="stage" class="stage" aria-hidden="true">
-        <div class="stage__grid"></div>
-        <div class="stage__glow"></div>
-        <div class="stage__view" id="stage-view">
-          <img class="stage__still" src="assets/hero-laptop.svg" width="640" height="560" alt="">
-        </div>
+        <img class="hero__art" src="assets/hero.svg" width="800" height="460" alt="">
       </div>
-
-      <section id="how" class="story" aria-labelledby="how-title">
-        <div class="g12">
-          <h2 id="how-title" data-i18n="how.title">How it works</h2>
-          <ol class="story__steps">
-            <li class="glass step" data-step data-reveal><span class="step__no">1</span><h3 data-i18n="how.1.t">Pick your laptop</h3><p data-i18n="how.1.p">Choose the graphics card and processor from our lists. Add your RAM if you know it.</p></li>
-            <li class="glass step" data-step data-reveal><span class="step__no">2</span><h3 data-i18n="how.2.t">We estimate a range</h3><p data-i18n="how.2.p">A model trained on public benchmark results gives a low, middle and high FPS.</p></li>
-            <li class="glass step" data-step data-reveal><span class="step__no">3</span><h3 data-i18n="how.3.t">Read the verdict</h3><p data-i18n="how.3.p">The verdict uses the low end, to stay cautious. When data is too thin, we say so.</p></li>
-          </ol>
+      <form id="form" class="hero__form form" autocomplete="off" novalidate>
+        <h2 data-i18n="tool.title">Check your laptop</h2>
+        <!-- build:machine -->
+            <div class="field">
+              <label for="preset"><span data-i18n="presets.title">Common laptops</span> <small data-i18n="optional">(optional)</small></label>
+              <select class="control" id="preset"></select>
+            </div>
+            <div class="field">
+              <label for="gpu" data-i18n="form.gpu">Graphics card (GPU)</label>
+              <div class="combo"><input class="control" id="gpu" dir="ltr" placeholder="Intel HD Graphics 5500" autocomplete="off" aria-describedby="hint" spellcheck="false" maxlength="100"></div>
+            </div>
+            <div class="field">
+              <label for="cpu" data-i18n="form.cpu">Processor (CPU)</label>
+              <div class="combo"><input class="control" id="cpu" dir="ltr" placeholder="Intel Core i5-6200U" autocomplete="off" aria-describedby="hint" spellcheck="false" maxlength="100"></div>
+            </div>
+  <!-- /build:machine -->
+        <div class="field">
+          <label for="game" data-i18n="form.game">Game</label>
+          <select class="control" id="game"></select>
         </div>
-      </section>
+        <div class="trio">
+              <div class="field">
+                <label for="resolution" data-i18n="form.resolution">Resolution</label>
+                <select class="control" id="resolution"></select>
+              </div>
+              <div class="field">
+                <label for="setting" data-i18n="form.setting">Graphics setting</label>
+                <select class="control" id="setting"></select>
+              </div>
+              <!-- build:ram -->
+            <div class="field">
+                <label for="ram"><span data-i18n="form.ram">RAM</span> <small data-i18n="optional">(optional)</small></label>
+                <select class="control" id="ram" aria-describedby="ram-note">
+                  <option value="" data-i18n="form.ramUnknown">Not sure</option>
+                  <option value="4">&lrm;4 GB</option><option value="8">&lrm;8 GB</option><option value="12">&lrm;12 GB</option>
+                  <option value="16">&lrm;16 GB</option><option value="32">&lrm;32 GB</option>
+                </select>
+              </div>
+  <!-- /build:ram -->
+        </div>
+        <p class="hint" id="ram-note" data-i18n="form.ramNote">RAM only triggers a warning below the game's minimum; it does not change the FPS estimate.</p>
+        <p id="hint" class="hint" role="status"></p>
+        <div id="load-error"></div>
+        <button type="submit" id="go" class="btn btn--primary" disabled>Estimate performance</button>
+      </form>
     </div>
 
-    <!-- 3. LAPTOP CHECKER -->
-    <section id="tool" class="section section--alt">
-      <div class="g12">
-        <header class="section__head">
-          <h2 data-i18n="tool.title">Check your laptop</h2>
-          <p data-i18n="tool.intro">You get a range, a verdict and the evidence behind it.</p>
-        </header>
-        <div class="presets-block">
-          <p class="field__label" data-i18n="presets.title">Common laptops</p>
-          <div id="presets" class="chips" role="group" aria-label="Common laptops"></div>
-        </div>
-        <form id="form" class="card checker" autocomplete="off" novalidate>
-          <div class="field">
-            <label class="field__label" for="gpu"><span class="icon-slot" data-icon="gpu"></span><span data-i18n="form.gpu">Graphics card (GPU)</span></label>
-            <div class="combo"><input class="field__control" id="gpu" dir="ltr" placeholder="Intel HD Graphics 5500" required aria-describedby="form-hint" spellcheck="false" maxlength="100"></div>
-          </div>
-          <div class="field">
-            <label class="field__label" for="cpu"><span class="icon-slot" data-icon="cpu"></span><span data-i18n="form.cpu">Processor (CPU)</span></label>
-            <div class="combo"><input class="field__control" id="cpu" dir="ltr" placeholder="Intel Core i5-6200U" required aria-describedby="form-hint" spellcheck="false" maxlength="100"></div>
-          </div>
-          <div class="field">
-            <label class="field__label" for="game"><span class="icon-slot" data-icon="game"></span><span data-i18n="form.game">Game</span></label>
-            <select class="field__control" id="game" required></select>
-          </div>
-          <div class="checker__row">
-            <div class="field">
-              <label class="field__label" for="resolution"><span class="icon-slot" data-icon="resolution"></span><span data-i18n="form.resolution">Resolution</span></label>
-              <select class="field__control" id="resolution" required></select>
-            </div>
-            <div class="field">
-              <label class="field__label" for="setting"><span class="icon-slot" data-icon="settings"></span><span data-i18n="form.setting">Graphics setting</span></label>
-              <select class="field__control" id="setting" required></select>
-            </div>
-          </div>
-          <div class="field">
-            <label class="field__label" for="ram" data-i18n="form.ram">RAM (optional)</label>
-            <select class="field__control" id="ram" aria-describedby="ram-note">
-              <option value="" data-i18n="form.ramUnknown">Not sure</option>
-              <option value="4">&lrm;4 GB</option><option value="8">&lrm;8 GB</option><option value="12">&lrm;12 GB</option>
-              <option value="16">&lrm;16 GB</option><option value="32">&lrm;32 GB</option>
-            </select>
-            <p class="field__hint" id="ram-note" data-i18n="form.ramNote">RAM only triggers a warning below the game's minimum; it does not change the FPS estimate.</p>
-          </div>
-          <p id="form-hint" class="field__hint" role="status"></p>
-          <button type="submit" id="go" class="btn btn--primary btn--lg btn--block" disabled><span id="go-label">Estimate performance</span></button>
-        </form>
-
-        <section class="card result" aria-labelledby="result-title">
-          <h3 id="result-title" data-i18n="result.title">Your estimate</h3>
+    <!-- the answer: hidden until the first check -->
+    <section id="answer" class="section" aria-labelledby="result-title" hidden>
+      <div class="wrap">
+        <header class="head">
+          <h2 id="result-title" tabindex="-1" data-i18n="result.title">Your estimate</h2>
+          <p id="result-for" class="muted"></p>
           <p id="result-status" class="sr-only" role="status"></p>
-          <div id="empty" class="result__idle">
-            <strong aria-hidden="true" dir="ltr">– – FPS</strong>
-            <p data-i18n="result.empty">Choose your computer and a game, then press the button.</p>
-          </div>
-          <div id="result-skeleton" hidden aria-hidden="true">
-            <div class="skeleton skeleton--figure"></div><div class="skeleton skeleton--badge"></div>
-            <div class="skeleton skeleton--bar"></div><div class="skeleton skeleton--line"></div>
-            <p id="slow-note" class="slow-note" hidden data-i18n="result.slow">Still working… the server is taking longer than usual.</p>
-          </div>
-          <div id="result" class="stagger" hidden>
-            <p id="likely" class="result__likely"></p>
-            <div class="result__figure" dir="ltr"><span id="range" class="result__range"></span><span class="result__unit">FPS</span></div>
-            <div id="full-range"></div>
-            <div class="result__badges"><span id="verdict" class="badge"></span><span id="evidence-badge" class="evidence-badge"></span></div>
-            <p id="evidence" class="field__hint"></p>
-            <div id="gauge" class="gauge"></div>
-            <div class="result__tools">
-              <div id="terms" class="terms"></div>
-              <button type="button" id="share" class="btn btn--secondary" data-i18n="share">Copy link</button>
-            </div>
-            <ul id="warnings" class="notes"></ul>
-          </div>
-          <div id="error" class="result__fail" role="alert" hidden>
-            <p id="error-text"></p>
-            <button type="button" id="retry-estimate" class="btn btn--secondary" data-i18n="retry">Try again</button>
-          </div>
-          <ul class="legend">
-            <li><span class="badge" data-tone="good" data-i18n="legend.smooth">Smooth</span><span data-i18n="legend.smooth.p">low end 60+ FPS</span></li>
-            <li><span class="badge" data-tone="good" data-i18n="legend.playable">Playable</span><span data-i18n="legend.playable.p">low end 30+ FPS</span></li>
-            <li><span class="badge" data-tone="warn" data-i18n="legend.borderline">Borderline</span><span data-i18n="legend.borderline.p">low end 20 to 29 FPS</span></li>
-            <li><span class="badge" data-tone="neutral" data-i18n="legend.unknown">Unknown</span><span data-i18n="legend.unknown.p">too little data to say</span></li>
-            <li><span class="badge" data-tone="fail" data-i18n="legend.poor">Not playable</span><span data-i18n="legend.poor.p">low end under 20 FPS</span></li>
-          </ul>
-        </section>
-      </div>
-    </section>
-
-    <!-- 4. RESULTS -->
-    <section id="games" class="section">
-      <div class="g12">
-        <header class="section__head">
-          <h2 data-i18n="results.title">Results for your laptop</h2>
-          <p data-i18n="results.intro">Every game we can estimate, best first.</p>
         </header>
-        <div id="settings" class="best">
-          <h3 data-i18n="settings.title">Best settings for your game</h3>
-          <p class="fine" data-i18n="settings.intro">Best picture quality where both of our models keep at least 30 FPS. Estimates, not a promise.</p>
-          <div id="settings-body" aria-live="polite"></div>
-        </div>
-        <div class="catalog" aria-live="polite">
-          <p id="catalog-message" class="note"></p>
-          <ul id="catalog-warnings" class="notes"></ul>
-          <ul id="catalog-cards" class="game-grid stagger"></ul>
+        <div class="grid answer">
+          <div id="result" class="card result stack"></div>
+          <aside id="settings" class="card best stack" aria-labelledby="settings-title">
+            <h3 id="settings-title" data-i18n="settings.title">Best settings for this game</h3>
+            <p class="fine" data-i18n="settings.intro">Best picture quality where both of our models keep at least 30 FPS. Estimates, not a promise.</p>
+            <div id="settings-body" class="stack" aria-live="polite"></div>
+          </aside>
         </div>
       </div>
     </section>
 
-    <!-- 5. COMPARE TWO LAPTOPS -->
-    <section id="compare" class="section section--alt">
-      <div class="g12">
-        <header class="section__head">
-          <h2 data-i18n="cmp.title">Compare two laptops</h2>
-          <p data-i18n="cmp.intro">Same games, same settings, one scale.</p>
+    <section id="games" class="section" aria-labelledby="games-title" hidden>
+      <div class="wrap">
+        <header class="head">
+          <h2 id="games-title" data-i18n="results.title">Every game on this laptop</h2>
+          <p class="muted" data-i18n="results.intro">Estimates, not measured, best first. The number and the bright band are the most likely range; the dark band is the full range. Open a game for the evidence.</p>
         </header>
-        <form id="cmp-form" class="card checker cmp-form" autocomplete="off" novalidate>
-          <div class="cmp-side"><span class="duel__letter">A</span><p id="cmp-mine"></p></div>
-          <div class="cmp-side"><span class="duel__letter duel__letter--b">B</span><p data-i18n="cmp.second">The second laptop</p></div>
-          <div id="cmp-presets" class="chips" role="group" aria-label="Common laptops"></div>
-          <div class="field">
-            <label class="field__label" for="gpu2" data-i18n="form.gpu">Graphics card (GPU)</label>
-            <div class="combo"><input class="field__control" id="gpu2" dir="ltr" placeholder="NVIDIA GeForce MX130" spellcheck="false" maxlength="100"></div>
-          </div>
-          <div class="field">
-            <label class="field__label" for="cpu2" data-i18n="form.cpu">Processor (CPU)</label>
-            <div class="combo"><input class="field__control" id="cpu2" dir="ltr" placeholder="Intel Core i5-8250U" spellcheck="false" maxlength="100"></div>
-          </div>
-          <div class="field">
-            <label class="field__label" for="ram2" data-i18n="form.ram">RAM (optional)</label>
-            <select class="field__control" id="ram2" aria-describedby="ram2-note">
-              <option value="" data-i18n="form.ramUnknown">Not sure</option>
-              <option value="4">&lrm;4 GB</option><option value="8">&lrm;8 GB</option><option value="12">&lrm;12 GB</option>
-              <option value="16">&lrm;16 GB</option><option value="32">&lrm;32 GB</option>
-            </select>
-            <p class="field__hint" id="ram2-note" data-i18n="form.ramNote">RAM only triggers a warning below the game's minimum; it does not change the FPS estimate.</p>
-          </div>
-          <button type="submit" id="cmp-go" class="btn btn--primary btn--lg btn--block" disabled data-i18n="cmp.go">Compare</button>
-        </form>
-        <div class="cmp-result">
-          <p id="cmp-message" class="note" role="status"></p>
-          <ul id="cmp-rows" class="duels stagger"></ul>
+        <div class="stack">
+          <div id="catalog-message"></div>
+          <ul id="catalog-notes" class="notes"></ul>
+          <ul id="catalog-rows" class="rows"></ul>
         </div>
       </div>
     </section>
 
-    <!-- 6. STEAM GAMES: requirements check, never an FPS number -->
-    <section id="library" class="section">
-      <div class="g12">
-        <header class="section__head">
-          <h2 data-i18n="lib.title">Steam games</h2>
-          <p class="lib-label" data-i18n="lib.label">Requirements check, not an FPS prediction</p>
-        </header>
-        <div class="card lib-intro">
-          <p data-i18n="lib.intro">We compare your parts with the ones named on the game’s Steam page. When the page names no model, we cannot tell.</p>
-          <p class="lib-intro__limit" data-i18n="lib.limit">“Below the stated minimum” does not mean it will not run. In the 7 games where we can check, 94% of the measured results below the minimum still reached 30 FPS on low or medium settings. Almost all of them had a separate graphics card; for built-in graphics we have only 31 results (77%).</p>
+    <section class="band band--quiet" aria-labelledby="band-title">
+      <div class="wrap">
+        <div class="stack">
+          <h2 id="band-title" data-i18n="band.title">Your game is not here?</h2>
+          <p data-i18n="band.p">Look it up among the Steam games and compare its stated requirements with your laptop.</p>
         </div>
-        <form id="lib-form" class="lib-tools" role="search">
-          <div class="field lib-tools__q">
-            <label class="field__label" for="lib-q" data-i18n="lib.search">Search by name</label>
-            <input class="field__control" id="lib-q" type="search" maxlength="100" placeholder="Elden Ring" spellcheck="false">
-          </div>
-          <div class="field">
-            <label class="field__label" for="lib-year" data-i18n="lib.year">On Steam since</label>
-            <select class="field__control" id="lib-year">
-              <option value="" data-i18n="lib.anyYear">Any year</option>
-              <option>2024</option><option>2022</option><option>2020</option><option>2015</option><option>2010</option>
-            </select>
-          </div>
-          <div class="field">
-            <label class="field__label" for="lib-sort" data-i18n="lib.sort">Order</label>
-            <select class="field__control" id="lib-sort">
-              <option value="popular" data-i18n="lib.popular">Most reviewed</option>
-              <option value="newest" data-i18n="lib.newest">Newest</option>
-              <option value="name" data-i18n="lib.name">Name</option>
-            </select>
-          </div>
-        </form>
-        <div class="lib-bar">
-          <div id="lib-status" class="chips" role="group" data-i18n-label="lib.filter" aria-label="Filter by answer">
-            <button type="button" class="chip" data-status="" data-i18n="lib.all">All</button>
-            <button type="button" class="chip" data-status="recommended" data-i18n="check.recommended">Meets recommended</button>
-            <button type="button" class="chip" data-status="minimum" data-i18n="check.minimum">Meets minimum</button>
-            <button type="button" class="chip" data-status="below" data-i18n="check.below">Below the stated minimum, may still run</button>
-            <button type="button" class="chip" data-status="cannot_tell" data-i18n="check.cannot_tell">Cannot tell</button>
-          </div>
-          <p id="lib-computer" class="fine"></p>
-          <p id="lib-count" class="note" role="status"></p>
-        </div>
-        <ul id="lib-cards" class="lib-grid stagger"></ul>
-        <button type="button" id="lib-more" class="btn btn--secondary btn--lg lib-more" hidden data-i18n="lib.more">Show more</button>
-      </div>
-    </section>
-
-    <!-- 7. ABOUT THE DATA -->
-    <section id="about" class="section section--alt">
-      <div class="g12">
-        <header class="section__head">
-          <h2 data-i18n="about.title">About the data</h2>
-          <p data-i18n="about.intro">What these numbers can and cannot tell you.</p>
-        </header>
-        <ul class="limits">
-          <li class="card" data-reveal><h3 data-i18n="about.1.t">A range, not a promise</h3><p data-i18n="about.1.p">In our tests on graphics cards the model had not seen, about 8 in 10 results fell inside the range.</p></li>
-          <li class="card" data-reveal><h3 data-i18n="about.2.t">Built-in graphics are the weak spot</h3><p data-i18n="about.2.p">We have little data for them, so ranges are very wide and the verdict is often “Unknown”.</p></li>
-          <li class="card" data-reveal><h3 data-i18n="about.3.t">RAM is not modelled</h3><p data-i18n="about.3.p">The RAM warning is a rule from the game’s store page. It is not a measured effect.</p></li>
-          <li class="card" data-reveal><h3 data-i18n="about.4.t">Not tested on real laptops yet</h3><p data-i18n="about.4.p">The data comes from public UserBenchmark results published on OpenML. Heat, drivers and power mode can change your FPS.</p></li>
-        </ul>
-      </div>
-    </section>
-
-    <!-- 8. CONTRIBUTE: links the protocol; nothing is sent to the site yet -->
-    <section id="contribute" class="section">
-      <div class="g12">
-        <header class="section__head">
-          <h2 data-i18n="give.title">Contribute a measurement</h2>
-          <p data-i18n="give.intro">Real numbers from cheap laptops are what we miss most.</p>
-        </header>
-        <div class="card give" data-reveal>
-          <p data-i18n="give.p">Play one of our games for a minute with a free tool running, three times, and write the results in our table. The guide shows every step, in English and Arabic.</p>
-          <p class="fine" data-i18n="give.note">The site cannot receive files yet. Keep your file and hand it to the project team.</p>
-          <p class="give__links">
-            <a class="btn btn--primary" href="protocol.html" data-i18n="give.guide">Read the guide</a>
-            <a class="btn btn--secondary" href="assets/measurement-template.csv" download data-i18n="give.table">Get the table (CSV)</a>
-          </p>
-        </div>
+        <a class="btn btn--primary" href="games.html" data-i18n="band.go">Steam games</a>
       </div>
     </section>
   </main>
 
+  <!-- build:footer -->
   <footer class="footer">
-    <div class="g12">
-      <p class="footer__brand" lang="en">EpicRig</p>
-      <p class="footer__note" data-i18n="foot.note">Estimate, not a measurement.</p>
-      <p class="footer__credit" data-i18n="foot.credit">Game images: Steam / the game publishers; for a university demo.</p>
+    <div class="wrap">
+      <strong lang="en">EpicRig</strong>
+      <span data-i18n="foot.note">Estimate, not a measurement.</span>
+      <a href="protocol.html" data-i18n="nav.give">Measure your own FPS</a>
+      <span class="muted" data-i18n="foot.credit">Game images: Steam / the game publishers; for a university demo. Some load directly from Steam.</span>
     </div>
   </footer>
 
-  <div id="toasts" class="toasts" role="region" aria-label="Notifications"></div>
+  <div id="toasts" class="toasts" role="region" aria-label="Notifications" data-i18n-label="toast.region"></div>
+  <!-- /build:footer -->
 
-  <script type="module" src="js/main.js?v=206890a8"></script>
+  <script type="module" src="js/main.js?v=c5a8410a"></script>
 </body>
 </html>

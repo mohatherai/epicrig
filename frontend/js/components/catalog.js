@@ -1,57 +1,44 @@
-// "Games for this PC": a message, skeleton cards while loading, or the shared notes and one card per game.
+// "Every game on this laptop": the cautions that hold for all games once, then one row per game.
 import { onLang, serverList, t } from "../i18n.js";
 import { getState, watch } from "../state.js";
 import { byId, el } from "../utils/dom.js";
 import { scaleMax } from "../utils/format.js";
-import { createGameCard } from "./gameCard.js";
-import { skeletonCards } from "./skeleton.js";
+import { gameRow } from "./gameRow.js";
+import { failure } from "./message.js";
+import { skeletons } from "./skeleton.js";
+const EXPECTED_GAMES = 14;
 export function mountCatalog(onRetry) {
-    const message = byId("catalog-message");
-    const notes = byId("catalog-warnings");
-    const cards = byId("catalog-cards");
-    function showMessage(text, withRetry = false) {
-        message.replaceChildren(el("span", "", text));
-        if (withRetry) {
-            const retry = el("button", "btn btn--secondary", t("retry"));
-            retry.type = "button";
-            retry.addEventListener("click", onRetry);
-            message.append(" ", retry);
-        }
-        message.hidden = false;
+    const section = byId("games"), message = byId("catalog-message"), notes = byId("catalog-notes"), rows = byId("catalog-rows");
+    function show(cards) {
+        const { art, needs, estimate } = getState();
+        const usable = cards.filter((card) => card.fps_low !== null && card.verdict !== null);
+        if (usable.length === 0)
+            message.replaceChildren(el("p", "muted", t("catalog.empty")));
+        const shared = (usable[0]?.notes ?? []).filter((note) => usable.every((card) => card.notes.includes(note)));
+        const said = estimate.status === "ready" ? estimate.data.warnings : []; // already written in the answer above
+        serverList(notes, shared.filter((note) => !said.includes(note)));
+        const open = new Set(Array.from(rows.querySelectorAll("details[open]"), (row) => row.dataset.game));
+        const max = scaleMax(Math.max(0, ...usable.map((card) => card.fps_high ?? 0)));
+        rows.replaceChildren(...usable.map((card) => gameRow(card, art[card.game_key], max, needs[card.game_key], card.notes.filter((note) => !shared.includes(note)))));
+        rows.querySelectorAll("details").forEach((row) => { row.open = open.has(row.dataset.game); });
+    }
+    function draw() {
+        const { catalog } = getState();
+        section.hidden = catalog.status === "idle" || catalog.status === "hidden";
+        message.replaceChildren();
+        if (catalog.status === "ready")
+            return show(catalog.data);
         notes.replaceChildren();
-        cards.replaceChildren();
+        rows.replaceChildren(...(catalog.status === "loading" ? skeletons(EXPECTED_GAMES, "row") : []));
+        if (catalog.status === "error")
+            message.replaceChildren(failure(catalog.message, onRetry));
     }
-    function showCatalog(catalog) {
-        if (catalog.cards.length === 0) {
-            showMessage(t("catalog.empty"));
-            return;
-        }
-        const { art, needs } = getState();
-        const max = scaleMax(Math.max(...catalog.cards.map((game) => game.fps_high ?? 0)));
-        message.hidden = true;
-        serverList(notes, catalog.warnings);
-        cards.replaceChildren(...catalog.cards.map((game, i) => createGameCard(game, art[game.game_key], i, max, needs[game.game_key])));
-    }
-    const render = (catalog) => {
-        switch (catalog.status) {
-            case "ready":
-                showCatalog(catalog.data);
-                break;
-            case "error":
-                showMessage(t("catalog.error"), true);
-                break;
-            case "loading":
-                message.hidden = true;
-                notes.replaceChildren();
-                cards.replaceChildren(...skeletonCards());
-                break;
-            default:
-                showMessage(t("catalog.idle"));
-        }
-    };
-    watch((s) => s.catalog, render);
-    // the store-page chips can arrive after the cards
-    watch((s) => s.needs, () => { if (getState().catalog.status === "ready")
-        render(getState().catalog); });
-    onLang(() => render(getState().catalog));
+    watch((s) => s.catalog, draw);
+    // the store-page answers, the pictures and the answer above can arrive after the rows
+    const again = () => { if (getState().catalog.status === "ready")
+        draw(); };
+    watch((s) => s.needs, again);
+    watch((s) => s.art, again);
+    watch((s) => s.estimate, again);
+    onLang(draw);
 }

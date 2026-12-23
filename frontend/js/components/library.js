@@ -1,71 +1,67 @@
 // "Steam games": search and filter the requirements check. It never shows an FPS number.
-import { getRequirements } from "../api.js";
+import { getRequirements, userMessage, wasRejected } from "../api.js";
 import { onLang, setServerText, t } from "../i18n.js";
-import { getState, watch } from "../state.js";
-import { byId, el, setVars, steamHeader } from "../utils/dom.js";
+import { byId, el, named, steamHeader } from "../utils/dom.js";
 import { initials } from "../utils/format.js";
 import { checkBadge, checklist } from "./checklist.js";
+import { failure } from "./message.js";
+import { machineText } from "./presets.js";
+import { skeletons } from "./skeleton.js";
 import { term } from "./term.js";
 const PAGE_SIZE = 12;
 const TYPING_MS = 250;
-/** Steam's header picture over an abstract cover drawn from the game's number; without a picture the cover stays. */
+/** Steam's header picture over the game's initials; without a picture the initials stay. */
 function cover(game) {
-    const box = el("div", "cover");
+    const box = el("div", "thumb");
     box.setAttribute("aria-hidden", "true");
-    const seed = game.steam_appid;
-    setVars(box, { "--turn": `${seed % 180}deg`, "--x": `${15 + (seed % 71)}%`, "--gap": `${10 + (seed % 5) * 4}px` });
     box.append(el("span", "", initials(game.name)));
     const image = el("img");
     image.alt = "";
     image.loading = "lazy";
     image.decoding = "async";
     image.referrerPolicy = "no-referrer";
-    image.addEventListener("load", () => image.classList.add("is-loaded"), { once: true });
     image.addEventListener("error", () => image.remove(), { once: true });
     image.src = steamHeader(game.steam_appid);
     box.append(image);
     return box;
 }
-function card(game, index) {
-    const item = el("li", "card card--lift lib-card");
-    setVars(item, { "--i": String(index) });
-    if (game.status)
-        item.dataset.status = game.status;
-    const head = el("div", "lib-card__head");
-    const title = el("div", "lib-card__title");
-    const name = el("h3", "", game.name);
-    name.dir = "auto";
+function card(game) {
+    const item = el("li", "card lib-card");
+    const head = el("div", "lib-card__head"), title = el("div"), answer = el("div", "stack"), extra = el("div", "fine");
+    const name = named("h2", game.name);
     name.tabIndex = -1; // "Show more" moves the focus to the first new game
     title.append(name);
     if (game.steam_release_year)
         title.append(el("p", "fine", t("card.steam", { year: game.steam_release_year })));
     head.append(cover(game), title);
-    item.append(head);
-    if (game.status)
-        item.append(checkBadge(game.status));
+    if (game.status) {
+        const line = el("p");
+        line.append(checkBadge(game.status));
+        answer.append(line);
+    }
     if (game.reason) {
-        const reason = el("p", "lib-card__reason");
+        const reason = el("p", "hint");
         setServerText(reason, game.reason);
-        item.append(reason);
+        answer.append(reason);
     }
     if (game.tier) {
-        const tier = el("p", "lib-card__tier");
-        tier.append(term("tier"), el("strong", "", t(`tier.${game.tier}`)), el("span", "fine", t("tier.label")));
-        item.append(tier);
+        const tier = el("p");
+        tier.append(term("tier"), ": ", el("strong", "", t(`tier.${game.tier}`)), `. ${t("tier.label")}`);
+        extra.append(tier);
     }
-    item.append(checklist(game));
     if (game.measured_game_key)
-        item.append(el("p", "fine", t("lib.alsoMeasured")));
+        extra.append(el("p", "", t("lib.alsoMeasured")));
+    item.append(head, answer, checklist(game), extra);
     return item;
 }
-export function mountLibrary() {
+/** me: the visitor's laptop, or null: then it is a plain list without answers. */
+export function mountLibrary(me) {
     const list = byId("lib-cards"), count = byId("lib-count"), more = byId("lib-more");
     const search = byId("lib-q"), year = byId("lib-year"), sort = byId("lib-sort");
     const chips = Array.from(document.querySelectorAll("#lib-status [data-status]"));
-    const computer = byId("lib-computer");
-    let status = "", last = null, shown = [], turn = 0, timer = 0, started = false;
+    const computer = byId("lib-computer"), message = byId("lib-message");
+    let status = "", last = null, shown = [], turn = 0, timer = 0;
     const query = (page) => {
-        const me = getState().lastChoice;
         return {
             ...(me ? { gpu: me.gpu, cpu: me.cpu, ...(me.ram_gb ? { ram_gb: me.ram_gb } : {}) } : {}),
             q: search.value.trim(), ...(me && status ? { status } : {}), ...(year.value ? { year_from: Number(year.value) } : {}),
@@ -73,28 +69,25 @@ export function mountLibrary() {
         };
     };
     function draw() {
-        const me = getState().lastChoice;
-        computer.textContent = me ? "" : t("lib.noComputer");
-        if (me) {
-            const names = el("bdi", "", `${me.gpu} · ${me.cpu}${me.ram_gb ? ` · ${me.ram_gb} GB` : ""}`);
-            computer.append(`${t("lib.for")} `, names);
-        }
-        chips.forEach((chip) => {
-            chip.disabled = !me;
-            chip.setAttribute("aria-pressed", String(chip.dataset.status === (me ? status : "")));
-        });
+        const change = el("a", "", t(me ? "lib.change" : "hero.check"));
+        change.href = `./${me ? location.search : ""}`;
+        computer.replaceChildren(me ? `${t("lib.for")} ` : `${t("lib.noComputer")} `);
+        if (me)
+            computer.append(el("bdi", "", machineText(me)), " ");
+        computer.append(change);
+        document.documentElement.toggleAttribute("data-laptop", me !== null); // without a laptop there is nothing to filter or explain
+        chips.forEach((chip) => chip.setAttribute("aria-pressed", String(chip.dataset.status === status)));
         if (!last)
             return;
         count.textContent = last.total === 0 ? t("lib.empty") : t("lib.count", { n: last.total.toLocaleString("en"), shown: shown.length });
-        list.replaceChildren(...shown.map((game, i) => card(game, i % PAGE_SIZE)));
+        list.replaceChildren(...shown.map(card));
         more.hidden = last.page >= last.pages;
     }
-    const placeholders = () => list.replaceChildren(...Array.from({ length: PAGE_SIZE }, () => el("li", "skeleton skeleton--lib")));
     async function load(page = 1) {
-        started = true;
         const mine = ++turn; // an older answer that arrives late is dropped
+        message.replaceChildren();
         if (page === 1)
-            placeholders();
+            list.replaceChildren(...skeletons(PAGE_SIZE, "lib"));
         more.disabled = true;
         try {
             const answer = await getRequirements(query(page));
@@ -105,19 +98,24 @@ export function mountLibrary() {
             shown = page === 1 ? answer.items : [...shown, ...answer.items];
             draw();
             if (before)
-                list.querySelectorAll("h3")[before]?.focus();
+                list.querySelectorAll("h2")[before]?.focus();
         }
-        catch {
+        catch (err) {
             if (mine !== turn)
                 return;
+            if (me && wasRejected(err)) { // the address names a part we do not know: show the plain list
+                me = null;
+                status = "";
+                draw();
+                void load();
+                return;
+            }
             last = null;
             shown = [];
             list.replaceChildren();
             more.hidden = true;
-            const again = el("button", "btn btn--secondary", t("retry"));
-            again.type = "button";
-            again.addEventListener("click", () => void load());
-            count.replaceChildren(t("catalog.error"), " ", again);
+            count.textContent = "";
+            message.replaceChildren(failure(userMessage(err), () => void load()));
         }
         finally {
             if (mine === turn)
@@ -130,16 +128,7 @@ export function mountLibrary() {
     sort.addEventListener("change", () => void load());
     chips.forEach((chip) => chip.addEventListener("click", () => { status = chip.dataset.status ?? ""; draw(); void load(); }));
     more.addEventListener("click", () => void load((last?.page ?? 0) + 1));
-    watch((s) => s.lastChoice, () => { draw(); if (started)
-        void load(); });
     onLang(draw);
-    placeholders(); // keeps the space, so sections below do not move later
-    // the first page is only asked for when the section comes near
-    new IntersectionObserver(([entry], observer) => {
-        if (!entry?.isIntersecting)
-            return;
-        observer.disconnect();
-        if (!started)
-            void load();
-    }, { rootMargin: "400px 0px" }).observe(list);
+    draw();
+    void load();
 }

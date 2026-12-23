@@ -1,7 +1,7 @@
 // What happens when the form is sent: three requests start together, each one fills its own state slice.
 import { getCatalog, getRequirements, getSettingOptions, getSettings, hasNoPerformanceData, predict, userMessage } from "./api.js";
 import { isConsistent } from "./components/settingsPanel.js";
-import { getState, notify, setState } from "./state.js";
+import { getState, setState } from "./state.js";
 import type { PredictRequest } from "./types.js";
 
 const SLOW_AFTER_MS = 4000;                      // after this long we tell the person we are still working
@@ -10,17 +10,15 @@ async function runEstimate(choice: PredictRequest): Promise<void> {
   try {
     setState({ estimate: { status: "ready", data: await predict(choice) } });
   } catch (err) {
-    const message = userMessage(err);
-    setState({ estimate: { status: "error", message } });
-    notify("fail", message);
+    setState({ estimate: { status: "error", message: userMessage(err) } });
   }
 }
 
 async function runCatalog({ game: _game, ...machine }: PredictRequest): Promise<void> {
   try {
     setState({ catalog: { status: "ready", data: await getCatalog(machine) } });
-  } catch {
-    setState({ catalog: { status: "error", message: "Could not load the games list." } });
+  } catch (err) {
+    setState({ catalog: { status: "error", message: userMessage(err) } });
   }
 }
 
@@ -32,7 +30,7 @@ async function runNeeds({ gpu, cpu, ram_gb }: PredictRequest): Promise<void> {
   } catch { /* shown without chips */ }
 }
 
-// An extra: if it fails, the section is hidden (or says why) and the rest of the page is unaffected.
+// An extra: if it fails, the card is hidden (or says why) and the rest of the page is unaffected.
 async function runSettings({ gpu, cpu, game }: PredictRequest): Promise<void> {
   const request = { gpu, cpu, game };
   try {
