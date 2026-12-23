@@ -1,8 +1,11 @@
 """Run sql/checks.sql, plus file checks that SQL cannot see, and print a PASS/FAIL list.
 Exit code 1 when any check fails.  Run: python -I scripts/run_checks.py
 """
+import os
+import re
 import subprocess
 import sys
+from concurrent.futures import ThreadPoolExecutor
 from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))   # python -I leaves out the script's folder
@@ -11,12 +14,31 @@ from db_run import ROOT, connect
 
 def git(*args):
     return subprocess.run(["git", *args], cwd=ROOT, capture_output=True, text=True,
-                          env={"GIT_OPTIONAL_LOCKS": "0", **__import__("os").environ}).stdout
+                          env={"GIT_OPTIONAL_LOCKS": "0", **os.environ}).stdout
+
+
+def sql_checks():
+    """Every "INSERT @r SELECT ..." of checks.sql is one check. They only read and do not depend on each other."""
+    text = (ROOT / "sql/checks.sql").read_text(encoding="utf-8")
+    declare = re.search(r"^DECLARE @r TABLE .*;$", text, re.M).group(0)
+    checks = re.findall(r"^INSERT @r .*?;[ \t]*$", text, re.M | re.S)
+    if len(checks) != text.count("INSERT @r"):
+        raise RuntimeError("checks.sql could not be split into its checks")
+
+    def one(check):
+        connection = connect()
+        try:
+            return tuple(connection.cursor().execute(
+                f"SET NOCOUNT ON; {declare} {check} SELECT check_name, failures, detail FROM @r;").fetchone())
+        finally:
+            connection.close()
+
+    with ThreadPoolExecutor(4) as pool:
+        return list(pool.map(one, checks))
 
 
 def main():
-    cursor = connect().cursor()
-    results = [tuple(r) for r in cursor.execute((ROOT / "sql/checks.sql").read_text(encoding="utf-8")).fetchall()]
+    results = sql_checks()
 
     tracked = git("ls-files").splitlines()
     staged = git("diff", "--cached", "--name-only").splitlines()

@@ -1,11 +1,17 @@
-# Use the SAME environment (and scikit-learn version) that trained the model:
-# the .joblib files only load reliably with the version that saved them.
-numpy
-pandas
-scikit-learn
-joblib
-fastapi
-uvicorn
-pyodbc
-python-dotenv
-matplotlib==3.10.8
+# Exact versions, so every computer runs what was tested here.
+# scikit-learn must stay the version that trained the model: the .joblib files only load reliably with it.
+numpy==2.4.4
+pandas==3.0.5
+scikit-learn==1.9.0
+joblib==1.5.3
+fastapi==0.139.2
+uvicorn==0.51.0
+pyodbc==5.5.0
+python-dotenv==1.2.2
+matplotlib==3.10.8          # PSO files and notebooks only
+# Pulled in by the packages above; older versions have known security problems (osv.dev, 2026-12-23).
+anyio>=4.14.2
+idna>=3.15
+pillow>=13.0.0
+# For tests/test_security.py only.
+httpx==0.28.1

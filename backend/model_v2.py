@@ -3,26 +3,18 @@
 It needs benchmark scores for the graphics card and processor. When it has none, the
 caller falls back to the old model. models/v2/ holds PassMark scores and is git-ignored.
 """
-import logging
-import os
-from pathlib import Path
-
 import joblib
 import numpy as np
 import pandas as pd
-from dotenv import load_dotenv
 
+from backend.config import MODEL_MODE as MODE, ROOT, log
 from src.features_v2 import features
 
-ROOT = Path(__file__).resolve().parents[1]
-load_dotenv(ROOT / ".env")
-
-MODE = os.environ.get("EPICRIG_MODEL", "").strip().lower()          # "" (default), "v2" or "old"
 PATH = ROOT / "models" / "v2" / "model.joblib"
 if MODE != "old" and not PATH.exists():
     if MODE == "v2":                      # asked for by name: silently serving the old model would mislead
         raise FileNotFoundError("EPICRIG_MODEL=v2 but models/v2/model.joblib is missing")
-    logging.getLogger("uvicorn.error").warning("models/v2/model.joblib is missing: using the old model")
+    log.warning("models/v2/model.joblib is missing: using the old model")
 ENABLED = MODE != "old" and PATH.exists()
 BUNDLE = joblib.load(PATH) if ENABLED else None
 

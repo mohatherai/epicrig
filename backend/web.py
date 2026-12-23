@@ -1,4 +1,6 @@
 """Serving the web page quickly: compression for text files and cache headers for static files."""
+import re
+
 from starlette.exceptions import HTTPException
 from starlette.middleware.gzip import GZipMiddleware
 from starlette.staticfiles import StaticFiles
@@ -7,6 +9,7 @@ from starlette.staticfiles import StaticFiles
 ALREADY_COMPRESSED = (".webp", ".jpg", ".jpeg", ".png", ".ico", ".woff2")
 YEAR = 31_536_000
 WEEK = 604_800
+HASHED_NAME = re.compile(r"^js/[\w-]+-[A-Z0-9]{8}\.(js|css)$")
 
 
 class SelectiveGZip(GZipMiddleware):
@@ -28,7 +31,9 @@ class CachedStaticFiles(StaticFiles):
     """
 
     # Only the built page is public: not the TypeScript sources, node_modules or build files.
-    PUBLIC_FILES = {".", "index.html", "protocol.html", "style.css", "favicon.ico", "favicon.svg", "apple-touch-icon.png",
+    PUBLIC_FILES = {".", "index.html", "compare.html", "games.html", "about.html", "protocol.html",
+                    "shops.html", "shop.html", "laptop.html", "dashboard.html",      # only in frontend_v2
+                    "style.css", "favicon.ico", "favicon.svg", "apple-touch-icon.png",
                     "icon-192.png", "icon-512.png", "og-image.png", "site.webmanifest"}
     PUBLIC_FOLDERS = {"js", "assets"}
 
@@ -44,6 +49,8 @@ class CachedStaticFiles(StaticFiles):
     @staticmethod
     def policy(path: str, scope) -> str:
         versioned = b"v=" in scope.get("query_string", b"")
+        # frontend_v2 writes the hash into the name: js/home-1A2B3C4D.js
+        versioned = versioned or HASHED_NAME.search(path.replace("\\", "/")) is not None
         if versioned and path.endswith((".js", ".css")):
             return f"public, max-age={YEAR}, immutable"
         if path.startswith("assets/") or path.endswith(ALREADY_COMPRESSED):

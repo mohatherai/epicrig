@@ -3,8 +3,9 @@
 The counts are read once and remembered. If the database cannot be read, estimates still work:
 the counts are then unknown, and a new attempt is made after RETRY_SECONDS.
 """
-import logging
 import time
+
+from backend.config import log
 
 RETRY_SECONDS = 60
 _cache = None                  # (exact counts, per-GPU counts, per GPU and game)
@@ -20,15 +21,14 @@ def _load():
     try:
         from backend.db import trusted_counts      # here: a broken pyodbc must not stop the app
         exact, per_gpu, per_game = {}, {}, {}
-        for r in trusted_counts():
-            exact[r["gpu_name"], r["game_key"], int(r["resolution"]), r["setting"]] = int(r["n"])
-            per_gpu[r["gpu_name"]] = per_gpu.get(r["gpu_name"], 0) + int(r["n"])
-            pair = r["gpu_name"], r["game_key"]
-            per_game[pair] = per_game.get(pair, 0) + int(r["n"])
+        for gpu, game, resolution, setting, n in trusted_counts():
+            exact[gpu, game, int(resolution), setting] = int(n)
+            per_gpu[gpu] = per_gpu.get(gpu, 0) + int(n)
+            per_game[gpu, game] = per_game.get((gpu, game), 0) + int(n)
         _cache, _failed_at = (exact, per_gpu, per_game), None
     except Exception:
         _failed_at = time.monotonic()
-        logging.getLogger("uvicorn.error").exception("Could not read sample counts from EpicRigData")
+        log.exception("Could not read sample counts from EpicRigData")
     return _cache
 
 
@@ -48,7 +48,3 @@ def exact_count(gpu, game, resolution, setting):
     """Trusted measurements for exactly this GPU, game and settings (any CPU), or None."""
     data = _load()
     return None if data is None else data[0].get((gpu, game, resolution, setting), 0)
-
-
-def available():
-    return _load() is not None

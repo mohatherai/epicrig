@@ -23,7 +23,9 @@ INSERT @r SELECT N'orphan rows (any foreign key)', SUM(n), ISNULL(STRING_AGG(CAS
 
 -- 3. No duplicate (game, gpu, cpu, resolution, setting) among training rows: by name, and by resolved ids
 INSERT @r SELECT N'no duplicate training setups (by name)', COUNT(*), N'' FROM (
-    SELECT 1 x FROM dbo.v_training_rows GROUP BY game_id, gpu_name, cpu_name, resolution, setting, source_code HAVING COUNT(*) > 1) d;
+    -- the TRUSTED rows of the table itself: the same rows as the view, but this can use the table's unique index (107 s -> under 1 s)
+    SELECT 1 x FROM dbo.fps_measurements WHERE quality_label = 'TRUSTED'
+    GROUP BY game_id, gpu_name, cpu_name, resolution, setting, source_id HAVING COUNT(*) > 1) d;
 INSERT @r SELECT N'no duplicate training setups (by gpu_id, cpu_id)', COUNT(*), N'' FROM (
     SELECT 1 x FROM dbo.v_training_rows WHERE gpu_id IS NOT NULL AND cpu_id IS NOT NULL
     GROUP BY game_id, gpu_id, cpu_id, resolution, setting, source_code HAVING COUNT(*) > 1) d;

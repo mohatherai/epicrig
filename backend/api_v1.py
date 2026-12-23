@@ -2,25 +2,19 @@
 
 Inside /api/v1 fields are only ever added. A breaking change goes to /api/v2.
 """
-import logging
 from typing import Annotated, Literal
 
 from fastapi import APIRouter, Query
 from pydantic import BaseModel, ConfigDict, StringConstraints
 
 from backend import catalog, model_v2, services
+from backend.config import log
+from backend.errors import ApiError
 from backend.schemas import Name, OptionRow, RamGb, Resolution, SettingsRequest, SettingsResponse
 
 router = APIRouter(prefix="/api/v1")
-log = logging.getLogger("uvicorn.error")
 Search = Annotated[str, Query(max_length=100)]
 Limit = Annotated[int, Query(ge=1, le=1000)]
-
-
-class ApiError(Exception):
-    def __init__(self, status, code, message):
-        super().__init__(message)
-        self.status, self.code, self.message = status, code, message
 
 
 # ---------------------------------------------------------------- shapes
@@ -158,16 +152,6 @@ VERDICT_TEXT = {
 }
 
 
-def _games():
-    """The website's games from the database, or None when it cannot be read."""
-    try:
-        from backend.db import list_games
-        return list_games()
-    except Exception:
-        log.exception("Could not read the games table")
-        return None
-
-
 def _result(game_key, name, r, gpu):
     lead = "Estimate, not measured." if r["estimate_label"] != "Estimate" else "Estimate from similar devices."
     likely = f", most likely {r['likely_low']} to {r['likely_high']}" if r["likely_low"] is not None else ""
@@ -210,7 +194,7 @@ def options():
 
 @router.get("/games", response_model=Games)
 def games():
-    rows = _games()
+    rows = catalog.games()
     available = rows is not None
     if not available:                     # the estimator must keep working without the database
         rows = [{"game_key": k, "display_name": k, "release_year": None, "genre": None,
@@ -240,7 +224,7 @@ def cpus(q: Search = "", limit: Limit = 20):
 
 @router.post("/predict", response_model=PredictOut)
 def predict(req: PredictIn):
-    rows = _games()                         # names only: estimates work without the database
+    rows = catalog.games()                         # names only: estimates work without the database
     names = {g["game_key"]: g["display_name"] for g in rows or []}
     keys = [req.game] if req.game else [k for k in (names or services.GAMES) if k in services.GAMES]
     try:

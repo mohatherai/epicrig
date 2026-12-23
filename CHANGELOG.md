@@ -1,5 +1,66 @@
 # Changelog
 
+## 2026-12-23 (cleanup)
+
+- Old work left the project for `C:\EpicRig_archive\from_project_2026-12-23` (list and checksums inside): `_archive/`, `db/`, old screenshots, two unused data files.
+- `scripts/README.md` lists every script by job.
+- `node_modules/` was removed. It is needed only to change a frontend: `npm ci` brings it back.
+- The built pages of `frontend_v2` (`dist/`) are not in git. After a fresh clone: `npm ci`, `npm run build`.
+
+## 2026-12-23 (new site beside the old one)
+
+Answers of `/api/v1` are the same. The state before this is in `C:\EpicRig_archive\backup_before_frontend_v2`.
+
+### Added
+- `frontend_v2/`: a new site with its own port (`scripts/serve_v2.py`). `EPICRIG_FRONTEND` chooses which site the server shows.
+- Marketplace page templates, marked "coming soon", and a design for their data (`docs/MARKETPLACE_DATA_MODEL.md`).
+- `scripts/backup_db.py`: a checked backup of EpicRigData. `docs/BACKEND_REVIEW.md`: what was found and what needs a decision.
+- Slow API answers are written to the server log (`EPICRIG_SLOW_MS`).
+
+### Fixed
+- One prediction could take 5 to 65 seconds on a busy computer, because its threads waited for each other. It now uses one thread.
+
+## 2026-12-23 (design system)
+
+Only the pages changed. Answers of `/api/v1` are the same. The design before this is in
+`C:\EpicRig_archive\backup_before_redesign3`.
+
+### Added
+- `compare.html` and `about.html`, with a menu of four pages. Old links (`#compare`, `#about`, `#library`, links with two laptops) still lead to the right page.
+- One design system in `styles/`: tokens, components, layout, pages (rules in `docs/DESIGN_BRIEF.md`).
+- Fonts with Latin and Arabic letters: Alexandria for titles, IBM Plex Sans Arabic for text (SIL Open Font License, texts next to the fonts).
+- Server faults and "too many requests" have their own messages instead of "Please check your choices".
+
+### Changed
+- Games are compact rows that open for the evidence. A caution that holds for every game is written once.
+- Every verdict has its own icon, words and fill. Amber is used for warnings only.
+- Arabic pages are laid out right to left before anything is painted.
+- Game covers are 240 px wide, twice the size they are shown at.
+
+### Removed
+- The 3D laptop, scroll story, glow, glass, entrance and counting animations, and the code behind them.
+- Anton, Inter, `hero-laptop.svg`, repeated laptop buttons, repeated notes.
+
+## 2026-12-23 (foundation)
+
+Answers of `/api/v1` keep the same fields and values.
+
+### Added
+- Security headers, a limit of 300 API requests a minute per address (429 `rate_limited`) and of 16 KB per request (413 `payload_too_large`).
+- Production mode (`EPICRIG_ENV=production`): no `/docs`, fixed host names, HSTS. All settings are read in `backend/config.py`.
+- `games.html`: the Steam requirements check has its own page. The guide page also holds "Contribute a measurement". Old links still lead there.
+- `tests/`, `docs/ARCHITECTURE.md`, `docs/SECURITY.md`, `docs/SHOP_DESIGN.md` (a proposal, not built), `sql/setup/readonly_login.sql` (not run).
+
+### Changed
+- `/requirements` searches in memory: sorting by name or year no longer fails with 503 after 10 seconds. Names in other scripts may
+  sort slightly differently from before. Only the first 8 search words count.
+- CORS: addresses on the local network are no longer allowed unless named in `EPICRIG_CORS_ORIGINS`, as the API page already said.
+- `requirements.txt` has exact versions, with newer `anyio`, `idna` and `pillow`.
+- Page: square corners, cut-corner buttons, one lime band; stronger outlines on fields.
+
+### Removed
+- Unused code, texts and styles (list in `docs/ARCHITECTURE.md`).
+
 ## 2026-12-23 (accuracy)
 
 ### Added

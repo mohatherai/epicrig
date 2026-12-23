@@ -2,7 +2,7 @@
 
 Base address: `http://localhost:8000/api/v1`. JSON in and out. No key or login.
 Every example below is a real response from the running server, captured by a script; long lists are cut to their first items.
-The same shapes can be explored at `/docs` (OpenAPI schema at `/openapi.json`).
+The same shapes can be explored at `/docs` (OpenAPI schema at `/openapi.json`); both are off in production.
 
 **Stability.** Inside `/api/v1` fields are only added, never renamed or removed (renames made before the first
 outside client are in [CHANGELOG.md](../CHANGELOG.md)). Ignore fields you do not know.
@@ -72,7 +72,7 @@ It never returns an FPS number. Always show `label` with the answers.
 |---|---|
 | `gpu`, `cpu` | Exact names from the search endpoints. Send both, or neither (then you get a plain list and `status` is `null`) |
 | `ram_gb` | 1-256. Without it a game that states a RAM minimum can only be `below` or `cannot_tell` |
-| `q` | Words that must all be in the name |
+| `q` | Words that must all be in the name (the first 8 count) |
 | `status` | `recommended`, `minimum`, `below` or `cannot_tell`; needs `gpu` and `cpu` |
 | `year_from`, `year_to` | Year on Steam |
 | `measured` | `true` = only games that `/predict` can also estimate; their key is in `measured_game_key` |
@@ -121,8 +121,10 @@ All `/api/v1` errors look like `{"error": {"code", "message", "fields"?}}`.
 |---|---|---|
 | 404 | `not_found` | No such path |
 | 405 | `method_not_allowed` | The path exists but not for this method; the `Allow` header names the right one |
+| 413 | `payload_too_large` | The request body is over 16 KB |
 | 422 | `validation_error` | Missing, unknown or out-of-range field; `fields` lists them |
 | 422 | `unknown_value` | A GPU, CPU, game or setting that does not exist |
+| 429 | `rate_limited` | More than 300 requests in a minute from one address; `Retry-After` says how many seconds to wait |
 | 500 | `internal_error` | Unexpected; details stay in the server log |
 | 503 | `unavailable` | Best settings or the requirements check cannot be computed right now |
 
@@ -131,7 +133,7 @@ If the database is down, `/predict` and `/games` still answer: sample counts are
 
 ## Browser access (CORS)
 
-Pages on `localhost` or `127.0.0.1` (any port) may call the API. For a frontend hosted elsewhere, set
+Pages on `localhost` or `127.0.0.1` (any port) may call the API, except in production. For a frontend hosted elsewhere, set
 `EPICRIG_CORS_ORIGINS=https://your.site` in `.env` (comma separated) and restart. Methods: GET and POST.
 
 ## Examples

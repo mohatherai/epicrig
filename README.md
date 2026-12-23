@@ -4,21 +4,19 @@ Estimates game FPS on cheap laptops and suggests a resolution and graphics level
 
 ## Folder map
 
-| Folder | What it is | Who uses it |
-|---|---|---|
-| `backend/` | The server: API, FPS prediction and best-settings code | The running website |
-| `frontend/` | The web page. TypeScript in `src/` (built into `js/`), stylesheets in `styles/` (bundled into `style.css`; `styles/tokens.css` holds every colour, size and timing), `assets/` for fonts and game pictures, plus the icons and web manifest | Visitors; the server serves it |
-| `src/` | Shared feature code (`features.py`) | Server and notebook 03 |
-| `models/` | Saved model, preprocessor, offsets and equation constants. Do not edit | Server and PSO files |
-| `data/` | Raw and processed benchmark data, and `real_checks.csv` | Server, notebooks, PSO files |
-| `db/` | Games table: schema and seed script | Whoever sets up the database |
-| `notebooks/` | Data and model notebooks, `PSO.ipynb`, `pso_final.py`, `pso_settings_study.py` | The team |
-| `docs/` | Plain-text guides: `pso_worked_example.txt` (solve by hand), `who_explains_what.txt` | The team |
-| `.vscode/` | Editor settings | VS Code |
-| `_archive/` | Old experiments, old backups, replaced files (see `_archive/MANIFEST.md`) | Nobody; undo and reference |
-| `backup_before_structure/` | Copy of the whole project before the folders were reorganised | Undo only |
-| `backup_before_design/` | Copy of `frontend/` and this README before the first redesign | Undo only |
-| `backup_before_small/`, `backup_before_polish2/` | Copies of the files changed in the small fixes and in the second redesign (frontend, `backend/*.py`, README) | Undo only |
+| Folder | What it is |
+|---|---|
+| `backend/` | The server: API, FPS estimate, best settings, Steam requirements check |
+| `frontend/` | Five pages (`index`, `compare`, `games`, `about`, `protocol`). Sources in `src/`, `styles/`, `partials/`; the build writes `js/`, `style.css` and `protocol.html` |
+| `frontend_v2/` | The proposed new site, on its own port: `python -I scripts/serve_v2.py`. Switch with `EPICRIG_FRONTEND` ([how](frontend_v2/README.md)) |
+| `src/` | `features.py`, `features_v2.py`: shared by the server, training scripts and notebooks |
+| `models/` | Saved models and small lists. Do not edit |
+| `sql/`, `scripts/` | Database definition and checks; loading, training and testing |
+| `tests/` | Quick tests without database or server |
+| `data/` | Raw (never edited), cleaned and own measurements |
+| `notebooks/` | Data and model notebooks, `PSO.ipynb`, `pso_final.py`, `pso_settings_study.py` |
+| `docs/` | Guides. Start with [ARCHITECTURE.md](docs/ARCHITECTURE.md) and [SECURITY.md](docs/SECURITY.md); [SHOP_DESIGN.md](docs/SHOP_DESIGN.md) is a proposal, not built |
+| `scratch/` | Results of the data reviews, read by the loading scripts. Not in git (private scores) |
 
 ## How to run
 
@@ -28,7 +26,8 @@ All commands are run from the project folder (`C:\EpicRig`).
 
     uvicorn backend.main:app --reload
 
-Then open http://127.0.0.1:8000.
+Then open http://127.0.0.1:8000. Settings are listed in `.env.example`. Before putting the site online read
+[docs/SECURITY.md](docs/SECURITY.md), "Still open", and set `EPICRIG_ENV=production`.
 
 **Database.** The website reads only `EpicRigData` (server and login from `EPICRIG_DB` in `.env`; copy `.env.example`.
 The database name written there is replaced; `EPICRIG_DB_NAME` overrides it). On this computer it is already set up.
@@ -40,7 +39,7 @@ To add the two later changes to an `EpicRigData` built earlier:
     python -I scripts/db_run.py sql/migrations/004_requirement_index.sql
     python -I scripts/db_run.py sql/migrations/005_own_measurements.sql
     python -I scripts/db_run.py sql/migrations/006_game_tier.sql
-    python -I scripts/build_requirement_index.py  # Steam requirements check, about 70 seconds
+    python -I scripts/build_requirement_index.py  # Steam requirements check, about 70 seconds; then restart the server
     python -I scripts/run_checks.py           # 2 checks fail today: names not yet matched
 
 Without the database, estimates still work (sample counts show as unavailable) and the games list does not.
@@ -57,7 +56,8 @@ To rebuild it: `python -I scripts/train_v2.py compare` (hours), then `python -I 
 The pass marks and results of every accuracy test are in [docs/EVALUATION_PLAN.md](docs/EVALUATION_PLAN.md).
 
 **API.** A new frontend should use `/api/v1`, described in [docs/API.md](docs/API.md)
-(changes in [CHANGELOG.md](CHANGELOG.md)). Test a running server with `python -I scripts/test_api.py`.
+(changes in [CHANGELOG.md](CHANGELOG.md)). Test a running server with `python -I scripts/test_api.py`, and the
+rules and protection without a server with `python -I -m unittest discover -s tests`.
 
 **What an answer means.** Always a range, with a "most likely" band inside it (about half of the results; not confirmed for integrated graphics). The verdict uses the low end only: 60+ smooth, 30+ playable,
 20+ borderline, under 20 likely not playable. Confidence is `low` or `medium`, never higher, because nothing
@@ -65,7 +65,8 @@ has been checked on a real laptop. "Estimate, not measured" marks integrated gra
 `low_confidence`, cards without trusted rows, and laptop processors added in `models/laptop_cpus.json`.
 On start the server does a short warm-up (one test prediction, a few seconds), so the first request is fast.
 After editing `frontend/src` or `frontend/styles`, run `npm run build` inside `frontend`: it compiles the TypeScript,
-bundles the stylesheets into `style.css`, turns `docs/MEASUREMENT_PROTOCOL.md` into `protocol.html` and writes file versions into `index.html`.
+bundles the stylesheets into `style.css`, turns `docs/MEASUREMENT_PROTOCOL.md` into `protocol.html` and puts the shared head, header, footer, laptop fields and file versions
+into every page.
 
 **PSO**
 

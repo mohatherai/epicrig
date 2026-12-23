@@ -3,12 +3,10 @@
 The libraries load some parts lazily, so the very first prediction after a start is slow.
 We pay that cost once, before the server accepts requests, and never change any result.
 """
-import logging
 import time
 
 from backend import services
-
-log = logging.getLogger("uvicorn.error")
+from backend.config import log
 
 
 def _first_valid_choice():
@@ -28,4 +26,9 @@ def run() -> None:
         optimizer.best_settings(gpu, cpu, game)
     except Exception:                  # a broken extra must never stop the server starting
         log.exception("Warm-up of the settings optimizer failed; the server starts anyway")
+    try:
+        from backend import requirements
+        requirements.index()
+    except Exception:                  # no database: the search tries again when somebody uses it
+        log.exception("Could not read the requirements index; the server starts anyway")
     log.info("Warm-up finished in %d ms", (time.perf_counter() - started) * 1000)

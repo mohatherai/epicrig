@@ -7,17 +7,14 @@ and assemble the row ourselves before calling the saved pipeline.
 import json
 import math
 import re
-import sys
-from pathlib import Path
 
 import joblib
 import numpy as np
 import pandas as pd
 
-ROOT = Path(__file__).resolve().parents[1]
-sys.path.insert(0, str(ROOT))                       # so `src` can be imported
-from src.features import add_structural_flags       # noqa: E402
-from backend import evidence, model_v2                # noqa: E402
+from backend import evidence, model_v2
+from backend.config import ROOT
+from src.features import add_structural_flags
 
 MODELS = ROOT / "models"
 PROCESSED = ROOT / "data" / "processed"
@@ -51,7 +48,6 @@ CPU_SPECS.update({name: {k: (np.nan if v is None else v) for k, v in _LAPTOP["cp
 OWN_GPUS = (model_v2.BUNDLE or {}).get("own_gpus", {})                       # {name: integrated}
 _EMPTY = {column: np.nan for column in next(iter(GPU_SPECS.values()))}
 GPU_SPECS.update({name: dict(_EMPTY) for name in OWN_GPUS if name not in GPU_SPECS})
-GPU_MEASUREMENTS = _agg.groupby("GpuName")["n"].sum().to_dict()   # how much data backs each GPU
 
 GAMES = sorted(_agg["GameName"].dropna().unique().tolist())
 RESOLUTIONS = sorted(int(r) for r in _agg["GameResolution"].dropna().unique())
@@ -66,7 +62,7 @@ PLAYABLE_FPS, BORDERLINE_FPS = 30, 20
 
 
 # ---- optional calibration files ----
-# Made by _archive/experiments_2026-11-27/notebooks/reliability_fix.ipynb.
+# Made by reliability_fix.ipynb (a finished experiment, kept outside the project in the archive).
 # If a file is missing, the old behaviour is used for that part.
 def _optional(name):
     path = MODELS / name
