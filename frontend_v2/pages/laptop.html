@@ -1,0 +1,19 @@
+<!doctype html>
+<html lang="en" dir="ltr">
+<head>
+  {{>head title=t.laptop}}
+</head>
+<body class="p-laptop">
+  {{>header}}
+  <main id="main" tabindex="-1">
+    <section class="section top" id="detail" data-section="sec.detail" aria-labelledby="h1"><div class="wrap">
+      <p class="stamp">{{mk.preview}}</p><div class="detail" id="mk-detail"></div>
+    </div></section>
+    <section class="section" id="fps" data-section="sec.fps" aria-labelledby="fps-title"><div class="wrap">
+      <header class="head"><h2 id="fps-title">{{mk.fps}}</h2><p class="muted">{{mk.fpsp}}</p></header>
+      <div class="chips" id="mk-parts"></div><div id="mk-fps-message"></div><ul class="cards" id="mk-fps"></ul>
+    </div></section>
+  </main>
+  {{>footer}}
+</body>
+</html>

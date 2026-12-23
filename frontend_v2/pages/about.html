@@ -1,0 +1,39 @@
+<!doctype html>
+<html lang="en" dir="ltr">
+<head>
+  {{>head title=t.about}}
+</head>
+<body class="p-about">
+  {{>header}}
+  <main id="main" tabindex="-1">
+    <section class="section top" id="how" data-section="sec.how" aria-labelledby="h1">
+      <div class="wrap">
+        <header class="head"><p class="kicker">{{about.k}}</p><h1 id="h1">{{about.h}}</h1><p class="lead">{{about.p}}</p></header>
+        <ol class="steps">
+          <li class="panel" data-reveal data-tilt><h2>{{how.1.t}}</h2><p>{{how.1.p}}</p></li>
+          <li class="panel" data-reveal data-tilt><h2>{{how.2.t}}</h2><p>{{how.2.p}}</p></li>
+          <li class="panel" data-reveal data-tilt><h2>{{how.3.t}}</h2><p>{{how.3.p}}</p></li>
+        </ol>
+      </div>
+    </section>
+    <section class="section" id="verdicts" data-section="sec.verdicts" aria-labelledby="legend-title">
+      <div class="wrap split"><header class="head"><h2 id="legend-title">{{legend.title}}</h2><p class="muted">{{how.3.p}}</p></header><ul id="legend" class="legend"></ul></div>
+    </section>
+    <section class="section" id="limits" data-section="sec.limits" aria-labelledby="limits-title">
+      <div class="wrap split split--pin">
+        <header class="head"><h2 id="limits-title">{{limits.t}}</h2><p class="muted">{{about.intro}}</p></header>
+        <ol class="stackup">
+          <li class="panel"><h3>{{about.1.t}}</h3><p>{{about.1.p}}</p></li><li class="panel"><h3>{{about.2.t}}</h3><p>{{about.2.p}}</p></li>
+          <li class="panel"><h3>{{about.3.t}}</h3><p>{{about.3.p}}</p></li><li class="panel"><h3>{{about.4.t}}</h3><p>{{about.4.p}}</p></li>
+        </ol>
+      </div>
+    </section>
+    <section class="section more" id="give" data-section="sec.give" aria-labelledby="give-title">
+      <div class="wrap"><div class="panel panel--hot more__in" data-reveal>
+        <div class="stack"><h2 id="give-title">{{give.title}}</h2><p>{{give.p}}</p></div><a class="btn btn--go" data-magnet href="protocol.html"><span>{{give.go}}</span></a>
+      </div></div>
+    </section>
+  </main>
+  {{>footer}}
+</body>
+</html>

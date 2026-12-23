@@ -1,0 +1,18 @@
+<!doctype html>
+<html lang="en" dir="ltr">
+<head>
+  {{>head title=t.dashboard}}
+</head>
+<body class="p-dash">
+  {{>header}}
+  <main id="main" tabindex="-1">
+    <section class="section top" id="overview" data-section="sec.overview" aria-labelledby="h1"><div class="wrap split dash">
+      <nav class="dash__nav" aria-label="{{en:mk.dash}}" data-label="mk.dashLabel"><ul><li><span aria-current="true">{{mk.nav1}}</span></li><li><span>{{mk.nav2}}</span></li><li><span>{{mk.nav3}}</span></li><li><span>{{mk.nav4}}</span></li></ul></nav>
+      <div class="stack"><header class="head"><p class="stamp">{{mk.preview}}</p><h1 id="h1">{{mk.dash}}</h1><p class="muted">{{mk.dashp}}</p></header>
+        <dl class="tiles"><div class="panel"><dt>{{mk.d1}}</dt><dd>–</dd></div><div class="panel"><dt>{{mk.d2}}</dt><dd>–</dd></div><div class="panel"><dt>{{mk.d3}}</dt><dd>–</dd></div><div class="panel"><dt>{{mk.d4}}</dt><dd>–</dd></div></dl>
+        <div class="panel empty"><h2>{{mk.empty}}</h2><p class="muted">{{mk.emptyp}}</p></div></div>
+    </div></section>
+  </main>
+  {{>footer}}
+</body>
+</html>

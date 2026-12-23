@@ -1,0 +1,144 @@
+{
+  "note": "Header images (converted to WebP) copied once from Steam's public store pages for a university demo. Games without an image show a placeholder with the game's initials.",
+  "credit": "Game images: Steam / the game publishers; for a university demo",
+  "games": {
+    "leagueOfLegends": {
+      "image": null,
+      "steam_app_id": null,
+      "source": null,
+      "credit": null,
+      "reason": "Not sold on Steam"
+    },
+    "minecraft": {
+      "image": null,
+      "steam_app_id": null,
+      "source": null,
+      "credit": null,
+      "reason": "Not sold on Steam (only spin-offs)"
+    },
+    "counterStrikeGlobalOffensive": {
+      "image": "assets/games/counterStrikeGlobalOffensive.webp",
+      "steam_app_id": 730,
+      "steam_name": "Counter-Strike 2",
+      "width": 460,
+      "height": 215,
+      "source": "https://store.steampowered.com/app/730/",
+      "credit": "Counter-Strike 2 header image from Steam; (c) Valve",
+      "reason": null
+    },
+    "dota2": {
+      "image": "assets/games/dota2.webp",
+      "steam_app_id": 570,
+      "steam_name": "Dota 2",
+      "width": 460,
+      "height": 215,
+      "source": "https://store.steampowered.com/app/570/",
+      "credit": "Dota 2 header image from Steam; (c) Valve",
+      "reason": null
+    },
+    "rocketLeague": {
+      "image": "assets/games/rocketLeague.webp",
+      "steam_app_id": 252950,
+      "steam_name": "Rocket League\u0622\u00ae",
+      "width": 460,
+      "height": 215,
+      "source": "https://store.steampowered.com/app/252950/",
+      "credit": "Rocket League\u0622\u00ae header image from Steam; (c) Psyonix LLC",
+      "reason": null
+    },
+    "overwatch": {
+      "image": "assets/games/overwatch.webp",
+      "steam_app_id": 2357570,
+      "steam_name": "Overwatch\u0622\u00ae",
+      "width": 460,
+      "height": 215,
+      "source": "https://store.steampowered.com/app/2357570/",
+      "credit": "Overwatch\u0622\u00ae header image from Steam; (c) Blizzard Entertainment, Inc.",
+      "reason": null
+    },
+    "fortnite": {
+      "image": null,
+      "steam_app_id": null,
+      "source": null,
+      "credit": null,
+      "reason": "Not sold on Steam"
+    },
+    "worldOfTanks": {
+      "image": "assets/games/worldOfTanks.webp",
+      "steam_app_id": 1407200,
+      "steam_name": "World of Tanks",
+      "width": 460,
+      "height": 215,
+      "source": "https://store.steampowered.com/app/1407200/",
+      "credit": "World of Tanks header image from Steam; (c) Wargaming Group Limited",
+      "reason": null
+    },
+    "apexLegends": {
+      "image": "assets/games/apexLegends.webp",
+      "steam_app_id": 1172470,
+      "steam_name": "Apex Legends\u00e2\u201e\u00a2",
+      "width": 460,
+      "height": 215,
+      "source": "https://store.steampowered.com/app/1172470/",
+      "credit": "Apex Legends\u00e2\u201e\u00a2 header image from Steam; (c) Electronic Arts",
+      "reason": null
+    },
+    "playerUnknownsBattlegrounds": {
+      "image": "assets/games/playerUnknownsBattlegrounds.webp",
+      "steam_app_id": 578080,
+      "steam_name": "PUBG: BATTLEGROUNDS",
+      "width": 460,
+      "height": 215,
+      "source": "https://store.steampowered.com/app/578080/",
+      "credit": "PUBG: BATTLEGROUNDS header image from Steam; (c) the publisher",
+      "reason": null
+    },
+    "battlefield1": {
+      "image": "assets/games/battlefield1.webp",
+      "steam_app_id": 1238840,
+      "steam_name": "Battlefield\u00e2\u201e\u00a2 1",
+      "width": 460,
+      "height": 215,
+      "source": "https://store.steampowered.com/app/1238840/",
+      "credit": "Battlefield\u00e2\u201e\u00a2 1 header image from Steam; (c) Electronic Arts",
+      "reason": null
+    },
+    "grandTheftAuto5": {
+      "image": "assets/games/grandTheftAuto5.webp",
+      "steam_app_id": 271590,
+      "steam_name": "Grand Theft Auto V Legacy",
+      "width": 460,
+      "height": 215,
+      "source": "https://store.steampowered.com/app/271590/",
+      "credit": "Grand Theft Auto V Legacy header image from Steam; (c) the publisher",
+      "reason": null
+    },
+    "callOfDutyBlackOps4": {
+      "image": null,
+      "steam_app_id": null,
+      "source": null,
+      "credit": null,
+      "reason": "Not sold on Steam"
+    },
+    "rust": {
+      "image": "assets/games/rust.webp",
+      "steam_app_id": 252490,
+      "steam_name": "Rust",
+      "width": 460,
+      "height": 215,
+      "source": "https://store.steampowered.com/app/252490/",
+      "credit": "Rust header image from Steam; (c) Facepunch Studios",
+      "reason": null
+    },
+    "arkSurvivalEvolved": {
+      "image": "assets/games/arkSurvivalEvolved.webp",
+      "steam_app_id": 346110,
+      "steam_name": "ARK: Survival Evolved",
+      "width": 460,
+      "height": 215,
+      "source": "https://store.steampowered.com/app/346110/",
+      "credit": "ARK: Survival Evolved header image from Steam; (c) Studio Wildcard, Snail Games USA",
+      "reason": null
+    }
+  }
+}

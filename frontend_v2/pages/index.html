@@ -1,0 +1,84 @@
+<!doctype html>
+<html lang="en" dir="ltr">
+<head>
+  {{>head title=t.home}}
+</head>
+<body class="p-home">
+  {{>header}}
+  <main id="main" tabindex="-1">
+    <section class="hero" id="check" data-section="" aria-labelledby="h1">
+      <span class="hero__beam" aria-hidden="true"></span>
+      <div class="hero__city" aria-hidden="true"><i></i><i></i><i></i></div>
+      <div class="hero__words wrap">
+        <div class="hero__text">
+          <p class="kicker">{{hero.kicker}}</p>
+          <h1 id="h1"><span>{{hero.h1a}}</span> <span class="neon">{{hero.h1b}}</span></h1>
+          <p class="lead">{{hero.p}}</p>
+        </div>
+      </div>
+      <div class="number" id="number" role="img" aria-label="30 FPS"><div class="number__still" dir="ltr"><img src="assets/digits/3.webp" width="300" height="420" alt="" fetchpriority="high"><img src="assets/digits/0.webp" width="300" height="420" alt="" fetchpriority="high"></div></div>
+      <div class="readout" id="readout"><p class="readout__t"><strong>{{idle.t}}</strong></p><p>{{idle.p}}</p></div>
+      <form id="form" class="console panel wrap" autocomplete="off" novalidate>
+        <h2 class="sr">{{tool.title}}</h2>
+        <div class="quick" role="group" aria-labelledby="quick-t"><p id="quick-t">{{console.common}}</p><div class="chips" id="preset">{{chips}}</div></div>
+        <div class="console__row">
+          {{>parts n=}}
+          <div class="field f-game"><label for="game">{{form.game}}</label><select class="control" id="game"></select></div>
+          {{>quality}}
+          {{>ram n=}}
+          <button type="submit" id="go" class="btn btn--go" data-magnet disabled><span></span></button>
+        </div>
+        <div class="console__foot"><p class="fine" id="ram-note">{{form.ramNote}}</p><p id="hint" class="fine" role="status"></p><div id="load-error"></div></div>
+      </form>
+    </section>
+
+    <div class="ticker" aria-hidden="true"><div class="ticker__run">{{>ticker}}{{>ticker}}</div></div>
+
+    <section id="answer" class="section" data-section="sec.answer" aria-labelledby="result-title" hidden>
+      <div class="wrap">
+        <header class="head"><p class="kicker" id="result-for"></p><h2 id="result-title" tabindex="-1">{{result.title}}</h2></header>
+        <div class="grid">
+          <div id="result" class="panel answer"></div>
+          <aside id="settings" class="panel best stack" aria-labelledby="settings-title">
+            <h3 id="settings-title">{{settings.title}}</h3><p class="fine">{{settings.intro}}</p><div id="settings-body" class="stack"></div>
+          </aside>
+        </div>
+      </div>
+    </section>
+
+    <section id="games" class="section" data-section="sec.games" aria-labelledby="games-title" hidden>
+      <div class="wrap">
+        <header class="head"><h2 id="games-title">{{games.t}}</h2><p class="muted">{{games.p}}</p></header>
+        <div id="catalog-message"></div><ul id="catalog-notes" class="notes"></ul>
+        <ul id="catalog-cards" class="cards"></ul>
+      </div>
+    </section>
+
+    <section id="story" class="story" data-section="sec.story" aria-labelledby="story-title">
+      <div class="wrap story__in">
+        <div class="story__pin">
+          <p class="kicker">{{story.k}}</p><h2 id="story-title">{{story.t}}</h2>
+          <div class="panel story__panel" id="story-stage" data-step="1" dir="ltr" aria-hidden="true">
+            <div class="story__fig"><b class="s1">26–42</b><b class="s2">22–61</b><b class="s3">22</b><b class="s4">32</b></div>
+            <div class="range range--xl"><span class="range__full"></span><span class="range__likely"></span><span class="range__line"></span><span class="range__line"></span><span class="range__low"></span></div>
+            <div class="ticks"><span>0</span><span>30</span><span>60</span><span>120</span></div>
+            <div class="story__dots"></div>
+          </div>
+          <p class="fine">{{story.ex}}</p>
+        </div>
+        <ol class="story__steps">
+          <li><h3>{{story.1.t}}</h3><p>{{story.1.p}}</p></li><li><h3>{{story.2.t}}</h3><p>{{story.2.p}}</p></li>
+          <li><h3>{{story.3.t}}</h3><p>{{story.3.p}}</p></li><li><h3>{{story.4.t}}</h3><p>{{story.4.p}}</p></li>
+        </ol>
+      </div>
+    </section>
+
+    <section class="section more" id="more" data-section="sec.more" aria-labelledby="more-title">
+      <div class="wrap"><div class="panel panel--hot more__in" data-reveal>
+        <div class="stack"><h2 id="more-title">{{band.t}}</h2><p>{{band.p}}</p></div><a class="btn btn--go" data-magnet href="games.html"><span>{{band.go}}</span></a>
+      </div></div>
+    </section>
+  </main>
+  {{>footer}}
+</body>
+</html>

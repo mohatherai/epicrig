@@ -7,6 +7,7 @@
 __pycache__/
 *.pyc
 node_modules/
+frontend_v2/dist/
 .venv/
 venv/
 
@@ -29,7 +30,7 @@ db/
 
 data/raw/*passmark*
 
-# local match reports; they contain PassMark scores (do not publish)
+# results of the name and quality reviews; the loading scripts read them. They contain PassMark scores (do not publish)
 scratch/
 
 # cleaned data; some files are derived from PassMark (do not publish)

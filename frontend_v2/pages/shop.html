@@ -1,0 +1,17 @@
+<!doctype html>
+<html lang="en" dir="ltr">
+<head>
+  {{>head title=t.shop}}
+</head>
+<body class="p-shops">
+  {{>header}}
+  <main id="main" tabindex="-1">
+    <section class="section top" id="list" data-section="sec.list" aria-labelledby="h1"><div class="wrap">
+      <p class="stamp">{{mk.preview}}</p>
+      <header class="shophead panel"><span class="shophead__sign" aria-hidden="true"></span><div class="stack"><h1 id="h1">{{mk.shopname}}</h1><p class="muted">{{mk.shopabout}}</p></div><div id="mk-contact"></div></header>
+      <h2 class="sr">{{mk.list}}</h2><ul class="cards" id="mk-cards"></ul>
+    </div></section>
+  </main>
+  {{>footer}}
+</body>
+</html>

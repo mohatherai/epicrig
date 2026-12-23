@@ -1,0 +1,29 @@
+<!doctype html>
+<html lang="en" dir="ltr">
+<head>
+  {{>head title=t.compare}}
+</head>
+<body class="p-compare">
+  {{>header}}
+  <main id="main" tabindex="-1">
+    <section class="section top" id="pick" data-section="" aria-labelledby="h1">
+      <form id="form" class="wrap" autocomplete="off" novalidate>
+        <header class="head"><h1 id="h1">{{cmp.title}}</h1><p class="lead">{{cmp.intro}}</p></header>
+        <div class="versus">
+          <fieldset class="panel side" data-side="A"><legend class="sr">{{cmp.sideA}}</legend><h2 aria-hidden="true"><span class="letter">A</span> {{cmp.sideA}}</h2><div class="chips" id="preset">{{chips}}</div>{{>parts n=}}{{>ram n=}}<p id="hint" class="fine" role="status"></p></fieldset>
+          <span class="versus__vs" aria-hidden="true">VS</span>
+          <fieldset class="panel side" data-side="B"><legend class="sr">{{cmp.sideB}}</legend><h2 aria-hidden="true"><span class="letter">B</span> {{cmp.sideB}}</h2><div class="chips" id="preset2">{{chips}}</div>{{>parts n=2}}{{>ram n=2}}<p id="hint2" class="fine" role="status"></p></fieldset>
+        </div>
+        <div class="versus__go">{{>quality}}<button type="submit" id="go" class="btn btn--go" data-magnet disabled><span>{{cmp.go}}</span></button><p class="fine" id="ram-note">{{form.ramNote}}</p><div id="load-error"></div></div>
+      </form>
+    </section>
+    <section id="answer" class="section" data-section="sec.result" aria-labelledby="result-title" hidden>
+      <div class="wrap">
+        <header class="head"><h2 id="result-title" tabindex="-1">{{cmp.result}}</h2><p id="cmp-settings" class="muted" role="status"></p></header>
+        <div id="cmp-message"></div><div id="cmp-score" class="score"></div><ul id="cmp-rows" class="duels"></ul>
+      </div>
+    </section>
+  </main>
+  {{>footer}}
+</body>
+</html>

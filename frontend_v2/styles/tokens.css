@@ -1,0 +1,16 @@
+/* Every shared value. Reasons and measured contrast: ART_DIRECTION.md. */
+:root {
+  color-scheme: dark;
+  --night: #0B0616; --haze: #140B26; --panel: #1C1033; --raised: #281745;
+  --hot: #FF3DA5; --core: #FFD3EA; --hot-soft: #6B1D55; --violet: #7A45FF;
+  --text: #F1ECFF; --muted: #B3A8CF; --line: #3A2660; --edge: #7A6BA3; --warn: #FFB454;
+
+  --hud: "EpicRig HUD", "HUD Fallback", sans-serif; --read: "EpicRig Text", "Text Fallback", system-ui, sans-serif;
+  --f1: 0.875rem; --f2: 1rem; --f3: 1.25rem; --f4: clamp(1.5rem, 1.2rem + 1.2vw, 2rem); --f5: clamp(2rem, 1.4rem + 2.6vw, 3.25rem); --f6: clamp(2.5rem, 1.3rem + 5vw, 5.5rem);
+
+  --s1: 0.5rem; --s2: 1rem; --s3: 1.5rem; --s4: 2.5rem; --s5: 4rem; --s6: 6.5rem;
+  --gutter: clamp(1rem, 4vw, 4rem); --wide: 82rem; --bar: 4.5rem;
+
+  --ease: cubic-bezier(.2, .8, .2, 1); --quick: 160ms; --enter: 420ms;
+  --arrow: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 12 8'%3E%3Cpath d='M1 1.500l5 5 5-5' fill='none' stroke='%23FF3DA5' stroke-width='2'/%3E%3C/svg%3E");
+}
