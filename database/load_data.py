@@ -3,6 +3,7 @@
 Run: python -I database/load_data.py        (about a minute; the database must exist and be empty, see docs/DATABASE.md)
      python -I database/load_data.py --names      (only adds the names of extra_names.sql to a loaded database)
      python -I database/load_data.py --shops      (only adds the account, listing and reservation parts to a loaded database)
+     python -I database/load_data.py --measurements      (only adds the table for own measurements to a loaded database)
 """
 import csv
 import gzip
@@ -54,6 +55,16 @@ def add_extra_names(cursor):
     cursor.execute((HERE / "extra_names.sql").read_text(encoding="utf-8"))
 
 
+def add_measurement_table(cursor):
+    cursor.execute((HERE / "measurement_schema.sql").read_text(encoding="utf-8"))
+
+
+def only_measurement_table():
+    with connect() as connection, connection.cursor() as cursor:
+        add_measurement_table(cursor)
+    print("The table for own measurements is ready")
+
+
 def add_shop_parts(cursor):
     for name in ("account_schema.sql", "listing_schema.sql", "reservation_schema.sql", "seller_schema.sql"):
         cursor.execute((HERE / name).read_text(encoding="utf-8"))
@@ -93,6 +104,7 @@ def main():
                 raise SystemExit(f"{table}: {rows} rows loaded, {expected[table]} expected. Nothing was saved.")
             print(f"{rows:>9,}  {table}")
         add_extra_names(cursor)
+        add_measurement_table(cursor)
         cursor.execute((HERE / "shop_schema.sql").read_text(encoding="utf-8"))
         add_shop_parts(cursor)
         cursor.execute("ANALYZE")
@@ -101,7 +113,7 @@ def main():
 
 
 if __name__ == "__main__":
-    jobs = {(): main, ("--names",): only_names, ("--shops",): only_shop_parts}
+    jobs = {(): main, ("--names",): only_names, ("--shops",): only_shop_parts, ("--measurements",): only_measurement_table}
     if tuple(sys.argv[1:]) not in jobs:
         raise SystemExit(__doc__)
     jobs[tuple(sys.argv[1:])]()

@@ -35,7 +35,6 @@ reserve. The main risks are a stolen account, a lost disk, and putting it online
 | Finding | Severity | What to do | Status |
 |---|---|---|---|
 | No HTTPS yet | **High** (before going online) | Put a reverse proxy (Caddy, nginx or IIS) in front, and set `EPICRIG_ENV=production` | VERIFIED |
-| Installed `anyio` 4.13.0 and `idna` 3.11 have known problems | Medium | `pip install -r requirements.txt`. INFERRED: the site does not use the affected parts | VERIFIED (versions) |
 | The rate limit counts per process and per direct address | Medium (online) | Behind a proxy, limit there too, and start uvicorn with `--proxy-headers` for that proxy only; otherwise all visitors share one limit | INFERRED |
 | Backups are on the same disk and are made by hand ([BACKUP.md](BACKUP.md)) | **High** | Keep one copy on another disk | VERIFIED |
 | Logs have no request number and no rotation | Low | Add when the site is online | VERIFIED |

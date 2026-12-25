@@ -24,7 +24,7 @@ It asks for the `epicrig` password and overwrites the file of that name. If ther
 
 The databases stay as they are; nothing entered since is lost.
 
-    git revert --no-edit switch-to-new-site
+    git revert --no-edit training-on-postgresql switch-to-new-site
     Move-Item frontend\node_modules, frontend\dist frontend_v2\
     $env:EPICRIG_FULL_MODEL = "on"
     python -I -m uvicorn backend.main:app --port 8000
@@ -41,3 +41,4 @@ command empties the PostgreSQL database `epicrig`, the second fills it from the 
     & "C:\Program Files\PostgreSQL\17\bin\pg_restore.exe" --no-owner --single-transaction -h 127.0.0.1 -U epicrig -d epicrig C:\EpicRig_archive\backup_before_phase6\epicrig.dump
 
 Tested on 2026-12-26 on a separate PostgreSQL: afterwards every table was equal to the backup.
+That backup is older than the table for own measurements. Add it again: `python -I database/load_data.py --measurements`

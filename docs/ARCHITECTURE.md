@@ -43,8 +43,7 @@ Every error looks like `{"error": {"code", "message", "fields"?}}`.
 - **Three older games** (World of Tanks, Black Ops 4, Overwatch) have no recent tests. The model estimates them from their stated
   requirements, and one number per game, learned from results of 2020, corrects it. They are always shown with low confidence.
   After a new model is trained, run `training/fit_old_games.py` again.
-- **Training the FPS model and loading own measurements** still belong to the old code in `C:\EpicRig_archive\old_site_2026-12-26`:
-  those scripts read SQL Server. They must be moved to PostgreSQL before the next training.
+- **Training** ([training/README.md](../training/README.md)) makes the model's inputs with the server's own code (`fps_features.py`), so both always agree.
 - **Requirements are kept in memory** (about 155,000 games, read at the start). The same check as one SQL query took 0.8 seconds.
 - **Names are linked exactly or not at all.** 59 graphics cards and 82 processors of the current menus have no certain match and are left out ([the list](MISSING_HARDWARE.md)).
 - **A new sentence for visitors** also needs its Arabic text in `frontend/src/text.server.ts`. A test checks this.
@@ -57,5 +56,6 @@ Every error looks like `{"error": {"code", "message", "fields"?}}`.
     python -I tests/test_requirements.py
     python -I tests/test_database.py            # the others need PostgreSQL; nothing they do is saved
     python -I tests/test_backend.py             # and the model and the built pages
+    python -I tests/test_training.py            # also needs data/clean
     python -I tests/test_accounts.py            # also test_laptops, test_reservations, test_sellers
 

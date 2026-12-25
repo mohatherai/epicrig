@@ -55,7 +55,7 @@ class Layers(unittest.TestCase):
                     self.assertIsNone(SQL.search(node.value), f"{path.name}:{node.lineno}")
 
     def test_no_sql_server(self):
-        for path in [p for p, _ in files()] + list((ROOT / "training").glob("*.py")) + list((ROOT / "database").glob("*.*")):
+        for path in [p for p, _ in files()] + list((ROOT / "training").glob("*.py")) + list((ROOT / "database").glob("*.*")) + list((ROOT / "scripts").glob("*.py")):
             self.assertIsNone(SQL_SERVER.search(path.read_text(encoding="utf-8")), path.name)
 
     def test_no_leftover_names(self):

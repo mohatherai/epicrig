@@ -10,8 +10,8 @@ Estimates game FPS on cheap laptops. Estimates only.
 | `frontend/` | The pages, English and Arabic ([how](frontend/README.md)) |
 | `database/` | The PostgreSQL database ([how to create it](docs/DATABASE.md)) |
 | `models/` | Saved models and small lists. The site uses only `models/full/` (not in git); the others belong to the notebooks and the old site |
-| `training/` | Fits the corrections for three older games |
-| `scripts/` | Start the site, make the admin account |
+| `training/` | Cleans the results and trains the FPS model ([how](training/README.md)) |
+| `scripts/` | Start the site, make the admin account, load own measurements |
 | `tests/` | Tests ([list](docs/ARCHITECTURE.md#tests)) |
 | `media/` | Photos of the shops, from the first upload on. Not in git: back it up with the database |
 | `data/` | Raw (never edited), cleaned and own measurements |
@@ -33,8 +33,8 @@ Then open http://127.0.0.1:8000. Every address of the API: http://127.0.0.1:8000
 
 **Shops and sellers.** [ACCOUNTS.md](docs/ACCOUNTS.md), [RESERVATIONS.md](docs/RESERVATIONS.md), [SELLERS.md](docs/SELLERS.md).
 
-**Own measurements.** Measure with [docs/MEASUREMENT_PROTOCOL.md](docs/MEASUREMENT_PROTOCOL.md) and keep the filled file in
-`data/measurements/`. Loading it into the database is not built yet.
+**Own measurements.** Measure with [docs/MEASUREMENT_PROTOCOL.md](docs/MEASUREMENT_PROTOCOL.md) keep the filled file in
+`data/measurements/` and load it ([how](data/measurements/README.md)). The site uses it after the next training.
 
 **What an answer means.** Always a range, with a "most likely" band inside it (about half of the results; not confirmed for integrated graphics). The verdict uses the low end only: 60+ smooth, 30+ playable,
 20+ borderline, under 20 likely not playable. Confidence is high, medium or low and says how much

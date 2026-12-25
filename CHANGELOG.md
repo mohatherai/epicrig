@@ -1,5 +1,23 @@
 # Changelog
 
+## 2026-12-26 (training and own measurements on PostgreSQL)
+
+Nothing in the project needs SQL Server any more. The model in use did not change.
+
+### Added
+- `training/clean_results.py`, `training/train_model.py`: the cleaning and training from the archive, reading PostgreSQL ([how](training/README.md)).
+  Checked: the cleaned file is byte for byte the same, and the trained model gives the same estimates as the one in use.
+- `scripts/import_measurements.py` and the empty table `own_measurements`. A name that two different cards share is refused.
+- `tests/test_training.py`.
+
+### Changed
+- Own measurements now go into the model the site uses. The old script put them into the older model, which is no longer used.
+- A new model is saved as `models/full/candidate.joblib`; only you put it in use.
+- `anyio` 4.13.0 to 4.16.0, `idna` 3.11 to 3.22.
+
+### Undo
+- `git revert training-on-postgresql`, then `pip install anyio==4.13.0 idna==3.11`. The table is empty and does no harm.
+
 ## 2026-12-26 (switch to the new site)
 
 Phase 6. The new site is now the only one: `python -I scripts/serve.py`, http://127.0.0.1:8000. Port 8002 is not used any more.

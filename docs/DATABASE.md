@@ -28,6 +28,8 @@ computer, and then puts `pg_hba.conf` back. A backup stays beside it as `pg_hba.
 |---|---|
 | `database/schema.sql` | Hardware, games, store requirements, FPS results (10 tables) |
 | `database/shop_schema.sql` | Shops, listings, reservations and money, in the schema `shop` (15 tables, empty) |
+| `database/measurement_schema.sql` | Our own measurements on real laptops; `python -I database/load_data.py --measurements` adds the table to a loaded database |
+| `database/training_data.py` | What the training and the own measurements read and save |
 | `database/setup_postgres.ps1` | Does all of the above setup in one go |
 | `database/load_data.py` | Creates and fills the tables from `data/import/`, after checking each file's checksum |
 | `database/account_schema.sql`, `database/listing_schema.sql`, `database/reservation_schema.sql`, `database/seller_schema.sql` | Private sellers ([SELLERS.md](SELLERS.md)), sign-in, invites, agreements and their end, what visitors may see ([ACCOUNTS.md](ACCOUNTS.md)), and the state of reservations ([RESERVATIONS.md](RESERVATIONS.md)); `python -I database/load_data.py --shops` adds them to a loaded database |

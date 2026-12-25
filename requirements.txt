@@ -11,8 +11,8 @@ argon2-cffi==25.1.0         # password hashes
 python-dotenv==1.2.2
 matplotlib==3.10.8          # PSO files and notebooks only
 # Pulled in by the packages above; older versions have known security problems (osv.dev, 2026-12-23).
-anyio>=4.14.2
-idna>=3.15
+anyio==4.16.0
+idna==3.22
 pillow>=13.0.0
 # For tests/test_security.py only.
 httpx==0.28.1
