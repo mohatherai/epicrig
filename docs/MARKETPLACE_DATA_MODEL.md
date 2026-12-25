@@ -70,8 +70,8 @@ can work it out once per pair and keep it in memory, as it does for the Check pa
 
 ## How the new site is ready for it
 
-`frontend_v2/src/market/types.ts` holds these shapes and one interface, `MarketSource`. The pages ask that interface and never fetch
-by themselves. Today it answers "closed" and the pages say "coming soon". When the API exists, one file changes: `src/market/source.ts`.
+The market, shop and laptop pages are real since 2026-12-25 ([ACCOUNTS.md](ACCOUNTS.md)); `frontend_v2/src/market/api.ts` asks the server.
+The table below is the first design, kept for the parts that are not built yet.
 
 | Needed later | Address |
 |---|---|

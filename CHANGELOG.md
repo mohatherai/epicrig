@@ -1,5 +1,14 @@
 # Changelog
 
+## 2026-12-25 (Market is open, newer Pillow)
+
+### Changed
+- "Soon" is gone next to Market in the menu and the footer, and from the title of the market page.
+- Pillow, which opens uploaded photos, is now 13.0.0 on this computer, as `requirements.txt` already asked.
+
+### Undo
+- `git revert` this commit, then `npm run build` in `frontend_v2`.
+
 ## 2026-12-25 (laptops of shops, their public pages, the 15-day ending)
 
 Second part of phase 5, only on the new site (port 8002). How it works: [docs/ACCOUNTS.md](docs/ACCOUNTS.md).

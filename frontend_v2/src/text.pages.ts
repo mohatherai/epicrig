@@ -7,13 +7,13 @@ export const PAGES: Record<string, Pair> = {
   "t.games": ["Steam games | EpicRig", "ألعاب Steam | EpicRig"],
   "t.about": ["How it works and what the data can’t tell | EpicRig", "كيف يعمل، وما لا تقوله البيانات | EpicRig"],
   "t.guide": ["How to measure FPS | EpicRig", "كيف تقيس الإطارات | EpicRig"],
-  "t.shops": ["Market, coming soon | EpicRig", "السوق، قريباً | EpicRig"],
+  "t.shops": ["Market | EpicRig", "السوق | EpicRig"],
   "t.shop": ["Shop page template | EpicRig", "قالب صفحة المتجر | EpicRig"],
   "t.laptop": ["Laptop page template | EpicRig", "قالب صفحة اللابتوب | EpicRig"],
   "t.dashboard": ["My shop | EpicRig", "متجري | EpicRig"],
   "t.login": ["Sign in | EpicRig", "تسجيل الدخول | EpicRig"], "t.join": ["Join EpicRig | EpicRig", "انضم إلى EpicRig | EpicRig"], "t.admin": ["Admin | EpicRig", "الإدارة | EpicRig"],
 
-  "nav.market": ["Market", "السوق"], "soon": ["Soon", "قريباً"], "nav.menu": ["Menu", "القائمة"], "nav.close": ["Close", "إغلاق"],
+  "nav.market": ["Market", "السوق"], "nav.menu": ["Menu", "القائمة"], "nav.close": ["Close", "إغلاق"],
   "nav.motion": ["Motion", "الحركة"], "motion.full": ["Full", "كاملة"], "motion.light": ["Light", "خفيفة"],
   "motion.hint": ["Light motion keeps the page still and saves battery.", "الحركة الخفيفة تُبقي الصفحة ثابتة وتوفّر البطارية."],
 

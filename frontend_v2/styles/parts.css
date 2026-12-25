@@ -97,7 +97,6 @@ select.control { appearance: none; padding-inline-end: 2.1rem; background-image:
 summary { min-height: 2.75rem; display: flex; align-items: center; font-weight: 600; cursor: pointer; }
 summary::before { content: "+"; width: 1.25rem; color: var(--hot); font: 700 var(--f3)/1 var(--hud); }
 details[open] > summary::before { content: "–"; }
-.soon { padding: 0.05rem 0.4rem; border: 1px solid var(--edge); font-size: 0.875rem; font-weight: 400; color: var(--muted); }
 .stamp { width: fit-content; padding: 0.35rem 0.8rem; border: 1px dashed var(--warn); color: var(--warn); font-size: var(--f1); font-weight: 600; }
 
 /* ---- loading: a scan passes over the place of the content ---- */
