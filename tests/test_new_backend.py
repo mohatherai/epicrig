@@ -1,8 +1,11 @@
 """The new backend, asked as a page would ask it. Needs the loaded PostgreSQL database and models/full/. Nothing is saved.
 Run: python -I tests/test_new_backend.py
 """
+import base64
+import hashlib
 import json
 import os
+import re
 import sys
 import unittest
 from pathlib import Path
@@ -15,7 +18,7 @@ os.environ["EPICRIG_RATE_LIMIT"] = "0"
 from fastapi.testclient import TestClient  # noqa: E402
 from psycopg.rows import dict_row  # noqa: E402
 
-from backend_new.business import fps_estimator, hardware_search  # noqa: E402
+from backend_new.business import fps_check, fps_estimator, hardware_search  # noqa: E402
 from backend_new.data import database  # noqa: E402
 from backend_new.main import app  # noqa: E402
 from connection import connect  # noqa: E402
@@ -182,11 +185,40 @@ class Protection(Api):
 
     def test_headers_limits_and_errors(self):
         answer = client.get("/api/v2/options")
-        self.assertIn("default-src 'none'", answer.headers["content-security-policy"])
+        self.assertIn("default-src 'self'", answer.headers["content-security-policy"])
         self.assertEqual(answer.headers["x-content-type-options"], "nosniff")
         self.assertEqual(client.post("/api/v2/fps", content=b"a" * 20000).status_code, 413)
         self.assertEqual(client.get("/api/v2/none").json()["error"]["code"], "not_found")
         self.assertEqual(client.post("/api/v2/fps", content=b"{", headers={"Content-Type": "application/json"}).status_code, 422)
+
+
+class Pages(unittest.TestCase):
+    """The built pages (npm run build in frontend_v2)."""
+    def test_pages_and_their_files_arrive(self):
+        for name in ("", "compare.html", "games.html", "about.html"):
+            page = client.get(f"/{name}")
+            self.assertEqual(page.status_code, 200, name)
+            for path in re.findall(r'(?:src|href)="((?:js|assets)/[^"]+)"', page.text):
+                self.assertEqual(client.get(f"/{path}").status_code, 200, path)
+            script = re.search(r"<script>(.*?)</script>", page.text, re.S).group(1).replace("\r\n", "\n")
+            digest = base64.b64encode(hashlib.sha256(script.encode()).digest()).decode()
+            self.assertIn(f"'sha256-{digest}'", page.headers["content-security-policy"], name)
+        self.assertIn("immutable", client.get("/" + re.search(r"js/home-\w+\.js", client.get("/").text).group()).headers["cache-control"])
+
+    def test_only_built_files_are_public(self):
+        for path in ("/package.json", "/src/api.ts", "/../.env", "/..%2f.env", "/%2e%2e/%2e%2e/.env", "/style.css", "/old_games.json"):
+            self.assertEqual(client.get(path).status_code, 404, path)
+
+    def test_every_server_sentence_has_arabic_words(self):
+        """A new sentence in the backend must also be added to frontend_v2/src/text.server.ts."""
+        words = (ROOT / "frontend_v2" / "src" / "text.server.ts").read_text(encoding="utf-8")
+        for sentence in [*fps_estimator.REASONS.values(), fps_estimator.OFTEN_WRONG, fps_estimator.SHARED_MEMORY, fps_check.APPROXIMATE]:
+            self.assertIn(f'"{sentence}"', words)
+        self.assertIn(fps_estimator.OLD_GAME.split("{")[0], words)
+
+    def test_the_example_on_the_check_page_is_true(self):
+        r = client.post("/api/v2/fps", json={**PC, "resolution": 720, "setting": "low", "game": "grandTheftAuto5"}).json()["results"][0]
+        self.assertEqual((r["fps_low"], r["fps_high"], r["confidence"], r["verdict"], r["tests_of_card_in_game"]), (43, 96, "medium", "playable", 12))
 
 
 del Api

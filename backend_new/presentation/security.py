@@ -13,11 +13,10 @@ DOCS = ("/docs", "/redoc")
 
 
 class SecurityHeaders:
-    """This server only answers with data, so a browser may load nothing from it. Phase 4 adds the pages and their rule."""
-    POLICY = "default-src 'none'; frame-ancestors 'none'"
+    """policy: a function that gives the Content-Security-Policy (static_files.PagePolicy)."""
 
-    def __init__(self, app, production=False):
-        self.app, self.production = app, production
+    def __init__(self, app, policy, production=False):
+        self.app, self.policy, self.production = app, policy, production
 
     async def __call__(self, scope, receive, send):
         if scope["type"] != "http":
@@ -32,7 +31,7 @@ class SecurityHeaders:
                 headers["Permissions-Policy"] = "camera=(), microphone=(), geolocation=(), payment=()"
                 headers["Cross-Origin-Opener-Policy"] = "same-origin"
                 if not scope["path"].startswith(DOCS):         # the API explorer loads its code from a CDN; off in production
-                    headers["Content-Security-Policy"] = self.POLICY
+                    headers["Content-Security-Policy"] = self.policy()
                 if self.production:
                     headers["Strict-Transport-Security"] = "max-age=31536000"
             await send(message)

@@ -3,7 +3,7 @@ export interface Laptop {
   id: string;
   name: string;
   image: string | null;
-  gpu: string;                     // names from /api/v1/gpus and /cpus, so the FPS estimate can be asked for
+  gpu: string;                     // names from /api/v2/gpus and /cpus, so the FPS estimate can be asked for
   cpu: string;
   ram_gb: number;
   storage_gb: number;

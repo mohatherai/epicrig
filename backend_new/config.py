@@ -39,6 +39,7 @@ RATE_LIMIT = _number("EPICRIG_RATE_LIMIT", 300)    # API requests per minute fro
 SLOW_MS = _number("EPICRIG_SLOW_MS", 1000)         # slower API answers are written to the log; 0 = off
 MAX_BODY_BYTES = 16_384
 MODEL_FOLDER = ROOT / "models" / "full"
+PAGES_FOLDER = ROOT / "frontend_v2" / "dist"        # written by "npm run build"
 
 
 def database_settings():

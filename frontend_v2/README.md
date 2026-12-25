@@ -1,6 +1,6 @@
 # EpicRig, new site
 
-A second frontend for the same server and API. The current site in `frontend/` is not touched by it.
+The new site. It uses the new backend (`/api/v2`, [how it works](../docs/NEW_BACKEND.md)). The current site in `frontend/` is not touched by it.
 
     npm ci                                   # once; three.js, esbuild, TypeScript
     npm run build                            # checks the types, writes dist/

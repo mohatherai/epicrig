@@ -42,7 +42,7 @@ function card(game: RequirementGame): HTMLLIElement {
     tier.append(term("tier"), ": ", el("strong", "", t(`tier.${game.tier}`)), `. ${t("tier.label")}`);
     extra.append(tier);
   }
-  if (game.measured_game_key) extra.append(el("p", "", t("lib.alsoMeasured")));
+  if (game.fps_game_key) extra.append(el("p", "", t("lib.alsoMeasured")));
   box.append(head, answer, checklist(game), extra);
   item.append(box);
   return item;

@@ -3,18 +3,13 @@ import type { Pair } from "./text.js";
 
 // ---- sentences that arrive from the server ----
 export const SERVER: Pair[] = [
-  ["Minecraft results differ a lot even on the same hardware, and our data does not say which version or mods were used: the range is wide for that reason.",
-    "نتائج Minecraft تختلف كثيراً حتى على العتاد نفسه، وبياناتنا لا تذكر النسخة أو الإضافات المستخدمة: لذلك المدى واسع."],
-  ["The most likely band is not confirmed for built-in graphics: we could test it on only 5 chips.",
-    "نطاق «الأرجح» غير مؤكد للكروت المدمجة: اختبرناه على 5 كروت فقط."],
-  ["This is an estimate from similar devices, not a measurement.", "هذا تقدير من أجهزة مشابهة وليس قياساً."],
-  ["Sample counts are unavailable right now: treat the range with extra caution.", "عدد العينات غير متاح الآن: تعامل مع المدى بحذر أكبر."],
-  ["We have no trusted measurements for this graphics card: the range is widened.", "لا توجد لدينا قياسات موثوقة لهذا الكرت: وُسّع المدى."],
-  ["This graphics card was sold in versions with different memory or clocks: the range is widened.", "بيع هذا الكرت بنسخ تختلف في الذاكرة أو التردد: وُسّع المدى."],
-  ["Our data has no measurements with this laptop processor; it is rated by a processor benchmark score and the range is widened.", "لا توجد في بياناتنا قياسات بهذا المعالج؛ قُيّم بدرجة اختبار معالجات ووُسّع المدى."],
-  ["Our data has no measurements with this laptop processor; it is described by its published specs and the range is widened.", "لا توجد في بياناتنا قياسات بهذا المعالج؛ وُصف بمواصفاته المنشورة ووُسّع المدى."],
-  ["No benchmark score for this hardware: the older model was used.", "لا توجد درجة اختبار لهذا العتاد: استُخدم النموذج الأقدم."],
-  ["Integrated graphics are underrepresented in our data, so the estimate is less certain.", "الكروت المدمجة قليلة في بياناتنا، لذلك التقدير أقل يقيناً."],
+  ["No measurement of this graphics card: estimated from its benchmark score.", "لا يوجد قياس لهذا الكرت: قُدّر من درجة اختباره."],
+  ["Our results for this game disagree too much for a useful number.", "نتائجنا لهذه اللعبة متضاربة جداً ولا تعطي رقماً مفيداً."],
+  ["This graphics card is weaker than every card we have measurements of.", "هذا الكرت أضعف من كل الكروت التي لدينا قياسات لها."],
+  ["We have no measurements and no store page requirements for this game.", "لا توجد لدينا قياسات لهذه اللعبة ولا متطلبات من صفحة متجرها."],
+  ["Our estimates for setups like this one have been far off.", "كانت تقديراتنا لأجهزة مشابهة بعيدة عن الواقع."],
+  ["The benchmark score of this graphics card is approximate: versions with different memory share one score.",
+    "درجة اختبار هذا الكرت تقريبية: نسخ بذاكرة مختلفة تشترك في درجة واحدة."],
   ["Integrated graphics share the computer's memory; real FPS depends on RAM size and channels, which our data does not contain.", "الكرت المدمج يشارك ذاكرة الحاسوب؛ والأداء الفعلي يعتمد على حجم الذاكرة وقنواتها، وهذا ليس في بياناتنا."],
   ["Could not reach the server. Is it running?", "تعذّر الوصول إلى الخادم. هل هو يعمل؟"],
   ["The server had a problem. Your choices are fine: try again in a moment.", "حدثت مشكلة في الخادم. اختياراتك سليمة: أعد المحاولة بعد قليل."],
@@ -27,11 +22,10 @@ export const SERVER: Pair[] = [
   ["Could not load the games list.", "تعذّر تحميل قائمة الألعاب."],
 ];
 export const PATTERNS: [RegExp, string][] = [
-  [/^Only (\d+) trusted measurements for this graphics card in our data: treat the range with extra caution\.$/,
-    "لدينا $1 قياسات موثوقة فقط لهذا الكرت: تعامل مع المدى بحذر أكبر."],
+  [/^No recent tests of this game: estimated from its stated requirements and (\d+) older results from 2020\.$/,
+    "لا توجد اختبارات حديثة لهذه اللعبة: قُدّرت من متطلباتها المذكورة ومن $1 نتيجة أقدم من عام 2020."],
   [/^Below the game's minimum RAM \((.+?)\)\. This is a rule from its store page.*$/,
     "ذاكرتك أقل من الحد الأدنى للعبة ($1). هذه قاعدة من صفحة المتجر وليست أثراً مُقاساً، والمدى لا يأخذها بالحسبان."],
-  [/^Estimates for (.+) are less reliable(?: in our data)?\.$/, "تقديرات $1 أقل موثوقية."],
   [/^Unknown (GPU|CPU|game): (.+)$/, "غير معروف ($1): $2"],
 ];
 

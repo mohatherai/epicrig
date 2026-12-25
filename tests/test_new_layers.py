@@ -60,7 +60,7 @@ class Layers(unittest.TestCase):
 
     def test_no_leftover_names(self):
         for path, _ in files():
-            self.assertIsNone(re.search(r"_v2\b|\bfull_|legacy|EPICRIG_FULL_MODEL|EPICRIG_MODEL\b", path.read_text(encoding="utf-8")), path.name)
+            self.assertIsNone(re.search(r"(?<!frontend)(?<!serve)_v2\b|\bfull_|legacy|EPICRIG_FULL_MODEL|EPICRIG_MODEL\b", path.read_text(encoding="utf-8")), path.name)
 
 
 if __name__ == "__main__":

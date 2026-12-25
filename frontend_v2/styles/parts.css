@@ -61,8 +61,7 @@ select.control { appearance: none; padding-inline-end: 2.1rem; background-image:
 /* ---- range bar: always left to right, like its numbers ---- */
 .range { position: relative; height: 0.7rem; background: var(--night); }
 .range > span { position: absolute; inset-block: 0; left: var(--left, 0); width: var(--width, 1%); transform-origin: left; }
-.range > .range__full { background: var(--hot-soft); }
-.range > .range__likely { background: var(--hot); box-shadow: 0 0 1rem #FF3DA580; }
+.range > .range__band { background: var(--hot); box-shadow: 0 0 1rem #FF3DA580; }
 .range > .range__line { width: 1px; background: var(--edge); }
 .range > .range__mid { inset-block: -0.2rem; width: 3px; margin-left: -1.5px; background: var(--text); outline: 2px solid var(--haze); }
 .ticks { position: relative; height: 1.5rem; font-size: var(--f1); color: var(--muted); }
@@ -72,8 +71,7 @@ select.control { appearance: none; padding-inline-end: 2.1rem; background-image:
 .gauge svg { width: 100%; overflow: visible; }
 .gauge path { fill: none; stroke-width: 13; }
 .gauge__track { stroke: var(--night); }
-.gauge__full { stroke: var(--hot-soft); }
-.gauge__likely { stroke: var(--hot); filter: drop-shadow(0 0 6px #FF3DA590); }
+.gauge__band { stroke: var(--hot); filter: drop-shadow(0 0 6px #FF3DA590); }
 .gauge path.gauge__line { stroke: var(--edge); stroke-width: 1; }
 .gauge path.gauge__mid { stroke: var(--text); stroke-width: 3; }
 .gauge__tick { fill: var(--muted); font: 600 8.500px var(--read); text-anchor: middle; dominant-baseline: middle; }

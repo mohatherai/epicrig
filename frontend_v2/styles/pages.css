@@ -79,17 +79,15 @@
 [data-step="1"] .s1, [data-step="2"] .s2, [data-step="3"] .s3, [data-step="4"] .s4 { opacity: 1; translate: 0 0; }
 .range--xl { height: 2.25rem; }
 .range--xl > span { transition: opacity var(--enter), scale var(--enter) var(--ease); }
-.range--xl .range__full { --left: 18.3%; --width: 32.500%; }
-.range--xl .range__likely { --left: 21.7%; --width: 13.300%; }
-.range--xl .range__line:nth-of-type(3) { --left: 25%; } .range--xl .range__line:nth-of-type(4) { --left: 50%; }
+.range--xl .range__band { --left: 35.8%; --width: 44.200%; }
+.range--xl .range__line:nth-of-type(2) { --left: 25%; } .range--xl .range__line:nth-of-type(3) { --left: 50%; }
 .range--xl .range__line { width: 2px; background: var(--text); opacity: 0.5; }
-.range--xl .range__low { --left: 18.3%; width: 4px; inset-block: -0.6rem; background: var(--warn); opacity: 0; }
-[data-step="1"] .range__full { opacity: 0; scale: 0.4 1; }
-[data-step="2"] .range__likely { opacity: 0.45; }
-[data-step="3"] :is(.range__likely, .range__full) { opacity: 0.35; } [data-step="3"] .range__low { opacity: 1; }
+.range--xl .range__low { --left: 35.8%; width: 4px; inset-block: -0.6rem; background: var(--warn); opacity: 0; }
+[data-step="2"] .range__line { opacity: 0.15; }
+[data-step="3"] .range__band { opacity: 0.35; } [data-step="3"] .range__low { opacity: 1; }
 .story .ticks span { position: absolute; translate: -50% 0; } .story .ticks span:nth-child(1) { translate: 0 0; } .story .ticks span:nth-child(2) { left: 25%; } .story .ticks span:nth-child(3) { left: 50%; } .story .ticks span:nth-child(4) { left: 100%; translate: -100% 0; }
-/* 32 dots: the 32 real results behind the example */
-.story__dots { height: 2.4rem; max-width: 28rem; background: radial-gradient(circle at center, var(--hot) 0 4px, transparent 5px) 0 0 / 1.75rem 1.2rem; opacity: 0; transition: opacity var(--enter); }
+/* 12 dots: the 12 tests behind the example */
+.story__dots { height: 2.4rem; max-width: 21rem; background: radial-gradient(circle at center, var(--hot) 0 4px, transparent 5px) 0 0 / 1.75rem 1.2rem repeat-x; opacity: 0; transition: opacity var(--enter); }
 [data-step="4"] .story__dots { opacity: 1; } [data-step="4"] .range > span { opacity: 0.3; }
 .story__steps { padding-block: 22vh; }
 .story__steps li { display: grid; align-content: center; gap: 0.75rem; min-height: 56vh; }
@@ -121,8 +119,8 @@
 .score__tile strong { font: 700 var(--f5)/1.1 var(--hud); }
 .duels { display: grid; gap: var(--s2); grid-template-columns: repeat(auto-fill, minmax(min(100%, 34rem), 1fr)); }
 .duel { display: grid; gap: 0.6rem; align-content: start; }
-.duel__side { display: grid; grid-template-columns: 2rem minmax(0, 1fr) 7.500rem 9rem; align-items: center; gap: 0.75rem; }
-.duel__side[data-side="B"] .range__likely { background: var(--text); box-shadow: none; } .duel__side[data-side="B"] .range__full { background: #6B5F8C; } .duel__side[data-side="B"] .range__mid { background: var(--hot); }
+.duel__side { display: grid; grid-template-columns: 2rem minmax(0, 1fr) 8.500rem 9rem; align-items: center; gap: 0.75rem; }
+.duel__side[data-side="B"] .range__band { background: var(--text); box-shadow: none; } .duel__side[data-side="B"] .range__mid { background: var(--hot); }
 .duel__fps { font-weight: 600; white-space: nowrap; }
 .duel .badge { justify-self: start; }
 @media (max-width: 58rem) { .versus { grid-template-columns: minmax(0, 1fr); } .versus__vs { justify-self: center; line-height: 0.8; } }

@@ -26,14 +26,14 @@ export const PAGES: Record<string, Pair> = {
   "tick.4": ["Estimate, not measured", "تقدير، غير مُقاس"], "tick.5": ["No account, no tracking", "بلا حساب وبلا تتبّع"], "tick.6": ["Built for cheap laptops", "للابتوبات الرخيصة"],
 
   "games.t": ["Every game on this laptop", "كل الألعاب على هذا اللابتوب"],
-  "games.p": ["Estimates, not measured, best first. Large number: the most likely range. Open a game for the full range and the evidence.", "تقديرات غير مُقاسة، الأفضل أولاً. الرقم الكبير هو المدى الأرجح. افتح أي لعبة لترى المدى الكامل والأدلة."],
+  "games.p": ["Estimates, not measured, best first. The number and the bright band are the full range. With high confidence, a mark shows the most likely FPS. Open a game for the evidence.", "تقديرات غير مُقاسة، الأفضل أولاً. الرقم والجزء المضيء هما المدى الكامل. ومع الثقة العالية تبيّن علامة الرقم الأرجح. افتح أي لعبة لترى الأدلة."],
 
   "story.k": ["How to read it", "كيف تقرأ النتيجة"], "story.t": ["One bar, four questions", "شريط واحد وأربعة أسئلة"],
-  "story.ex": ["Example: Grand Theft Auto V on a GeForce MX130, 720p, Low. Estimate, not measured.", "مثال: Grand Theft Auto V على GeForce MX130، بدقة 720p وإعداد منخفض. تقدير، غير مُقاس."],
-  "story.1.t": ["What will I most likely see?", "ماذا سأرى على الأرجح؟"], "story.1.p": ["The bright band. On graphics cards the model had never seen, about half of the real results fell inside it.", "الجزء المضيء. على كروت لم يرها النموذج من قبل، وقع نحو نصف النتائج الحقيقية داخله."],
-  "story.2.t": ["How far off can it be?", "كم يمكن أن يبتعد؟"], "story.2.p": ["The whole bar. About 8 in 10 real results fell inside it. A long bar means we know little.", "الشريط كله. وقع داخله نحو 8 من كل 10 نتائج حقيقية. الشريط الطويل يعني أن معرفتنا قليلة."],
-  "story.3.t": ["So, can I play?", "إذن، هل يمكنني اللعب؟"], "story.3.p": ["The verdict looks at the low end only. Here the low end is 22, under the 30 line, so we say “Borderline” and not “Playable”.", "الحكم ينظر إلى الحد الأدنى فقط. هنا الحد الأدنى 22، تحت خط 30، لذلك نقول «على الحد» وليس «قابل للعب»."],
-  "story.4.t": ["How sure are you?", "ما مدى ثقتكم؟"], "story.4.p": ["Never “high”. We count the real results behind every answer and show you the number, even when it is 0.", "لا نقول «عالية» أبداً. نعدّ النتائج الحقيقية وراء كل إجابة ونعرض العدد، حتى لو كان صفراً."],
+  "story.ex": ["Example: Grand Theft Auto V on a GeForce GTX 1650 laptop, 720p, Low. Estimate, not measured.", "مثال: Grand Theft Auto V على لابتوب بكرت GeForce GTX 1650، بدقة 720p وإعداد منخفض. تقدير، غير مُقاس."],
+  "story.1.t": ["What FPS should I expect?", "كم إطاراً أتوقع؟"], "story.1.p": ["Something inside the bright band. We set it so that about 8 in 10 results should fall inside.", "رقماً داخل الجزء المضيء. ضبطناه بحيث يُتوقع أن تقع داخله نحو 8 من كل 10 نتائج."],
+  "story.2.t": ["Why not one number?", "لماذا ليس رقماً واحداً؟"], "story.2.p": ["Because we would be guessing. Here the top is 2.2 times the bottom; a longer band means we know less. Only with high confidence do we add a mark at the most likely FPS.", "لأننا سنكون نخمّن. هنا الأعلى يساوي 2.2 ضعف الأدنى، وكلما طال الجزء قلّت معرفتنا. ولا نضيف علامة عند الرقم الأرجح إلا مع الثقة العالية."],
+  "story.3.t": ["So, can I play?", "إذن، هل يمكنني اللعب؟"], "story.3.p": ["The verdict looks at the low end only. Here the low end is 43, over the 30 line but under 60, so we say “Playable” and not “Smooth”.", "الحكم ينظر إلى الحد الأدنى فقط. هنا الحد الأدنى 43، فوق خط 30 وتحت 60، لذلك نقول «قابل للعب» وليس «سلس»."],
+  "story.4.t": ["How sure are you?", "ما مدى ثقتكم؟"], "story.4.p": ["High, medium or low. It depends on how many tests we have and how well we did on similar ones. Here: 12 tests of this card in this game, medium confidence.", "عالية أو متوسطة أو منخفضة. يعتمد ذلك على عدد اختباراتنا وعلى دقتنا في الحالات المشابهة. هنا 12 اختباراً لهذا الكرت في هذه اللعبة، والثقة متوسطة."],
 
   "band.t": ["Your game is not here?", "لعبتك ليست هنا؟"], "band.p": ["Search the Steam games and compare what each one asks for with your laptop.", "ابحث في ألعاب Steam وقارن ما تطلبه كل لعبة بلابتوبك."],
 

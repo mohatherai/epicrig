@@ -2,26 +2,29 @@
 import { onLang, serverList, t } from "../i18n.js";
 import { copyLink } from "../share.js";
 import { getState, notify, watch } from "../state.js";
-import type { PredictResponse } from "../types.js";
+import { isGiven, type Estimate } from "../types.js";
 import { byId, el, ltr } from "../utils/dom.js";
 import { fpsRange } from "../utils/format.js";
-import { verdictBadge } from "./badge.js";
+import { noEstimate, verdictBadge } from "./badge.js";
 import { facts } from "./facts.js";
 import { gauge } from "./gauge.js";
 import { failure } from "./message.js";
 import type { HeroNumber } from "./number.js";
-import { likelyBand } from "./rangeBar.js";
 import { skeletons } from "./skeleton.js";
-import { term } from "./term.js";
 
-function answer(r: PredictResponse): Node[] {
+function answer(r: Estimate): Node[] {
   const dial = el("div", "stack center"), label = el("p"), verdict = el("p"), side = el("div", "stack"), notes = el("ul", "notes");
-  label.append(likelyBand(r) ? term("likely") : t("range.full"), ` · ${t("label.unmeasured")}`);
-  verdict.append(verdictBadge(r.verdict));
-  dial.append(gauge(r), label, verdict);
-  side.append(facts(r));
-  if (r.ram_warning) { const ram = el("ul", "callout callout--warn"); serverList(ram, [r.ram_warning]); side.append(ram); }
-  serverList(notes, r.warnings);
+  if (isGiven(r)) {
+    label.append(`${t("range.full")} · ${t("label.unmeasured")}`);
+    verdict.append(verdictBadge(r.verdict));
+    dial.append(gauge(r), label, verdict);
+    side.append(facts(r));
+  } else {
+    verdict.append(noEstimate());
+    dial.append(verdict);
+  }
+  if (r.ram_note) { const ram = el("ul", "callout callout--warn"); serverList(ram, [r.ram_note]); side.append(ram); }
+  serverList(notes, r.details);
   const share = el("button", "btn"), line = el("p");
   share.type = "button";
   share.append(el("span", "", t("share")));
@@ -30,6 +33,9 @@ function answer(r: PredictResponse): Node[] {
   side.append(notes, line);
   return [dial, side];
 }
+
+/** What the giant number stands for. One likely number exists only with high confidence; otherwise it is the low end, as in the verdict. */
+const meaning = (r: Estimate): "num.likely" | "num.low" | "num.thin" => (r.fps_likely !== null ? "num.likely" : r.verdict === "unknown" ? "num.thin" : "num.low");
 
 export function mountResultCard(number: HeroNumber, gameName: (key: string) => string, onRetry: () => void): void {
   const box = byId("result"), about = byId("result-for"), readout = byId("readout"), idle = Array.from(readout.childNodes);
@@ -40,10 +46,16 @@ export function mountResultCard(number: HeroNumber, gameName: (key: string) => s
     if (estimate.status === "loading") readout.replaceChildren(el("p", "readout__t", t(slow ? "result.slow" : "result.working")));
     else if (estimate.status === "ready") {
       const r = estimate.data, title = el("p", "readout__t"), line = el("p"), verdict = el("p"), more = el("a", "", t("num.go")), go = el("p");
-      const [low, high] = likelyBand(r) ?? [r.fps_low, r.fps_high];
-      title.append(el("strong", "", t(r.verdict === "unknown" ? "num.thin" : "num.mid")));
-      line.append(`${t(likelyBand(r) ? "term.likely" : "range.full")}: `, ltr(`${fpsRange(low, high)} FPS`, "strong"), ` · ${t("label.unmeasured")}`);
-      verdict.append(verdictBadge(r.verdict));
+      title.append(el("strong", "", t(isGiven(r) ? meaning(r) : "result.none")));
+      if (isGiven(r)) {
+        line.append(`${t("range.full")}: `, ltr(`${fpsRange(r.fps_low, r.fps_high)} FPS`, "strong"), ` · ${t(`confidence.${r.confidence}`)} · ${t("label.unmeasured")}`);
+        verdict.append(verdictBadge(r.verdict));
+      } else {
+        const why = el("ul");
+        serverList(why, r.details);
+        line.append(t("num.noneP"));
+        verdict.append(...Array.from(why.children, (item) => el("span", "", `${item.textContent ?? ""} `)));
+      }
       more.href = "#answer";
       go.append(more);
       readout.replaceChildren(title, line, verdict, go);
@@ -62,7 +74,7 @@ export function mountResultCard(number: HeroNumber, gameName: (key: string) => s
   const spin = (): void => {
     const { estimate } = getState();
     number.busy(estimate.status === "loading");
-    if (estimate.status === "ready") number.show(estimate.data.fps_mid, estimate.data.verdict === "unknown");
+    if (estimate.status === "ready") number.show(estimate.data.fps_likely ?? estimate.data.fps_low, meaning(estimate.data));
     if (estimate.status === "error") number.show(null);
   };
   watch((s) => s.estimate, () => { draw(); spin(); });

@@ -3,6 +3,7 @@ import { getCatalog, getOptions, userMessage } from "../api.js";
 import { duels } from "../components/compare.js";
 import { mountMachineFields, mountQuality } from "../components/machineFields.js";
 import { failure } from "../components/message.js";
+import { firstPart } from "../components/more.js";
 import { mountShell } from "../components/shell.js";
 import { reveal } from "../motion/move.js";
 import { skeletons } from "../components/skeleton.js";
@@ -14,19 +15,28 @@ import { byId } from "../utils/dom.js";
 mountShell();
 const a = mountMachineFields(""), b = mountMachineFields("2"), quality = mountQuality();
 const go = byId<HTMLButtonElement>("go"), answer = byId("answer"), rows = byId("cmp-rows"), score = byId("cmp-score");
-const message = byId("cmp-message"), settings = byId("cmp-settings"), loadError = byId("load-error");
+const message = byId("cmp-message"), more = byId<HTMLButtonElement>("cmp-more"), settings = byId("cmp-settings"), loadError = byId("load-error");
 const link = readLink();
-let shown: { first: GameCard[]; second: GameCard[]; resolution: number; setting: string } | null = null, busy = false;
+let shown: { first: GameCard[]; second: GameCard[]; resolution: number; setting: string } | null = null, busy = false, all = false;
 
 function draw(): void {
-  settings.textContent = shown ? t("cmp.settings", { r: shown.resolution, s: t(`level.${shown.setting}`) }) : busy ? t("result.working") : "";
+  settings.textContent = busy ? t("result.working") : "";
+  more.hidden = true;
   if (shown) {
     const answer = duels(shown.first, shown.second);
+    settings.textContent = `${t("cmp.settings", { r: shown.resolution, s: t(`level.${shown.setting}`) })}${answer.without ? ` ${t("cmp.without", { n: answer.without })}` : ""}`;
     score.replaceChildren(...answer.score);
-    rows.replaceChildren(...answer.rows);
+    rows.replaceChildren(...firstPart(answer.rows, all, more));
   }
 }
 onLang(draw);
+more.addEventListener("click", () => {
+  const before = rows.children.length;
+  all = true;
+  draw();
+  const next = rows.children[before]?.querySelector<HTMLElement>("h3");
+  if (next) { next.tabIndex = -1; next.focus(); }
+});
 
 async function run(): Promise<void> {
   if (busy) return;
@@ -36,6 +46,7 @@ async function run(): Promise<void> {
   writeLink({ ...first, ...how, ...(link.choice.game ? { game: link.choice.game } : {}) }, second);
   busy = true;
   shown = null;
+  all = false;
   go.setAttribute("aria-busy", "true");
   message.replaceChildren();
   score.replaceChildren();

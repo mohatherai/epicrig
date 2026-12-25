@@ -7,9 +7,9 @@ Estimates game FPS on cheap laptops. Estimates only.
 | Folder | What it is |
 |---|---|
 | `backend/` | The server: API, FPS estimate, Steam requirements check |
-| `backend_new/` | The new server on PostgreSQL, beside the current one, port 8003 ([how it works](docs/NEW_BACKEND.md)) |
+| `backend_new/` | The new server on PostgreSQL, beside the current one; it runs the new site ([how it works](docs/NEW_BACKEND.md)) |
 | `frontend/` | Five pages (`index`, `compare`, `games`, `about`, `protocol`). Sources in `src/`, `styles/`, `partials/`; the build writes `js/`, `style.css` and `protocol.html` |
-| `frontend_v2/` | The proposed new site, on its own port: `python -I scripts/serve_v2.py`. Switch with `EPICRIG_FRONTEND` ([how](frontend_v2/README.md)) |
+| `frontend_v2/` | The new site, with the new server, on port 8002: `python -I scripts/serve_v2.py` ([how](frontend_v2/README.md)) |
 | `src/` | `features.py`, `features_v2.py`: shared by the server, training scripts and notebooks |
 | `models/` | Saved models and small lists. Do not edit |
 | `training/` | Fits the corrections for three older games |

@@ -10,7 +10,7 @@ import { laptopDetail } from "../market/parts.js";
 import { source } from "../market/source.js";
 import type { Laptop } from "../market/types.js";
 import { reveal } from "../motion/move.js";
-import type { CatalogResponse, GameArt } from "../types.js";
+import { isGiven, type CatalogResponse, type GameArt } from "../types.js";
 import { byId, el } from "../utils/dom.js";
 import { scaleMax } from "../utils/format.js";
 
@@ -21,7 +21,7 @@ let laptop: Laptop | null = null, code: string | null = null, art: GameArt = {},
 const draw = (): void => {
   detail.replaceChildren(...laptopDetail(laptop, code));
   const max = scaleMax(Math.max(0, ...games.map((g) => g.fps_high ?? 0)));
-  if (games.length) list.replaceChildren(...games.slice(0, 8).map((game) => gameCard({ game, art: art[game.game_key], needs: undefined, notes: game.notes }, max)));
+  if (games.length) list.replaceChildren(...games.slice(0, 8).map((game) => gameCard({ game, art: art[game.game_key], needs: undefined, notes: game.details }, max)));
 };
 async function load(): Promise<void> {
   const mine = ++turn, { gpu, cpu, ram_gb } = laptop ?? PRESETS[chosen]!;
@@ -32,7 +32,7 @@ async function load(): Promise<void> {
   try {
     const answer = await getCatalog({ gpu, cpu, resolution: 720, setting: "low", ...(ram_gb ? { ram_gb } : {}) });
     if (mine !== turn) return;
-    games = answer;
+    games = answer.filter(isGiven);
     draw();
     reveal(list.children);
   } catch (err) {

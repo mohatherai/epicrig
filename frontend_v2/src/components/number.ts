@@ -17,7 +17,9 @@ function capable(): boolean {
   } catch { return false; }
 }
 
-export interface HeroNumber { show(value: number | null, thin?: boolean): void; busy(on: boolean): void }
+/** What the number stands for: a text key. "num.thin" also draws it as unsure. */
+export type Meaning = "num.likely" | "num.low" | "num.thin";
+export interface HeroNumber { show(value: number | null, what?: Meaning): void; busy(on: boolean): void }
 
 export function mountNumber(hero: HTMLElement): HeroNumber {
   const box = byId("number"), stillBox = box.querySelector<HTMLElement>(".number__still")!;
@@ -74,11 +76,11 @@ export function mountNumber(hero: HTMLElement): HeroNumber {
   else if (document.readyState === "complete") later(); else addEventListener("load", later, { once: true });
 
   return {
-    show(value, isThin = false) {
+    show(value, what) {
       stop();
-      const from = shown, to = value ?? IDLE;
+      const from = shown, to = value ?? IDLE, isThin = what === "num.thin" || (value === null && what !== undefined);
       thin = isThin;
-      box.setAttribute("aria-label", value === null ? "30 FPS" : t("num.alt", { n: to, what: t(isThin ? "num.thin" : "num.mid") }));
+      box.setAttribute("aria-label", value === null ? "30 FPS" : t("num.alt", { n: to, what: t(what ?? "num.low") }));
       box.classList.toggle("is-thin", isThin);
       scene?.shake(isThin ? 1 : 0);
       shown = to;

@@ -82,7 +82,7 @@ export function mountPointer(): void {
 export function openBar(bar: Element): void {
   onSight(bar, () => {
     if (!full()) return;
-    bar.querySelectorAll(".range__full, .range__likely").forEach((part, i) =>
+    bar.querySelectorAll(".range__band").forEach((part, i) =>
       part.animate([{ scale: "0 1" }, { scale: "1 1" }], { duration: COUNT * 0.7, delay: i * 120, easing: EASE, fill: "backwards" }));
   });
 }

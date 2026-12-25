@@ -1,5 +1,24 @@
 # Changelog
 
+## 2026-12-25 (the new site uses the new backend)
+
+Only port 8002 changes. The current site and its server are untouched.
+
+### Changed
+- Check, Compare and Steam games in `frontend_v2` ask the new backend. `scripts/serve_v2.py` starts it, and it also serves the pages.
+- All 205 games: the first 24, then a button shows the rest. Games without an estimate stand last and say why.
+- Numbers and bars show the full range. One most likely number appears only with high confidence.
+- Every game shows its confidence: high, medium or low. Low ones say what is missing.
+- The big number is the likely FPS with high confidence, otherwise the low end of the range.
+- `EPICRIG_FRONTEND=frontend_v2/dist` no longer works with the current server.
+
+### Added
+- `docs/MISSING_HARDWARE.md`: names the new site does not have. Only a list, nothing is linked.
+- Tests: the pages arrive, only built files are public, every server sentence has Arabic, the example on the Check page is true.
+
+### Undo
+- `git revert` this commit, then `npm run build` in `frontend_v2`.
+
 ## 2026-12-25 (new backend, beside the current one)
 
 The current site does not use it, so nothing changes for visitors. How it works: [docs/NEW_BACKEND.md](docs/NEW_BACKEND.md).

@@ -27,7 +27,7 @@ The website only reads. Everything that writes (loading data, training) is a scr
 |---|---|---|
 | `backend/` | The server | yes |
 | `frontend/` | The five pages. `src/`, `styles/`, `partials/` are the sources; `js/`, `style.css`, `protocol.html` are built from them | yes |
-| `frontend_v2/` | The proposed new site, not in use. Same API. Served when `EPICRIG_FRONTEND=frontend_v2/dist` | yes, except `node_modules/` |
+| `frontend_v2/` | The new site on port 8002. It uses only the new backend ([NEW_BACKEND.md](NEW_BACKEND.md)) | yes, except `node_modules/` |
 | `src/` | `features.py`, `features_v2.py`: shared by the server, the training scripts and the notebooks | yes |
 | `models/` | Model files and small lists. `models/v2/` holds private benchmark scores | yes, except `v2/` |
 | `sql/` | Database definition, migrations, checks; `setup/` is run once by an administrator | yes |

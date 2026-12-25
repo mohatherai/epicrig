@@ -15,6 +15,7 @@ import { byId, fillSelect } from "../utils/dom.js";
 
 // sections that have pages of their own: old links still arrive, with the laptop they carried
 const MOVED: Record<string, string> = { "#library": "games.html", "#contribute": "protocol.html", "#compare": "compare.html", "#about": "about.html", "#how": "about.html" };
+const FIRST_GAME = "apexLegends";                   // chosen until the visitor picks one
 const link = readLink(), moved = MOVED[location.hash] ?? (link.other ? "compare.html" : undefined);
 if (moved) location.replace(moved + location.search);
 
@@ -63,7 +64,7 @@ function loadOptions(): void {
       go.disabled = false;
       const { gpu, cpu, ram_gb, game: chosen, resolution, setting } = link.choice;
       quality.set(resolution, setting);
-      if (chosen && options.games.some(({ key }) => key === chosen)) game.value = chosen;
+      game.value = options.games.find(({ key }) => key === chosen)?.key ?? FIRST_GAME;
       if (gpu && cpu) {                                // a shared link repeats its check
         machine.set({ gpu, cpu, ...(ram_gb ? { ram_gb } : {}) });
         send(false);

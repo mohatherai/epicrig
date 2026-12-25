@@ -1,8 +1,7 @@
 // Everything that talks to the server lives here, so the rest of the page never calls fetch().
 // Every failure becomes one ApiError, and userMessage() is the one place that words it.
 import type {
-  CatalogRequest, CatalogResponse, Confidence, GameArt, Options, PredictRequest, PredictResponse,
-  RequirementPage, RequirementQuery, Verdict,
+  CatalogRequest, CatalogResponse, Estimate, Game, GameArt, Options, PredictRequest, RequirementPage, RequirementQuery,
 } from "./types.js";
 
 const NETWORK_MESSAGE = "Could not reach the server. Is it running?";
@@ -42,24 +41,16 @@ const post = (body: object): RequestInit => ({
   body: JSON.stringify(body),
 });
 
-// ---- /api/v1 (docs/API.md), turned into the shapes the components already use ----
-const V1 = "/api/v1";
+// ---- the new backend (docs/NEW_BACKEND.md) ----
+const API = "/api/v2";
 
-interface ApiGame { game_key: string; name: string; steam_release_year: number | null }
-interface ApiResult {
-  game_key: string; game_name: string; fps_low: number; fps_mid: number; fps_high: number;
-  verdict: Verdict; verdict_label: string; confidence: Confidence; sample_count: number | null;
-  likely_low: number | null; likely_high: number | null; game_sample_count: number | null;
-  gpu_sample_count: number | null; label: string; model: "old" | "v2"; details: string[]; ram_note: string | null;
-}
-interface ApiPrediction { results: ApiResult[] }
-interface Named { items: { name: string }[] }
+interface Named { items: string[] }
 
-let gameList: Promise<ApiGame[]> | null = null;
+let gameList: Promise<Game[]> | null = null;
 
 /** The list of games is asked for once and shared; a failure is forgotten, so "Try again" asks again. */
-function getGames(): Promise<ApiGame[]> {
-  gameList ??= request<{ games: ApiGame[] }>(`${V1}/games`, undefined, "Could not load the games list.")
+function getGames(): Promise<Game[]> {
+  gameList ??= request<{ games: Game[] }>(`${API}/games`, undefined, "Could not load the games list.")
     .then((answer) => answer.games)
     .catch((err: unknown) => { gameList = null; throw err; });
   return gameList;
@@ -68,54 +59,37 @@ function getGames(): Promise<ApiGame[]> {
 export async function getOptions(): Promise<Options> {
   const failed = "Could not load options from the server.";
   const [gpus, cpus, menu, games] = await Promise.all([
-    request<Named>(`${V1}/gpus?limit=1000`, undefined, failed),
-    request<Named>(`${V1}/cpus?limit=1000`, undefined, failed),
-    request<{ resolutions: number[]; settings: string[] }>(`${V1}/options`, undefined, failed),
+    request<Named>(`${API}/gpus?limit=5000`, undefined, failed),
+    request<Named>(`${API}/cpus?limit=5000`, undefined, failed),
+    request<{ resolutions: number[]; settings: string[] }>(`${API}/options`, undefined, failed),
     getGames(),
   ]);
   return {
-    gpus: gpus.items.map((g) => g.name).sort(),
-    cpus: cpus.items.map((c) => c.name).sort(),
-    games: games.map((g) => ({ key: g.game_key, name: g.name })).sort((a, b) => a.name.localeCompare(b.name)),
-    resolutions: menu.resolutions,
-    settings: menu.settings,
+    gpus: gpus.items.sort(), cpus: cpus.items.sort(), resolutions: menu.resolutions, settings: menu.settings,
+    games: games.map(({ key, name }) => ({ key, name })).sort((a, b) => a.name.localeCompare(b.name)),
   };
 }
 
-const ask = (body: CatalogRequest | PredictRequest): Promise<ApiPrediction> =>
-  request<ApiPrediction>(`${V1}/predict`, post(body), "Please check your choices.");
+const ask = async (body: CatalogRequest | PredictRequest): Promise<Estimate[]> =>
+  (await request<{ results: Estimate[] }>(`${API}/fps`, post(body), "Please check your choices.")).results;
 
-export async function predict(req: PredictRequest): Promise<PredictResponse> {
-  const r = (await ask(req)).results[0];
-  if (!r) throw new ApiError("http", "Please check your choices.");
-  return {
-    fps_low: r.fps_low, fps_mid: r.fps_mid, fps_high: r.fps_high,
-    likely_low: r.likely_low, likely_high: r.likely_high, game_sample_count: r.game_sample_count, verdict: r.verdict,
-    verdict_label: r.verdict_label, warnings: r.details, sample_count: r.sample_count,
-    gpu_sample_count: r.gpu_sample_count, confidence: r.confidence, estimate_label: r.label,
-    model: r.model, ram_warning: r.ram_note, is_estimate: true,
-  };
+export async function predict(req: PredictRequest): Promise<Estimate> {
+  const [answer] = await ask(req);
+  if (!answer) throw new ApiError("http", "Please check your choices.");
+  return answer;
 }
 
+/** Every game on one laptop, best first; games without an estimate come last. */
 export async function getCatalog(req: CatalogRequest): Promise<CatalogResponse> {
-  const [prediction, list] = await Promise.all([
-    ask(req),
-    getGames(),
-  ]);
-  const info = new Map(list.map((g) => [g.game_key, g]));
-  return prediction.results.map((r) => ({
-    game_key: r.game_key, display_name: r.game_name, steam_release_year: info.get(r.game_key)?.steam_release_year ?? null,
-    status: "ok" as const, fps_low: r.fps_low, fps_mid: r.fps_mid, fps_high: r.fps_high,
-    likely_low: r.likely_low, likely_high: r.likely_high, game_sample_count: r.game_sample_count, verdict: r.verdict,
-    verdict_label: r.verdict_label, sample_count: r.sample_count, confidence: r.confidence,
-    estimate_label: r.label, ram_warning: r.ram_note, notes: r.details,
-  }));
+  const [answers, list] = await Promise.all([ask(req), getGames()]);
+  const info = new Map(list.map((g) => [g.key, g]));
+  return answers.map((r) => ({ ...r, year: info.get(r.game_key)?.year ?? null, steam_appid: info.get(r.game_key)?.steam_appid ?? null }));
 }
 
 export function getRequirements(query: RequirementQuery): Promise<RequirementPage> {
   const q = new URLSearchParams();
   for (const [name, value] of Object.entries(query)) if (value !== undefined && value !== "") q.set(name, String(value));
-  return request<RequirementPage>(`${V1}/requirements?${q}`, undefined, "Could not load the games list.");
+  return request<RequirementPage>(`${API}/requirements?${q}`, undefined, "Could not load the games list.");
 }
 
 // The pictures are an extra: if the file is missing, every card simply shows its placeholder.
