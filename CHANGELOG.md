@@ -7,6 +7,7 @@ The site does not use it yet, so nothing changes for visitors.
 ### Added
 - `database/`: 10 tables for hardware, games, store requirements and all 83,325 FPS rows, and 15 empty tables for shops. How to create it: [docs/DATABASE.md](docs/DATABASE.md).
 - `tests/test_database.py`, and the package `psycopg`.
+- `database/setup_postgres.ps1`: one script that sets the passwords, creates the database, loads it and tests it.
 
 The older 71,964 FPS rows are not in it. They stay in the old database, its backup and the exported files.
 

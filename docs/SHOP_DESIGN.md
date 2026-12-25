@@ -18,9 +18,57 @@ No online payment, no delivery, no buyer account, no buyer name or phone number 
 | `/s/{shop}` | Everyone | Shop name, area, opening hours, laptops, filter by game ("runs this game") |
 | `/s/{shop}/{laptop}` | Everyone | Photos, specs, price, FPS ranges per game, WhatsApp button |
 | `/panel` | The shop | Sign in, enter a code, laptops (add, edit, hide), numbers for the month |
-| `/panel/admin` | EpicRig | Add a shop, invite a user, block a shop |
+| `/join/{code}` | An invited shop | Register and accept the agreement, once ([below](#how-a-shop-registers)) |
+| `/panel/admin` | EpicRig | Send or cancel an invite, activate or block a shop, see who accepted what and when |
 
 The panel is made for a phone: the first thing on it is one large field for the code.
+
+## How a shop registers
+
+Decided 2026-12-25; not built yet. A shop never needs to visit: everything happens through one link. There is no public sign-up page.
+
+1. **EpicRig prepares the invite.** On `/panel/admin`: shop name, owner's WhatsApp number, and the plan with its amounts
+   (monthly fee, or the commission bands).
+2. **EpicRig sends the link** to that WhatsApp number by hand. Reaching the owner there is also how the number is checked: no SMS.
+3. **The owner opens the link** and fills in the shop's name, owner's name, city, contacts and a password.
+4. **The owner reads and accepts the agreement:** their plan with its amounts, and EpicRig's terms. The box is not ticked
+   beforehand, and without it no account is made.
+5. **The shop waits** until EpicRig presses "Activate". Only then are its page and laptops visible.
+
+### The invite link
+
+| Rule | Why |
+|---|---|
+| Works once; using it closes it in the same database step that makes the account | Two people cannot use one link |
+| Expires after 7 days (recommended; one number in `shop.rules`) | A forgotten link is useless later |
+| A long random code; only its hash is stored | Reading the database does not give anyone a link |
+| Opening the link does not use it up; only sending the finished form does | WhatsApp opens links by itself to show a preview |
+| Made for one shop and one plan, which the form cannot change | The owner cannot pick another price |
+| EpicRig can cancel it, or send a new one, which cancels the old one | Wrong number, lost message |
+| A used, cancelled, expired or invented link shows the same message | Nobody learns which links exist |
+| The page is not indexed, sends no referrer and has a limit on tries per address | The link does not leak or get guessed |
+
+The link reaches whoever holds the phone. "Activate" is the second check: EpicRig compares the form with the person it invited.
+
+### The agreement
+
+- **What is saved:** the shop, the user who accepted, the plan and amounts, the version and full text of the terms as shown, and the
+  date and time from the server. The row is never changed or deleted.
+- **The owner gets a copy:** the same text and date stay readable in the panel.
+- **New terms or a new plan** need a new acceptance, saved as a new row. The old one stays. Until it is accepted, the old plan applies.
+- **The terms should cover:** plan and amounts, when payment is due, the 7 days of grace and hiding afterwards, how sales are
+  confirmed, the reward the shop gives buyers, honest listings and own photos, how either side ends it, and what data is kept.
+- A local lawyer should check the text before the first shop accepts it.
+
+### Tables this needs (when registration is built)
+
+| Table | Main columns |
+|---|---|
+| `shop.invites` | token_hash (unique), shop_name, whatsapp, plan, monthly_fee_iqd or commission bands, created_by, expires_at, used_at, cancelled_at, shop_id once used |
+| `shop.terms` | version, full text, valid_from. Never changed; new terms are a new version |
+| `shop.agreements` | shop_id, user_id, terms version, plan and amounts as shown, accepted_at. Rows are only added |
+
+They are not in `database/shop_schema.sql` yet.
 
 ## Where it fits
 

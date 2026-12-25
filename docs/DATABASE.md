@@ -4,29 +4,23 @@ The new database of the restructure. The current site still uses the old one; th
 
 ## Create it (once)
 
-1. Open PowerShell and sign in as the administrator. It asks for the password chosen when PostgreSQL was installed:
+1. Click Start, type `PowerShell`, right-click **Windows PowerShell** and choose **Run as administrator**.
+2. Paste this line and press Enter:
 
-       & "C:\Program Files\PostgreSQL\17\bin\psql.exe" -h 127.0.0.1 -U postgres
+       powershell -ExecutionPolicy Bypass -File C:\EpicRig\database\setup_postgres.ps1
 
-2. Run these lines one at a time. `\password` asks for a new password twice; nothing is shown while you type.
+3. Type the two new passwords it asks for, each one twice. Nothing is shown while you type. Use at least 12 English letters and
+   digits, and write them down.
+4. Wait for **ALL DONE**. If it says **STOPPED**, read the line, fix it and run the same line again.
 
-       CREATE ROLE epicrig LOGIN;
-       \password epicrig
-       CREATE DATABASE epicrig OWNER epicrig TEMPLATE template0 ENCODING 'UTF8' LOCALE_PROVIDER builtin BUILTIN_LOCALE 'C.UTF-8' LOCALE 'C';
-       \q
+The first password is for `postgres`, the PostgreSQL administrator. The second is for `epicrig`, which the site uses; the script writes
+it to `.env`. You do not need the old `postgres` password: for a few seconds the script lets that user in without one, only from this
+computer, and then puts `pg_hba.conf` back. A backup stays beside it as `pg_hba.conf.epicrig-<date>`.
+**Do not close the window during step 3.** If that happens, run the script again: it first puts the file back.
 
-3. Add one line to `.env` (never commit it). Use letters and digits only, so nothing needs quoting:
-
-       EPICRIG_PG_PASSWORD=the_password_you_chose
-
-4. In the project folder, load and test:
-
-       python -m pip install -r requirements.txt
-       python -I database/load_data.py
-       python -I tests/test_database.py
-
-`load_data.py` saves everything or nothing, and stops if the tables already exist.
-To undo, sign in as in step 1 and run `DROP DATABASE epicrig;`. The files in `data/import/` stay, so it can be loaded again.
+**Undo:** the script deletes nothing. To remove the database, sign in with
+`& "C:\Program Files\PostgreSQL\17\bin\psql.exe" -h 127.0.0.1 -U postgres` and run `DROP DATABASE epicrig;`. The files in
+`data/import/` stay, so it can be loaded again.
 
 ## Files
 
@@ -34,6 +28,7 @@ To undo, sign in as in step 1 and run `DROP DATABASE epicrig;`. The files in `da
 |---|---|
 | `database/schema.sql` | Hardware, games, store requirements, FPS results (10 tables) |
 | `database/shop_schema.sql` | Shops, listings, reservations and money, in the schema `shop` (15 tables, empty) |
+| `database/setup_postgres.ps1` | Does all of the above setup in one go |
 | `database/load_data.py` | Creates and fills the tables from `data/import/`, after checking each file's checksum |
 | `database/checks.sql` | Rules that must hold; each query counts the rows that break one |
 | `database/connection.py` | Connection settings: `EPICRIG_PG_PASSWORD`, and optionally `_HOST`, `_PORT`, `_DATABASE`, `_USER` |
