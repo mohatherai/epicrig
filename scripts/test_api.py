@@ -73,23 +73,16 @@ def laptop(gpu, cpu):
     results = (body or {}).get("results", [])
     check("predict " + gpu, status == 200 and len(results) == 15 and all(
         RESULT_FIELDS <= set(r) and r["fps_low"] <= r["likely_low"] <= r["fps_mid"] <= r["likely_high"] <= r["fps_high"] for r in results), status)
-    machine = {"gpu": gpu, "cpu": cpu, "game": "counterStrikeGlobalOffensive"}
-    status, body, _ = call("/api/v1/settings", machine)
-    check("settings " + gpu, status == 200 and "fps_low_estimate" in body and "guaranteed_fps" not in json.dumps(body),
-          status)
-    status, body, _ = call("/api/v1/settings/options", machine)
-    check("setting options " + gpu, status == 200 and len(body) == 12, status)
 
 
 def errors():
     # wrong method on an existing path: 405 with the allowed method
-    for method, path, allow in [("GET", "/predict", "POST"), ("GET", "/settings", "POST"),
-                                ("GET", "/settings/options", "POST"), ("PUT", "/predict", "POST"),
+    for method, path, allow in [("GET", "/predict", "POST"), ("PUT", "/predict", "POST"),
                                 ("POST", "/games", "GET"), ("POST", "/requirements", "GET"), ("DELETE", "/health", "GET")]:
         status, body, headers = call("/api/v1" + path, method=method)
         check(f"405 {method} {path}", status == 405 and headers.get("Allow") == allow
               and body["error"]["code"] == "method_not_allowed", (status, headers.get("Allow")))
-    for method, path in [("GET", "/nope"), ("POST", "/nope")]:
+    for method, path in [("GET", "/nope"), ("POST", "/nope"), ("POST", "/settings"), ("POST", "/settings/options")]:
         status, body, _ = call("/api/v1" + path, method=method)
         check(f"404 {method} {path}", status == 404 and body["error"]["code"] == "not_found", status)
     check("405 GET old /api/predict", call("/api/predict")[0] == 405)

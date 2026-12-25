@@ -6,7 +6,6 @@ import { mountMachineFields, mountQuality } from "../components/machineFields.js
 import { failure } from "../components/message.js";
 import { mountNumber } from "../components/number.js";
 import { mountResultCard } from "../components/resultCard.js";
-import { mountSettings } from "../components/settingsPanel.js";
 import { mountShell } from "../components/shell.js";
 import { onLang, t } from "../i18n.js";
 import { full } from "../motion/prefs.js";
@@ -43,7 +42,6 @@ watch((s) => s.estimate, ({ status }) => { answer.hidden = status === "idle"; })
 
 mountResultCard(number, (key) => Array.from(game.options).find((option) => option.value === key)?.text ?? key, retry);
 mountCatalog(retry);
-mountSettings(retry);
 
 // the reading lesson: the picture follows the step in the middle of the screen
 const stage = byId("story-stage"), steps = Array.from(document.querySelectorAll(".story__steps > li"));

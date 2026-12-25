@@ -1,6 +1,5 @@
 // What happens when the form is sent: three requests start together, each one fills its own state slice.
-import { getCatalog, getRequirements, getSettingOptions, getSettings, hasNoPerformanceData, predict, userMessage } from "./api.js";
-import { isConsistent } from "./components/settingsPanel.js";
+import { getCatalog, getRequirements, predict, userMessage } from "./api.js";
 import { getState, setState } from "./state.js";
 const SLOW_AFTER_MS = 4000; // after this long we tell the person we are still working
 async function runEstimate(choice) {
@@ -27,35 +26,14 @@ async function runNeeds({ gpu, cpu, ram_gb }) {
     }
     catch { /* shown without chips */ }
 }
-// An extra: if it fails, the card is hidden (or says why) and the rest of the page is unaffected.
-async function runSettings({ gpu, cpu, game }) {
-    const request = { gpu, cpu, game };
-    try {
-        const answer = await getSettings(request);
-        if (!isConsistent(answer)) {
-            setState({ settings: { status: "hidden" } });
-            return;
-        }
-        // The table is only needed when nothing passes; if it cannot be loaded, the card is shown without it.
-        const options = answer.status === "no_solution" ? await getSettingOptions(request).catch(() => []) : [];
-        setState({ settings: { status: "ready", data: { answer, options } } });
-    }
-    catch (err) {
-        setState({
-            settings: hasNoPerformanceData(err)
-                ? { status: "error", message: userMessage(err) }
-                : { status: "hidden" },
-        });
-    }
-}
 /** All three start at once. The button stays busy until all finish, so old answers can't overwrite new ones. */
 export async function runAll(choice) {
     setState({
         busy: true, slow: false, lastChoice: choice, needs: {},
-        estimate: { status: "loading" }, catalog: { status: "loading" }, settings: { status: "loading" },
+        estimate: { status: "loading" }, catalog: { status: "loading" },
     });
     const slowTimer = window.setTimeout(() => setState({ slow: true }), SLOW_AFTER_MS);
-    await Promise.all([runEstimate(choice), runCatalog(choice), runSettings(choice), runNeeds(choice)]);
+    await Promise.all([runEstimate(choice), runCatalog(choice), runNeeds(choice)]);
     window.clearTimeout(slowTimer);
     setState({ busy: false, slow: false });
 }

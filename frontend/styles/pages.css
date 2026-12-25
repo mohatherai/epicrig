@@ -16,16 +16,13 @@
 #answer { min-height: 40rem; scroll-margin-top: var(--topbar); }
 /* A shared link brings its answer in a moment: what stands below it is not shown before, so it never jumps. */
 :root[data-laptop] main:has(#answer[hidden]) .band, :root[data-laptop] main:has(#answer[hidden]) ~ .footer { visibility: hidden; }
-.answer > .result { grid-column: span 7; min-height: 36rem; }
+.answer > .result { grid-column: 1 / -1; min-height: 36rem; }
 .answer > .result:has(.callout, > .figure--word) { min-height: 0; }
-.answer > .best { grid-column: span 5; align-self: start; }
 .figure { font: var(--heavy) var(--fs-6)/1 var(--font-display); color: var(--accent); }
 .figure small { font-size: 0.4em; color: var(--text); }
 .figure--word { font-size: var(--fs-4); line-height: var(--lh-title); }
 .result .range { height: 1.25rem; margin-top: var(--s-1); }
-.best details > .stack { padding-top: var(--s-1); }
 summary { cursor: pointer; }
-.best summary { min-height: var(--tap); padding-block: 0.6rem; font-weight: var(--strong); }
 .skeleton--figure { width: min(18rem, 100%); height: 4rem; }
 .skeleton--line { height: 1.5rem; }
 .skeleton--facts { height: 16rem; }
@@ -109,7 +106,6 @@ summary { cursor: pointer; }
 .guide code { padding: 0 0.25rem; background: var(--surface-2); overflow-wrap: anywhere; }
 
 @media (max-width: 68rem) {
-  .answer > .result, .answer > .best { grid-column: span 12; }
   .games > li { grid-column: span 6; }
   .row summary { grid-template-columns: 6rem minmax(0, 1fr) minmax(0, 1fr) 8rem 9.5rem 1.5rem; }
 }

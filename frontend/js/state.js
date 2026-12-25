@@ -5,7 +5,6 @@ let state = {
     toast: null,
     estimate: { status: "idle" },
     catalog: { status: "idle" },
-    settings: { status: "idle" },
     art: {},
     needs: {},
 };

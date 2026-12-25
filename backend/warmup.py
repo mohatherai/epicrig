@@ -17,15 +17,10 @@ def _first_valid_choice():
 
 
 def run() -> None:
-    """One dummy prediction, one dummy best-settings run, and the imports the routes load late."""
+    """One dummy prediction and the imports the routes load late."""
     started = time.perf_counter()
     gpu, cpu, game, resolution, setting = _first_valid_choice()
     services.predict(gpu, cpu, game, resolution, setting)
-    try:
-        from backend import catalog, optimizer      # noqa: F401  (imported to load them now)
-        optimizer.best_settings(gpu, cpu, game)
-    except Exception:                  # a broken extra must never stop the server starting
-        log.exception("Warm-up of the settings optimizer failed; the server starts anyway")
     try:
         from backend import requirements
         requirements.index()

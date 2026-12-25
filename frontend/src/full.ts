@@ -3,7 +3,7 @@
 // Every answer is a range with a confidence level. One likely number is shown for high confidence only.
 import { ApiError, post, request } from "./api.js";
 import { addTexts } from "./i18n.js";
-import type { CatalogRequest, CatalogResponse, Confidence, GameCard, Options, PredictRequest, PredictResponse, SettingsResponse, Verdict } from "./types.js";
+import type { CatalogRequest, CatalogResponse, Confidence, GameCard, Options, PredictRequest, PredictResponse, Verdict } from "./types.js";
 
 const SITE = "/api/v1/full/site";
 
@@ -56,12 +56,6 @@ export async function getCatalog(req: CatalogRequest): Promise<CatalogResponse> 
   }));
 }
 
-/** The best-settings answer still comes from the current model, so it must not speak of "the estimate on this page". */
-export const reword = (answer: SettingsResponse): SettingsResponse =>
-  ({ ...answer, notes: answer.notes.map((note) => (note.startsWith("A setting is recommended only if") ? BOTH[0] : note)) });
-const BOTH: [string, string] = ["A setting is recommended only if this model and the site's current FPS model both put its low end at 30 FPS or more.",
-  "لا نوصي بإعداد إلا إذا وضع هذا النموذج ونموذج الإطارات الحالي في الموقع حدّه الأدنى عند 30 إطاراً أو أكثر."];
-
 // ---- texts that are different, or only needed, with this model: [English, Arabic] ----
 const TEXTS: Record<string, [string, string]> = {
   "conf.high": ["High", "عالية"],
@@ -83,11 +77,8 @@ const TEXTS: Record<string, [string, string]> = {
   "catalog.without": ["Games without an estimate for this laptop: {n}. Our results for them are missing or disagree too much.",
     "ألعاب بلا تقدير لهذا اللابتوب: {n}. نتائجنا عنها ناقصة أو متضاربة جداً."],
   "cmp.settings": ["Estimates at {r}p, {s}. The numbers and the bright bands show the full range.", "تقديرات عند {r}p، {s}. الأرقام والأجزاء المضيئة هي المدى الكامل."],
-  "settings.intro": ["From the site’s current settings model, not from the estimate beside it, so the two can disagree. Estimates, not a promise.",
-    "من نموذج الإعدادات الحالي في الموقع، وليس من التقدير المجاور، لذلك قد يختلفان. تقديرات وليست وعداً."],
 };
 const SENTENCES: [string, string][] = [
-  BOTH,
   ["No measurement of this graphics card: estimated from its benchmark score.", "لا يوجد قياس لهذا الكرت: قُدّر من درجة اختباره."],
   ["Our results for this game disagree too much for a useful number.", "نتائجنا لهذه اللعبة متضاربة جداً ولا تعطي رقماً مفيداً."],
   ["This graphics card is weaker than every card we have measurements of.", "هذا الكرت أضعف من كل الكروت التي لدينا قياسات لها."],

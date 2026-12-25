@@ -93,11 +93,6 @@ export async function getCatalog(req) {
         estimate_label: r.label, ram_warning: r.ram_note, notes: r.details,
     }));
 }
-export async function getSettings(req) {
-    const answer = await request(`${V1}/settings`, post(req), "Could not load the best settings.");
-    return full ? full.reword(answer) : answer;
-}
-export const getSettingOptions = (req) => request(`${V1}/settings/options`, post(req), "Could not load the option table.");
 export function getRequirements(query) {
     const q = new URLSearchParams();
     for (const [name, value] of Object.entries(query))
@@ -121,5 +116,3 @@ export function userMessage(err) {
 }
 /** True when the server refused a name it does not know (not a network or server problem). */
 export const wasRejected = (err) => err instanceof ApiError && err.detail !== undefined;
-/** True when the server says it has no performance number for this graphics card. */
-export const hasNoPerformanceData = (err) => err instanceof ApiError && (err.detail?.startsWith("No performance number") ?? false);

@@ -63,13 +63,11 @@
 }
 
 /* ==== Check: answer ==== */
-.answer { grid-column: span 8; display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: var(--s4); padding: var(--s4); }
+.answer { grid-column: 1 / -1; display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: var(--s4); padding: var(--s4); }
 .answer:has(.skeleton) { min-height: 28rem; }
 .answer > .callout { grid-column: 1 / -1; align-self: start; }
-.best { grid-column: span 4; align-self: start; }
 #result-for { font-family: var(--read); font-weight: 600; color: var(--muted); }
 #catalog-notes { margin-bottom: var(--s3); }
-@media (max-width: 68rem) { .answer, .best { grid-column: 1 / -1; } }
 @media (max-width: 48rem) { .answer { grid-template-columns: minmax(0, 1fr); gap: var(--s3); padding: var(--s3) var(--s2); } }
 
 /* ==== Check: the reading lesson. The picture stays, the questions pass ==== */

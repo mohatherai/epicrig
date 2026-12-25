@@ -24,8 +24,6 @@ export interface PredictRequest {
 
 // The catalog asks for every game, so it sends everything except the game.
 export type CatalogRequest = Omit<PredictRequest, "game">;
-// "Best settings" needs the machine and the game only; the target (30 FPS) is fixed.
-export type SettingsRequest = Pick<PredictRequest, "gpu" | "cpu" | "game">;
 
 export interface PredictResponse {
   fps_low: number;
@@ -67,30 +65,6 @@ export interface GameCard {
 }
 
 export type CatalogResponse = GameCard[];
-
-export interface SettingsResponse {
-  status: "ok" | "approximate" | "no_solution";
-  resolution: number | null;
-  setting: string | null;
-  fps_low_estimate: number | null;
-  middle_fps: number | null;
-  website_low_fps: number | null;
-  pso_point: { resolution: number; setting: number; fps_low_estimate: number };
-  fits_agreeing: number;
-  fits_total: number;
-  notes: string[];
-  is_estimate: boolean;
-}
-
-// One of the 12 menu options and what each model says about it (shown only when none passes both).
-export interface OptionRow {
-  resolution: number;
-  setting: string;
-  equation_low_fps: number;
-  equation_ok: boolean;
-  website_low_fps: number;
-  website_ok: boolean;
-}
 
 // frontend/assets/game-art.json: which picture belongs to which game, and where it came from.
 export interface GameArtEntry {
@@ -152,13 +126,7 @@ export type Remote<T> =
   | { status: "idle" }
   | { status: "loading" }
   | { status: "ready"; data: T }
-  | { status: "error"; message: string }
-  | { status: "hidden" };
-
-export interface SettingsView {
-  answer: SettingsResponse;
-  options: OptionRow[];
-}
+  | { status: "error"; message: string };
 
 export type Tone = "best" | "good" | "warn" | "fail" | "neutral";
 
@@ -175,7 +143,6 @@ export interface AppState {
   toast: ToastMessage | null;
   estimate: Remote<PredictResponse>;
   catalog: Remote<CatalogResponse>;
-  settings: Remote<SettingsView>;
   art: GameArt;
   needs: Record<string, RequirementGame>;   // store-page requirements of the measured games, by game_key
 }

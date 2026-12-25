@@ -1,8 +1,8 @@
 // Everything that talks to the server lives here, so the rest of the page never calls fetch().
 // Every failure becomes one ApiError, and userMessage() is the one place that words it.
 import type {
-  CatalogRequest, CatalogResponse, Confidence, GameArt, OptionRow, Options, PredictRequest, PredictResponse,
-  RequirementPage, RequirementQuery, SettingsRequest, SettingsResponse, Verdict,
+  CatalogRequest, CatalogResponse, Confidence, GameArt, Options, PredictRequest, PredictResponse,
+  RequirementPage, RequirementQuery, Verdict,
 } from "./types.js";
 
 const NETWORK_MESSAGE = "Could not reach the server. Is it running?";
@@ -112,12 +112,6 @@ export async function getCatalog(req: CatalogRequest): Promise<CatalogResponse> 
   }));
 }
 
-export const getSettings = (req: SettingsRequest) =>
-  request<SettingsResponse>(`${V1}/settings`, post(req), "Could not load the best settings.");
-
-export const getSettingOptions = (req: SettingsRequest) =>
-  request<OptionRow[]>(`${V1}/settings/options`, post(req), "Could not load the option table.");
-
 export function getRequirements(query: RequirementQuery): Promise<RequirementPage> {
   const q = new URLSearchParams();
   for (const [name, value] of Object.entries(query)) if (value !== undefined && value !== "") q.set(name, String(value));
@@ -141,7 +135,3 @@ export function userMessage(err: unknown): string {
 
 /** True when the server refused a name it does not know (not a network or server problem). */
 export const wasRejected = (err: unknown): boolean => err instanceof ApiError && err.detail !== undefined;
-
-/** True when the server says it has no performance number for this graphics card. */
-export const hasNoPerformanceData = (err: unknown): boolean =>
-  err instanceof ApiError && (err.detail?.startsWith("No performance number") ?? false);

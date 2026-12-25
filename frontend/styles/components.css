@@ -1,4 +1,4 @@
-/* Components: button, field, picker, card, badge, chip, range bar, table, notes, term, message, skeleton. */
+/* Components: button, field, picker, card, badge, chip, range bar, notes, term, message, skeleton. */
 
 /* ---- the cut corner is part of the background, so focus rings and open lists are never cut off ---- */
 .btn, .card { background: linear-gradient(var(--cut-angle), transparent var(--cut), var(--fill) calc(var(--cut) + 0.5px)); }
@@ -71,13 +71,6 @@ select.control { appearance: none; padding-inline-end: 2.25rem; background-image
 .facts > div { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 0 var(--s-2); padding-block: 0.5rem; border-top: 1px solid var(--line); }
 .facts dt { color: var(--muted); }
 .facts dd { font-weight: var(--strong); }
-
-/* ---- table ---- */
-.scroll { overflow-x: auto; }
-.table { width: 100%; border-collapse: collapse; font-size: var(--fs-1); }
-.table th, .table td { padding: 0.5rem; padding-inline-start: 0; border-bottom: 1px solid var(--line); text-align: start; vertical-align: top; }
-.table th { color: var(--muted); }
-.table .yes { color: var(--accent); }
 
 /* ---- notes ---- */
 .notes { display: grid; gap: 0.35rem; font-size: var(--fs-1); }

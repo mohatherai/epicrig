@@ -26,7 +26,7 @@ export function mountCatalog(onRetry) {
     }
     function draw() {
         const { catalog } = getState();
-        section.hidden = catalog.status === "idle" || catalog.status === "hidden";
+        section.hidden = catalog.status === "idle";
         message.replaceChildren();
         if (catalog.status === "ready")
             return show(catalog.data);

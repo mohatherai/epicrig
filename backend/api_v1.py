@@ -10,7 +10,7 @@ from pydantic import BaseModel, ConfigDict, StringConstraints
 from backend import catalog, model_v2, services
 from backend.config import log
 from backend.errors import ApiError
-from backend.schemas import Name, OptionRow, RamGb, Resolution, SettingsRequest, SettingsResponse
+from backend.schemas import Name, RamGb, Resolution
 
 router = APIRouter(prefix="/api/v1")
 Search = Annotated[str, Query(max_length=100)]
@@ -235,34 +235,6 @@ def predict(req: PredictIn):
     results = [_result(k, names.get(k, k), r, req.gpu) for k, r in zip(keys, found)]
     results.sort(key=lambda r: (catalog.SORT_ORDER[r["verdict"]], -r["fps_low"]))
     return {"input": req, "count": len(results), "results": results}
-
-
-def _optimizer():
-    try:
-        from backend import optimizer
-        optimizer.load_constants()
-        return optimizer
-    except Exception:
-        log.exception("Could not load the settings optimizer")
-        raise ApiError(503, "unavailable", "Best settings are unavailable right now.")
-
-
-@router.post("/settings", response_model=SettingsResponse)
-def best_settings(req: SettingsRequest):
-    optimizer = _optimizer()
-    try:
-        return optimizer.best_settings_cached(req.gpu, req.cpu, req.game)
-    except ValueError as e:
-        raise ApiError(422, "unknown_value", str(e))
-
-
-@router.post("/settings/options", response_model=list[OptionRow])
-def setting_options(req: SettingsRequest):
-    optimizer = _optimizer()
-    try:
-        return optimizer.option_table_cached(req.gpu, req.cpu, req.game)
-    except ValueError as e:
-        raise ApiError(422, "unknown_value", str(e))
 
 
 @router.get("/requirements", response_model=RequirementPage)

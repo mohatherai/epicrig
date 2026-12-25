@@ -18,12 +18,10 @@ A breaking change would go to `/api/v2`. The routes without `/v1` are older and 
 | `GET /gpus?q=&limit=` | Search graphics cards (every word must match; `limit` 1-1000, default 20) |
 | `GET /cpus?q=&limit=` | Search processors |
 | `POST /predict` | FPS ranges for one game, or for all games when `game` is left out |
-| `POST /settings` | Best picture settings that keep 30 FPS, for one game |
-| `POST /settings/options` | All 12 settings for one game, best picture first |
 | `GET /requirements` | Search about 155,000 Steam games and compare a computer with their store-page requirements. **Not an FPS prediction** |
 | `/full/...` | Every measured game and card, with a confidence level. **Off by default**, see "Full coverage" |
 
-Names sent to `/predict` and `/settings` must be exact `name` / `game_key` values from the search and games endpoints.
+Names sent to `/predict` must be exact `name` / `game_key` values from the search and games endpoints.
 
 ## Full coverage (off by default)
 
@@ -83,12 +81,6 @@ Changes to the contract are listed in [CHANGELOG.md](../CHANGELOG.md).
 `poor` is then used only when the whole range is below 20. Do not show `unknown` as "not playable".
 
 `/predict` results are sorted by verdict (`smooth`, `playable`, `borderline`, `unknown`, `poor`), then by `fps_low`, highest first.
-
-## Best settings fields
-
-`status` is `ok`, `approximate` or `no_solution`; `resolution`, `setting` and the FPS numbers are `null` for `no_solution`.
-`fps_low_estimate` is the low estimate of the second, simpler settings model (not a guarantee). `website_low_fps` is
-the low end that `/predict` gives for the same choice. `pso_point` is diagnostic; do not build on it.
 
 ## Requirements check
 
@@ -153,7 +145,7 @@ All `/api/v1` errors look like `{"error": {"code", "message", "fields"?}}`.
 | 422 | `unknown_value` | A GPU, CPU, game or setting that does not exist |
 | 429 | `rate_limited` | More than 300 requests in a minute from one address; `Retry-After` says how many seconds to wait |
 | 500 | `internal_error` | Unexpected; details stay in the server log |
-| 503 | `unavailable` | Best settings or the requirements check cannot be computed right now |
+| 503 | `unavailable` | The requirements check cannot be computed right now |
 
 If the database is down, `/predict` and `/games` still answer: sample counts are `null`, `/games` has
 `details_available: false` with keys as names, and `/health` says `"database": "unavailable"`.
@@ -449,86 +441,6 @@ Response `200`:
     }
   ]
 }
-```
-
-### Best settings
-
-```http
-POST /api/v1/settings
-```
-
-Request body:
-
-```json
-{
-  "gpu": "NVIDIA GeForce RTX 2080 Ti",
-  "cpu": "Intel Core i7-8700K",
-  "game": "rust"
-}
-```
-
-Response `200`:
-
-```json
-{
-  "status": "ok",
-  "resolution": 1440,
-  "setting": "max",
-  "fps_low_estimate": 49.8,
-  "middle_fps": 92.9,
-  "website_low_fps": 59,
-  "pso_point": {
-    "resolution": 1440.0,
-    "setting": 3.0,
-    "fps_low_estimate": 49.79455995327772
-  },
-  "fits_agreeing": 15,
-  "fits_total": 15,
-  "notes": [
-    "Estimate from a simple model; the effect of settings is weak in our data.",
-    "A setting is recommended only if this model and the FPS estimate on this page both put its low end at 30 FPS or more."
-  ],
-  "is_estimate": true
-}
-```
-
-### All settings for a game
-
-```http
-POST /api/v1/settings/options
-```
-
-Request body:
-
-```json
-{
-  "gpu": "Intel HD Graphics 520",
-  "cpu": "Intel Core i5-6200U",
-  "game": "rust"
-}
-```
-
-Response `200`:
-
-```json
-[
-  {
-    "resolution": 720,
-    "setting": "low",
-    "equation_low_fps": 8.2,
-    "equation_ok": false,
-    "website_low_fps": 6,
-    "website_ok": false
-  },
-  {
-    "resolution": 720,
-    "setting": "med",
-    "equation_low_fps": 7.3,
-    "equation_ok": false,
-    "website_low_fps": 6,
-    "website_ok": false
-  }
-]
 ```
 
 ### Requirements check

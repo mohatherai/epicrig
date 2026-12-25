@@ -1,12 +1,12 @@
 # EpicRig
 
-Estimates game FPS on cheap laptops and suggests a resolution and graphics level. Estimates only.
+Estimates game FPS on cheap laptops. Estimates only.
 
 ## Folder map
 
 | Folder | What it is |
 |---|---|
-| `backend/` | The server: API, FPS estimate, best settings, Steam requirements check |
+| `backend/` | The server: API, FPS estimate, Steam requirements check |
 | `frontend/` | Five pages (`index`, `compare`, `games`, `about`, `protocol`). Sources in `src/`, `styles/`, `partials/`; the build writes `js/`, `style.css` and `protocol.html` |
 | `frontend_v2/` | The proposed new site, on its own port: `python -I scripts/serve_v2.py`. Switch with `EPICRIG_FRONTEND` ([how](frontend_v2/README.md)) |
 | `src/` | `features.py`, `features_v2.py`: shared by the server, training scripts and notebooks |
@@ -82,7 +82,7 @@ the notebooks also need Jupyter, which is not listed.
 - Every FPS number is an **estimate** from other people's benchmark results, not a measurement.
 - It has **not been validated on real laptops**.
 - The picture quality score `Q = (R/720) x (1+S)` is **our assumption**, not something measured.
-- "Guaranteed FPS" in the code and study sheets is shown on the website as "Cautious (low-end) estimate".
+- "Guaranteed FPS" in the PSO study code and sheets is a cautious low-end estimate.
   It is **not** a guarantee: about 1 in 10 past results fell below it.
 - Game pictures are Steam header images copied once for a university demo (credits in `frontend/assets/game-art.json`);
   four games that are not sold on Steam show a placeholder. Pictures in "Steam games" load from Steam in the visitor's browser.
@@ -93,15 +93,11 @@ the notebooks also need Jupyter, which is not listed.
 
 | Where | Particles | Rounds | Inertia |
 |---|---|---|---|
-| Website (`backend/optimizer.py`) and `notebooks/PSO.ipynb` | 40 | 100 | falls from 0.9 to 0.4 |
+| `notebooks/PSO.ipynb` | 40 | 100 | falls from 0.9 to 0.4 |
 | `notebooks/pso_final.py` and the guides in `docs/` | 40 | 30 | fixed 0.7 |
 
 The new setting is **cheaper** (1200 evaluations instead of 4000), **not more reliable**: on 980 new seeds in
 each of the 7 solvable cases it failed 35 of 6860 runs, and the old setting failed 39. The 9 answers match at
-the printed precision. The website and the notebook were deliberately left unchanged.
+the printed precision. The notebook was deliberately left unchanged.
 
-## What the website's recommendation is based on
-
-The setting on the page is picked by checking all 12 menu options against two models. The PSO point is returned
-by `/api/settings` (`pso_point`) but the page does not display it. When no option passes both models, the page
-lists all 12 with what each model says (`POST /api/settings/options`, display only).
+The website used this method for "Best settings" until 2026-12-25; it was removed (see [CHANGELOG.md](CHANGELOG.md)).

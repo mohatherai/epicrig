@@ -1,5 +1,15 @@
 # Changelog
 
+## 2026-12-25 (best settings removed)
+
+The state before this is the git tag `restore-point-before-restructure`.
+
+### Removed
+- The settings optimizer: `backend/optimizer.py`, `models/candidates/settings_constants.json` and the "Best settings" box on both sites.
+- `POST /settings` and `POST /settings/options`, with and without `/v1`. They now answer 404. Nothing else in `/api/v1` changed.
+
+The PSO notebooks, scripts and guides stay, with `models/candidates/equation_params.json`, which they read.
+
 ## 2026-12-25 (new full model)
 
 Used only with `EPICRIG_FULL_MODEL=on`. The state before this is in `C:\EpicRig_archive\backup_before_model_v2`.

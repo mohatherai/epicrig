@@ -10,7 +10,6 @@ flowchart LR
   M --> F[frontend/<br/>built pages]
   M --> A[api_v1.py<br/>routes, JSON shapes]
   A --> S[services.py + model_v2.py<br/>FPS estimate] --> MO[(models/)]
-  A --> O[optimizer.py<br/>best settings] --> MO
   A --> R[requirements.py<br/>Steam check]
   A --> C[catalog.py, evidence.py<br/>game list, result counts]
   R & C --> D[db.py] --> DB[(SQL Server<br/>EpicRigData)]
@@ -47,7 +46,7 @@ The website only reads. Everything that writes (loading data, training) is a scr
 | `web.py` | Static files, compression, cache; list of files that are public | nothing |
 | `api_v1.py`, `schemas.py` | Routes and JSON shapes of `/api/v1` | services, never SQL |
 | `api_legacy.py` | The first routes, without `/v1`. The site no longer uses them | services |
-| `services.py`, `model_v2.py`, `optimizer.py` | Estimate FPS, find best settings | `models/` |
+| `services.py`, `model_v2.py` | Estimate FPS | `models/` |
 | `requirements.py` | The Steam requirements check. Searches in memory, reads only the shown page from the database | `db` |
 | `catalog.py`, `evidence.py` | Game list; how many real results stand behind an answer | `db` |
 | `db.py` | Connection and queries. Values are always passed as parameters | `config` |
@@ -57,7 +56,7 @@ The website only reads. Everything that writes (loading data, training) is a scr
 
 | Page | Holds | Script |
 |---|---|---|
-| `index.html` | Check: the form, the answer, best settings, every game | `src/main.ts` |
+| `index.html` | Check: the form, the answer, every game | `src/main.ts` |
 | `compare.html` | Two laptops, the same games and settings | `src/compare.ts` |
 | `games.html` | Steam requirements check | `src/games.ts` |
 | `about.html` | How it works, what the verdicts mean, limits of the data | `src/about.ts` |
@@ -86,8 +85,6 @@ Needs a decision (nothing here was deleted):
 |---|---|---|
 | `/api/...` without `/v1` | VERIFIED: the site does not call them. INFERRED: nobody else does | Remove after a notice in the changelog |
 | `C:\EpicRig_archive` (about 650 MB) | VERIFIED: old backups and old work, moved out of the project; nothing reads it | Keep the newest ones on another disk |
-| `backend/optimizer.py` and `notebooks/pso_final.py` | VERIFIED: two sets of PSO settings (see README) | Keep; documented on purpose |
-| PSO point in `/settings` | VERIFIED: returned, not shown on the page | Keep; part of the v1 contract |
 | `src/` at the top and `frontend/src/` | VERIFIED: same name, different things | Rename `src/` only together with the notebooks |
 
 ## Rules for new code

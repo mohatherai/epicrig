@@ -1,4 +1,4 @@
-// Check page (index.html): the form, then the answer for one game, the best settings and every other game.
+// Check page (index.html): the form, then the answer for one game and every other game.
 import { retry, runAll } from "./actions.js";
 import { getGameArt, getOptions, userMessage } from "./api.js";
 import { mountCatalog } from "./components/catalog.js";
@@ -6,7 +6,6 @@ import { mountMachineFields, mountQuality } from "./components/machineFields.js"
 import { failure } from "./components/message.js";
 import { mountPage } from "./components/page.js";
 import { mountResultCard } from "./components/resultCard.js";
-import { mountSettings } from "./components/settingsPanel.js";
 import { onLang, t } from "./i18n.js";
 import { readLink, writeLink } from "./share.js";
 import { getState, setState, watch } from "./state.js";
@@ -40,7 +39,6 @@ onLang(label);
 watch((s) => s.estimate, ({ status }) => { answer.hidden = status === "idle"; });
 mountResultCard((key) => Array.from(game.options).find((option) => option.value === key)?.text ?? key, retry);
 mountCatalog(retry);
-mountSettings(retry);
 function loadOptions() {
     getOptions()
         .then((options) => {

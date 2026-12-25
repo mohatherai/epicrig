@@ -96,12 +96,6 @@ select.control { appearance: none; padding-inline-end: 2.1rem; background-image:
 .toasts { position: fixed; z-index: 60; inset-inline-end: 1rem; bottom: 1rem; display: grid; gap: 0.5rem; }
 .toast { display: flex; align-items: center; gap: 1rem; padding: 0.25rem 0.25rem 0.25rem 1rem; border: 1px solid var(--hot); background: var(--panel); }
 .toast__close { width: 2.75rem; height: 2.75rem; border: 0; background: none; font-size: var(--f3); cursor: pointer; }
-.table { width: 100%; border-collapse: collapse; font-size: var(--f1); }
-.table th, .table td { padding: 0.5rem 0.5rem 0.5rem 0; border-bottom: 1px solid var(--line); text-align: start; vertical-align: top; }
-.table th { color: var(--muted); }
-.table .yes { color: var(--hot); }
-.scroll { overflow-x: auto; width: 100%; }
-.figure--word { font: 700 var(--f4)/1.2 var(--hud); color: var(--core); }
 summary { min-height: 2.75rem; display: flex; align-items: center; font-weight: 600; cursor: pointer; }
 summary::before { content: "+"; width: 1.25rem; color: var(--hot); font: 700 var(--f3)/1 var(--hud); }
 details[open] > summary::before { content: "–"; }
