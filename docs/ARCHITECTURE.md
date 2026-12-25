@@ -1,5 +1,7 @@
 # EpicRig architecture
 
+This describes the current site. The new backend that will replace it is described in [NEW_BACKEND.md](NEW_BACKEND.md).
+
 State on 2026-12-23. VERIFIED = checked in the code or by running it. INFERRED = our reading, not proven.
 
 ## The system on one page

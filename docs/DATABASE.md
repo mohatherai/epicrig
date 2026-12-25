@@ -1,6 +1,7 @@
 # PostgreSQL database
 
-The new database of the restructure. The current site still uses the old one; the switch comes in a later phase.
+The new database of the restructure. The new backend (port 8003) reads it. The current site still uses the old one;
+the switch comes in a later phase.
 
 ## Create it (once)
 

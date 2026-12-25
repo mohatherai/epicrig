@@ -7,13 +7,15 @@ Estimates game FPS on cheap laptops. Estimates only.
 | Folder | What it is |
 |---|---|
 | `backend/` | The server: API, FPS estimate, Steam requirements check |
+| `backend_new/` | The new server on PostgreSQL, beside the current one, port 8003 ([how it works](docs/NEW_BACKEND.md)) |
 | `frontend/` | Five pages (`index`, `compare`, `games`, `about`, `protocol`). Sources in `src/`, `styles/`, `partials/`; the build writes `js/`, `style.css` and `protocol.html` |
 | `frontend_v2/` | The proposed new site, on its own port: `python -I scripts/serve_v2.py`. Switch with `EPICRIG_FRONTEND` ([how](frontend_v2/README.md)) |
 | `src/` | `features.py`, `features_v2.py`: shared by the server, training scripts and notebooks |
 | `models/` | Saved models and small lists. Do not edit |
-| `database/` | The new PostgreSQL database, not used by the site yet ([how to create it](docs/DATABASE.md)) |
+| `training/` | Fits the corrections for three older games |
+| `database/` | The PostgreSQL database of the new server ([how to create it](docs/DATABASE.md)) |
 | `sql/`, `scripts/` | Database definition and checks; loading, training and testing |
-| `tests/` | Quick tests without database or server |
+| `tests/` | Tests. `test_database.py` and `test_new_backend.py` need PostgreSQL; the others need no database |
 | `data/` | Raw (never edited), cleaned and own measurements |
 | `notebooks/` | Data and model notebooks, `PSO.ipynb`, `pso_final.py`, `pso_settings_study.py` |
 | `docs/` | Guides. Start with [ARCHITECTURE.md](docs/ARCHITECTURE.md) and [SECURITY.md](docs/SECURITY.md); [SHOP_DESIGN.md](docs/SHOP_DESIGN.md) is a proposal, not built |

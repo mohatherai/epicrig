@@ -1,5 +1,20 @@
 # Changelog
 
+## 2026-12-25 (new backend, beside the current one)
+
+The current site does not use it, so nothing changes for visitors. How it works: [docs/NEW_BACKEND.md](docs/NEW_BACKEND.md).
+
+### Added
+- `backend_new/`: the server in three layers (presentation, business, data) on PostgreSQL, with one FPS model. Port 8003, addresses under `/api/v2`.
+- 7 graphics cards and 20 processors linked by exact name to the full model.
+- Estimates for World of Tanks, Black Ops 4 and Overwatch, always with low confidence: `training/fit_old_games.py` learns one correction per
+  game from results of 2020. Typical error on cards left out: 14%, 15% and 14% (without the correction 38%, 30% and 52%).
+- Shops: public pages only (shops, their devices, the FPS of a device). Accounts, invites, reservations and money come later.
+- `tests/test_new_layers.py`, `tests/test_new_backend.py`, `tests/test_new_same_as_old.py`.
+
+### Not in the new menus
+- 63 graphics cards and 82 processors of the current site (mostly old or OEM versions) have no exact match in the full model.
+
 ## 2026-12-25 (PostgreSQL database)
 
 The site does not use it yet, so nothing changes for visitors.
