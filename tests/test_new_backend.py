@@ -27,6 +27,8 @@ PC = {"gpu": "NVIDIA GeForce GTX 1650 Mobile", "cpu": "Intel Core i7-9750H", "re
 OLD_GAMES = {"overwatch", "worldOfTanks", "callOfDutyBlackOps4"}
 LINKED_CARDS = {"AMD Radeon 550": "Radeon 550", "NVIDIA GeForce GTX 680 Mac Edition": "GeForce GTX 680",
                 **{f"NVIDIA Quadro {n}": f"Quadro {n}" for n in ("P1000", "P2000", "P4000", "P600", "P620")}}
+SAME_CARDS = {"NVIDIA GeForce GTX 650 Ti OEM": "GeForce GTX 650 Ti", "ATI FirePro V4800": "FirePro 3D V4800",
+              "ATI Mobility Radeon HD 5470": "Mobility Radeon HD 5470", "NVIDIA GeForce GT 635 OEM": "GeForce GT 635"}
 LINKED_CPUS = ["i3-530", "i3-540", "i3-550", "i3-560", "i5-460M", "i5-480M", "i5-560M", "i5-650", "i5-750", "i5-760", "i7-860", "i7-870",
                "i7-920", "i7-930", "i7-950", "i7-960", "i7-970", "i7-980", "i7-980X", "i7-990X"]
 client = TestClient(app, base_url="http://127.0.0.1", raise_server_exceptions=False)
@@ -78,6 +80,21 @@ class Fps(Api):
             self.assertIn(number, model["cpus"].name[cpus[f"Intel Core {short}"].key].split(), short)
         for changes in [{"gpu": n} for n in LINKED_CARDS] + [{"cpu": f"Intel Core {n}"} for n in LINKED_CPUS]:
             self.assertIsNotNone(self.fps(game="grandTheftAuto5", **changes)["results"][0]["confidence"], changes)
+
+    def test_four_extra_names_stand_beside_the_normal_card(self):
+        for name, normal in SAME_CARDS.items():
+            self.assertEqual(self.get("/gpus", q=name)["items"][0], name)
+            self.assertEqual(self.fps(gpu=name)["results"], self.fps(gpu=normal)["results"], name)
+        self.assertNotIn("NVIDIA GeForce GTX 750 Ti OEM", hardware_search.graphics_cards())      # a different chip
+
+    def test_every_common_laptop_has_estimates(self):
+        """The buttons of the Check page."""
+        text = (ROOT / "frontend_v2" / "src" / "components" / "presets.ts").read_text(encoding="utf-8")
+        laptops = re.findall(r'gpu: "([^"]+)", cpu: "([^"]+)"', text)
+        self.assertEqual(len(laptops), 6)
+        for gpu, cpu in laptops:
+            given = [r for r in self.fps(gpu=gpu, cpu=cpu, resolution=720, setting="low")["results"] if r["confidence"] != "none"]
+            self.assertGreater(len(given), 150, gpu)
 
     def test_the_three_older_games_are_always_low(self):
         for changes in ({}, {"gpu": "GeForce RTX 5090"}, {"gpu": "AMD Radeon RX 580"}, {"gpu": "Intel UHD Graphics 620", "resolution": 720}):

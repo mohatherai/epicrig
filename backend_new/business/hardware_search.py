@@ -6,20 +6,24 @@ from ..data import hardware_queries
 from . import fps_estimator
 
 
-def _menu(rows, id_column, site_names, model_key):
+def _menu(rows, id_column, site_names, model_key, extra_names=()):
     """{name: hardware}. The site's own names come first; any other name is added when no site name stands for it.
+    An extra name stands beside the hardware's own name and never replaces it.
 
     model_key: a database row -> its key in the FPS model, or None. Hardware without one is left out: it can get no estimate."""
     by_id = {row[id_column]: row for row in rows}
     menu, taken = {}, set()
 
-    def add(name, row, approximate=False):
+    def add(name, row, approximate=False, replaces=True):
         key = model_key(row)
         if key is not None:
             menu[name] = SimpleNamespace(name=name, id=row[id_column], key=key, score=row["score"], approximate=approximate)
-            taken.add(key)
+            if replaces:
+                taken.add(key)
     for alias in site_names:
         add(alias["alias"], by_id[alias[id_column]], alias.get("is_approximate", False))
+    for alias in extra_names:
+        add(alias["alias"], by_id[alias[id_column]], alias["is_approximate"], replaces=False)
     for row in rows:
         if model_key(row) not in taken:
             add(row["name"], row)
@@ -30,7 +34,8 @@ def _menu(rows, id_column, site_names, model_key):
 def graphics_cards():
     cards = fps_estimator.model()["cards"]
     menu = _menu(hardware_queries.graphics_cards(), "gpu_id", hardware_queries.graphics_card_site_names(),
-                 lambda row: row["match_key"] if row["match_key"] in cards.index else None)
+                 lambda row: row["match_key"] if row["match_key"] in cards.index else None,
+                 hardware_queries.graphics_card_extra_names())
     # Not a card of its own in the benchmark list: its score belongs to the processor.
     vega = fps_estimator.VEGA_7
     menu[cards.name[vega]] = SimpleNamespace(name=cards.name[vega], id=None, key=vega, score=None, approximate=False)

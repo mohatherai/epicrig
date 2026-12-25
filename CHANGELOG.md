@@ -1,5 +1,19 @@
 # Changelog
 
+## 2026-12-25 (four card names, a new button, no winner on low confidence)
+
+Only the new site on port 8002 changes.
+
+### Changed
+- Compare names no winner when the confidence of either laptop is low, and says in how many games. Before, a weaker card could look faster.
+- "Common laptops": UHD 620 with i5-8250U replaces HD 5500, which has no estimate in any game.
+
+### Added
+- Four graphics card names, linked to the same card under its normal name (`database/extra_names.sql`, [why](docs/MISSING_HARDWARE.md)).
+
+### Undo
+- `git revert` this commit, `npm run build` in `frontend_v2`, then in the database: `DELETE FROM gpu_aliases WHERE source_id = 10; DELETE FROM sources WHERE source_id = 10;`
+
 ## 2026-12-25 (the new site uses the new backend)
 
 Only port 8002 changes. The current site and its server are untouched.

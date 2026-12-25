@@ -24,7 +24,8 @@ function draw(): void {
   more.hidden = true;
   if (shown) {
     const answer = duels(shown.first, shown.second);
-    settings.textContent = `${t("cmp.settings", { r: shown.resolution, s: t(`level.${shown.setting}`) })}${answer.without ? ` ${t("cmp.without", { n: answer.without })}` : ""}`;
+    settings.textContent = [t("cmp.settings", { r: shown.resolution, s: t(`level.${shown.setting}`) }),
+      ...(answer.unsure ? [t("cmp.unsure", { n: answer.unsure })] : []), ...(answer.without ? [t("cmp.without", { n: answer.without })] : [])].join(" ");
     score.replaceChildren(...answer.score);
     rows.replaceChildren(...firstPart(answer.rows, all, more));
   }

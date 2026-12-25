@@ -10,16 +10,17 @@ import { rangeBar } from "./rangeBar.js";
 /** Without a likely number: the middle of the range, as FPS ratios go. Used to compare, never shown. */
 const middle = (r: Given): number => r.fps_likely ?? Math.sqrt(r.fps_low * r.fps_high);
 
-/** What the two ranges allow us to say, and no more. */
-function finding(a: Given, b: Given): "cmp.a" | "cmp.b" | "cmp.aMaybe" | "cmp.bMaybe" | "cmp.same" {
+/** What the two ranges allow us to say, and no more. A rough guess on either side never names a winner. */
+function finding(a: Given, b: Given): "cmp.a" | "cmp.b" | "cmp.aMaybe" | "cmp.bMaybe" | "cmp.same" | "cmp.low" {
+  if (a.confidence === "low" || b.confidence === "low") return "cmp.low";
   if (a.fps_low > b.fps_high) return "cmp.a";
   if (b.fps_low > a.fps_high) return "cmp.b";
   const [one, two] = [middle(a), middle(b)], gap = (two - one) / Math.max(1, Math.min(one, two));
   return Math.abs(gap) < 0.1 ? "cmp.same" : gap > 0 ? "cmp.bMaybe" : "cmp.aMaybe";
 }
 
-export function duels(first: GameCard[], second: GameCard[]): { rows: HTMLElement[]; score: HTMLElement[]; without: number } {
-  const count = { A: 0, same: 0, B: 0 };
+export function duels(first: GameCard[], second: GameCard[]): { rows: HTMLElement[]; score: HTMLElement[]; without: number; unsure: number } {
+  const count = { A: 0, same: 0, B: 0, unsure: 0 };
   const other = new Map(second.map((card) => [card.game_key, card]));
   const pairs = first.flatMap((a) => { const b = other.get(a.game_key); return b ? [[a, b] as const] : []; });
   const both = ([a, b]: readonly [GameCard, GameCard]): boolean => isGiven(a) && isGiven(b);
@@ -40,7 +41,7 @@ export function duels(first: GameCard[], second: GameCard[]): { rows: HTMLElemen
       item.append(side);
     }
     if (!isGiven(a) || !isGiven(b)) { item.append(el("p", "fine", t("cmp.cannot"))); return item; }
-    const found = finding(a, b), winner = found === "cmp.same" ? "same" : found.startsWith("cmp.a") ? "A" : "B";
+    const found = finding(a, b), winner = found === "cmp.low" ? "unsure" : found === "cmp.same" ? "same" : found.startsWith("cmp.a") ? "A" : "B";
     count[winner] += 1;
     item.dataset.winner = winner;
     item.append(el("p", "fine", t(found)));
@@ -53,5 +54,5 @@ export function duels(first: GameCard[], second: GameCard[]): { rows: HTMLElemen
     tile.append(number, el("span", "", t(text)));
     return tile;
   });
-  return { rows, score, without: pairs.filter((pair) => !both(pair)).length };
+  return { rows, score, without: pairs.filter((pair) => !both(pair)).length, unsure: count.unsure };
 }

@@ -1,9 +1,10 @@
 # Hardware the new site does not have
 
-63 graphics cards and 82 processors of the current site have no exact match in the benchmark list, so the new site leaves them out.
-**This is only a list. Nothing is linked until the owner approves it.** "Certain" means the published specifications are the same.
+63 graphics cards and 82 processors of the current site have no exact match in the benchmark list. The owner approved 4 of the cards on
+2026-12-25: they are linked in `database/extra_names.sql`. The new site leaves out the other 59 cards and all 82 processors.
+**Nothing more is linked until the owner approves it.** "Certain" means the published specifications are the same.
 
-## Certain: 4 graphics cards
+## Certain and linked: 4 graphics cards
 
 | Missing name | Normal version | Why |
 |---|---|---|

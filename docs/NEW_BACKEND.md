@@ -42,7 +42,7 @@ Errors have the same shape as in [API.md](API.md).
   requirements, and one number per game, learned from results of 2020, corrects it. They are always shown with low confidence.
   After a new model is trained, run `training/fit_old_games.py` again.
 - **Requirements are kept in memory** (about 155,000 games, read at the start). The same check as one SQL query took 0.8 seconds.
-- **Names are linked exactly or not at all.** 63 graphics cards and 82 processors of the current menus have no exact match and are left out ([the list](MISSING_HARDWARE.md)).
+- **Names are linked exactly or not at all.** 59 graphics cards and 82 processors of the current menus have no certain match and are left out ([the list](MISSING_HARDWARE.md)).
 - **A new sentence for visitors** also needs its Arabic text in `frontend_v2/src/text.server.ts`. A test checks this.
 - **Serial numbers** of shop devices are never read by this server.
 

@@ -13,7 +13,7 @@ ROOT = Path(__file__).resolve().parents[1]
 sys.dont_write_bytecode = True
 sys.path.insert(0, str(ROOT / "database"))
 from connection import connect  # noqa: E402
-from load_data import manifest, run_checks  # noqa: E402
+from load_data import add_extra_names, manifest, run_checks  # noqa: E402
 
 SHOP_TABLES = {"rules", "users", "shops", "shop_members", "shop_plans", "commission_bands", "listings", "listing_photos", "featured_periods",
                "reservations", "consignments", "charges", "payments", "reports", "audit_log"}
@@ -46,13 +46,21 @@ class DatabaseTest(unittest.TestCase):
 
 class Catalog(DatabaseTest):
     def test_every_row_arrived(self):
+        added = {"sources": 1, "gpu_aliases": 4}                 # by extra_names.sql
         for table, rows in manifest().items():
-            self.assertEqual(self.one(f"SELECT count(*) FROM {table}"), rows, table)
+            self.assertEqual(self.one(f"SELECT count(*) FROM {table}"), rows + added.get(table, 0), table)
         self.assertEqual(self.one("SELECT count(*) FROM fps_results"), 83325)
 
     def test_rules_hold(self):
         for name, broken in run_checks(self.db):
             self.assertEqual(broken, 0, name)
+
+    def test_extra_names_can_be_added_again(self):
+        names = "SELECT string_agg(alias || ' = ' || name, '; ' ORDER BY alias) FROM gpu_aliases a JOIN gpus USING (gpu_id) WHERE a.source_id = 10"
+        before = self.one(names)
+        add_extra_names(self.db)
+        self.assertEqual(self.one(names), before)
+        self.assertEqual(before.count(" = "), 4)
 
     def test_no_sql_server(self):
         for path in (ROOT / "database").glob("*.*"):

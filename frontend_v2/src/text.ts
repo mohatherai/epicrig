@@ -100,6 +100,8 @@ export const TEXT: Record<string, Pair> = {
   "cmp.b": ["B is faster: the ranges do not overlap.", "B أسرع: المديان لا يتداخلان."],
   "cmp.aMaybe": ["A is probably faster, but the ranges overlap.", "A أسرع على الأرجح، لكن المديين يتداخلان."],
   "cmp.bMaybe": ["B is probably faster, but the ranges overlap.", "B أسرع على الأرجح، لكن المديين يتداخلان."],
+  "cmp.low": ["No winner: the confidence is low.", "لا نحدد الأسرع: الثقة منخفضة."],
+  "cmp.unsure": ["Games where we name no winner because the confidence is low: {n}.", "ألعاب لا نحدد فيها الأسرع لأن الثقة منخفضة: {n}."],
   "cmp.same": ["No clear difference.", "لا فرق واضح."],
   "lib.title": ["Steam games", "ألعاب Steam"],
   "lib.label": ["Requirements check, not an FPS prediction", "فحص متطلبات، وليس توقعاً للإطارات"],

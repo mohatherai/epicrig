@@ -1,6 +1,7 @@
 """Create the PostgreSQL tables and fill them from data/import/. Everything or nothing: one transaction.
 
 Run: python -I database/load_data.py        (about a minute; the database must exist and be empty, see docs/DATABASE.md)
+     python -I database/load_data.py --names      (only adds the names of extra_names.sql to a loaded database)
 """
 import csv
 import gzip
@@ -48,6 +49,25 @@ def run_checks(cursor):
     return [(name, cursor.execute(sql).fetchone()[0]) for name, sql in zip(parts[::2], parts[1::2])]
 
 
+def add_extra_names(cursor):
+    cursor.execute((HERE / "extra_names.sql").read_text(encoding="utf-8"))
+
+
+def stop_if_broken(cursor):
+    broken = [(name, count) for name, count in run_checks(cursor) if count]
+    if broken:
+        raise SystemExit(f"Checks failed, nothing was saved: {broken}")
+
+
+def only_names():
+    count = "SELECT count(*) FROM gpu_aliases"
+    with connect() as connection, connection.cursor() as cursor:
+        before = cursor.execute(count).fetchone()[0]
+        add_extra_names(cursor)
+        stop_if_broken(cursor)
+        print(f"{cursor.execute(count).fetchone()[0] - before} names added")
+
+
 def main():
     started, expected = time.time(), manifest()
     with connect() as connection, connection.cursor() as cursor:
@@ -59,13 +79,12 @@ def main():
             if rows != expected[table]:
                 raise SystemExit(f"{table}: {rows} rows loaded, {expected[table]} expected. Nothing was saved.")
             print(f"{rows:>9,}  {table}")
+        add_extra_names(cursor)
         cursor.execute((HERE / "shop_schema.sql").read_text(encoding="utf-8"))
         cursor.execute("ANALYZE")
-        broken = [(name, count) for name, count in run_checks(cursor) if count]
-        if broken:
-            raise SystemExit(f"Checks failed, nothing was saved: {broken}")
+        stop_if_broken(cursor)
     print(f"Loaded and checked in {time.time() - started:.0f} seconds")
 
 
 if __name__ == "__main__":
-    main()
+    only_names() if sys.argv[1:] == ["--names"] else main()
