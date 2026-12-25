@@ -20,6 +20,7 @@ export function mountCatalog(onRetry: () => void): void {
     const shared = (usable[0]?.notes ?? []).filter((note) => usable.every((card) => card.notes.includes(note)));
     const said = estimate.status === "ready" ? estimate.data.warnings : [];     // already written in the answer above
     serverList(notes, shared.filter((note) => !said.includes(note)));
+    if (usable.length > 0 && usable.length < cards.length) notes.append(el("li", "", t("catalog.without", { n: cards.length - usable.length })));
     const open = new Set(Array.from(rows.querySelectorAll<HTMLElement>("details[open]"), (row) => row.dataset.game));
     const max = scaleMax(Math.max(0, ...usable.map((card) => card.fps_high ?? 0)));
     rows.replaceChildren(...usable.map((card) =>

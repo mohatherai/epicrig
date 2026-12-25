@@ -34,5 +34,10 @@ Run from the project folder with `python -I scripts/<name>.py`. They import each
 | Script | Job |
 |---|---|
 | `train_v2.py` | Compares, calibrates and saves the model |
+| `clean_new_data.py` | Makes the clean copy of `new_data/` and locks 20% of the videos for testing |
+| `train_full.py` | `save`: trains the full-coverage model (off by default). `test`: before/after on the locked videos |
+| `link_site_names.py` | Links the site's names to the full model's names. Run it after `train_full.py save` |
+| `clean_new_data_v2.py` | Second cleaning: keeps every row, with repairs and a quality level. Writes only `data/clean/full_v2/` |
+| `train_full_v2.py` | Candidate model on that data (`cv`, `save`, `test`). Never touches the live model |
 | `retrain_with_measurements.py` | Trains again with our own measurements |
 | `eval_leakage.py`, `eval_requirement_check.py`, `eval_steam_estimate.py` | Measure how good the answers are |

@@ -21,8 +21,35 @@ A breaking change would go to `/api/v2`. The routes without `/v1` are older and 
 | `POST /settings` | Best picture settings that keep 30 FPS, for one game |
 | `POST /settings/options` | All 12 settings for one game, best picture first |
 | `GET /requirements` | Search about 155,000 Steam games and compare a computer with their store-page requirements. **Not an FPS prediction** |
+| `/full/...` | Every measured game and card, with a confidence level. **Off by default**, see "Full coverage" |
 
 Names sent to `/predict` and `/settings` must be exact `name` / `game_key` values from the search and games endpoints.
+
+## Full coverage (off by default)
+
+These routes exist only when the server runs with `EPICRIG_FULL_MODEL=on`; otherwise they answer `404`. They use their own
+names, so take the names from these lists, not from `/gpus` and `/games`.
+
+| Method and path | What it gives |
+|---|---|
+| `GET /full/games?q=&limit=` | Measured games |
+| `GET /full/gpus?q=&limit=`, `GET /full/cpus?q=&limit=` | Search graphics cards and processors |
+| `GET /full/steam-games?q=&limit=` | Other Steam games: `steam_appid`, `name`, `steam_release_year`. They only get a low-confidence estimate |
+| `POST /full/predict` | `gpu`, `cpu`, `resolution` (720, 1080, 1440, 2160), `setting` (low, med, high, max), and `game` or `steam_appid`. All measured games when both are left out |
+
+Always show `label`, `confidence_label` and `reason`. What each `confidence` contains:
+
+| `confidence` | `fps_low`, `fps_high` | `fps_likely` | Show as |
+|---|---|---|---|
+| `high` | yes | yes | Range and the likely FPS |
+| `medium` | yes | `null` | Range, marked as an estimate |
+| `low` | yes | `null` | Range, marked as a rough guess |
+| `none` | `null` | `null` | The `reason`, no number |
+
+`tests_of_card_in_game`, `tests_of_card` and `tests_of_game` count independent videos.
+
+The site's own pages use `GET /full/site/options` and `POST /full/site/predict`, which accept the site's names as well as the
+names above. With the flag on, `GET /options` also has `"full_model": true`; with the flag off that field does not exist.
 
 ## Game details
 

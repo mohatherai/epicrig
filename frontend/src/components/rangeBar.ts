@@ -10,11 +10,11 @@ export const likelyBand = (r: { likely_low: number | null; likely_high: number |
 
 const LINES = [30, 60];
 
-/** max: the end of the scale. Bars that are compared must share it. */
-export function rangeBar(low: number, mid: number, high: number, max: number, likely: Band | null): HTMLElement {
+/** max: the end of the scale. Bars that are compared must share it. mid: null when there is no number to stand behind. */
+export function rangeBar(low: number, mid: number | null, high: number, max: number, likely: Band | null): HTMLElement {
   const bar = el("div", "range");
   bar.setAttribute("role", "img");
-  const spoken = t("range.alt", { low, mid, high });
+  const spoken = mid === null ? t("range.altOnly", { low, high }) : t("range.alt", { low, mid, high });
   bar.setAttribute("aria-label", likely ? `${spoken}. ${t("term.likely")}: ${likely[0]}–${likely[1]} FPS` : spoken);
   const part = (name: string, from: number, to?: number): void => {
     const node = el("span", `range__${name}`), left = percentOf(from, max);
@@ -24,7 +24,7 @@ export function rangeBar(low: number, mid: number, high: number, max: number, li
   part(likely ? "full" : "likely", low, high);          // without an inner band the whole range is the answer
   if (likely) part("likely", ...likely);
   LINES.forEach((fps) => part("line", fps));
-  part("mid", mid);
+  if (mid !== null) part("mid", mid);
   return bar;
 }
 

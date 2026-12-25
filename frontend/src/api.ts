@@ -20,7 +20,7 @@ export class ApiError extends Error {
   }
 }
 
-async function request<T>(path: string, init: RequestInit | undefined, fallback: string): Promise<T> {
+export async function request<T>(path: string, init: RequestInit | undefined, fallback: string): Promise<T> {
   let res: Response;
   try {
     res = await fetch(path, init);
@@ -36,7 +36,7 @@ async function request<T>(path: string, init: RequestInit | undefined, fallback:
   return (await res.json()) as T;
 }
 
-const post = (body: object): RequestInit => ({
+export const post = (body: object): RequestInit => ({
   method: "POST",
   headers: { "Content-Type": "application/json" },
   body: JSON.stringify(body),
@@ -65,14 +65,21 @@ function getGames(): Promise<ApiGame[]> {
   return gameList;
 }
 
+/** The full-coverage model's own requests, loaded only when the server says it is on. Until then null. */
+let full: typeof import("./full.js") | null = null;
+
 export async function getOptions(): Promise<Options> {
   const failed = "Could not load options from the server.";
   const [gpus, cpus, menu, games] = await Promise.all([
     request<Named>(`${V1}/gpus?limit=1000`, undefined, failed),
     request<Named>(`${V1}/cpus?limit=1000`, undefined, failed),
-    request<{ resolutions: number[]; settings: string[] }>(`${V1}/options`, undefined, failed),
+    request<{ resolutions: number[]; settings: string[]; full_model?: boolean }>(`${V1}/options`, undefined, failed),
     getGames(),
   ]);
+  if (menu.full_model) {
+    full = await import("./full.js");
+    return full.getOptions();
+  }
   return {
     gpus: gpus.items.map((g) => g.name).sort(),
     cpus: cpus.items.map((c) => c.name).sort(),
@@ -86,6 +93,7 @@ const ask = (body: CatalogRequest | PredictRequest): Promise<ApiPrediction> =>
   request<ApiPrediction>(`${V1}/predict`, post(body), "Please check your choices.");
 
 export async function predict(req: PredictRequest): Promise<PredictResponse> {
+  if (full) return full.predict(req);
   const r = (await ask(req)).results[0];
   if (!r) throw new ApiError("http", "Please check your choices.");
   return {
@@ -98,6 +106,7 @@ export async function predict(req: PredictRequest): Promise<PredictResponse> {
 }
 
 export async function getCatalog(req: CatalogRequest): Promise<CatalogResponse> {
+  if (full) return full.getCatalog(req);
   const [prediction, list] = await Promise.all([
     ask(req),
     getGames(),
@@ -112,8 +121,10 @@ export async function getCatalog(req: CatalogRequest): Promise<CatalogResponse> 
   }));
 }
 
-export const getSettings = (req: SettingsRequest) =>
-  request<SettingsResponse>(`${V1}/settings`, post(req), "Could not load the best settings.");
+export async function getSettings(req: SettingsRequest): Promise<SettingsResponse> {
+  const answer = await request<SettingsResponse>(`${V1}/settings`, post(req), "Could not load the best settings.");
+  return full ? full.reword(answer) : answer;
+}
 
 export const getSettingOptions = (req: SettingsRequest) =>
   request<OptionRow[]>(`${V1}/settings/options`, post(req), "Could not load the option table.");

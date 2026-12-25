@@ -238,6 +238,14 @@ const stored = ((): string | null => {
 let lang: Lang = stored === "ar" || stored === "en" ? stored : navigator.language.startsWith("ar") ? "ar" : "en";
 const listeners: (() => void)[] = [];
 
+/** More texts and server sentences, or other words for the same key (full.ts). The page is written again at once. */
+export function addTexts(texts: Record<string, Pair>, sentences: Pair[]): void {
+  Object.assign(TEXT, texts);
+  SERVER.push(...sentences);
+  apply();
+  listeners.forEach((listener) => listener());
+}
+
 export const getLang = (): Lang => lang;
 
 export function t(key: string, vars: Record<string, string | number> = {}): string {

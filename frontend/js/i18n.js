@@ -235,6 +235,13 @@ const stored = (() => {
 })();
 let lang = stored === "ar" || stored === "en" ? stored : navigator.language.startsWith("ar") ? "ar" : "en";
 const listeners = [];
+/** More texts and server sentences, or other words for the same key (full.ts). The page is written again at once. */
+export function addTexts(texts, sentences) {
+    Object.assign(TEXT, texts);
+    SERVER.push(...sentences);
+    apply();
+    listeners.forEach((listener) => listener());
+}
 export const getLang = () => lang;
 export function t(key, vars = {}) {
     const pair = TEXT[key];

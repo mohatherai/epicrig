@@ -11,9 +11,14 @@ import { likelyBand, rangeBar, rangeTicks } from "./rangeBar.js";
 import { skeletons } from "./skeleton.js";
 import { term } from "./term.js";
 function answer(r) {
+    if (r.fps_low === null || r.fps_high === null || r.verdict === null) { // the full-coverage model says when it does not know
+        const why = el("ul", "notes");
+        serverList(why, r.warnings);
+        return [el("p", "figure figure--word", t("result.none")), why];
+    }
     const likely = likelyBand(r), [low, high] = likely ?? [r.fps_low, r.fps_high], max = scaleMax(r.fps_high);
     const label = el("p"), figure = el("p", "figure"), numbers = ltr(fpsRange(low, high)), gauge = el("div"), verdict = el("p");
-    label.append(likely ? term("likely") : t("range.full"), ` · ${t("label.unmeasured")}`);
+    label.append(likely ? term("likely") : t("range.full"), r.full ? ` · ${t(`confidence.${r.confidence}`)}` : "", ` · ${t("label.unmeasured")}`);
     numbers.append(" ", el("small", "", "FPS"));
     figure.append(numbers);
     gauge.append(rangeBar(r.fps_low, r.fps_mid, r.fps_high, max, likely), rangeTicks(max));

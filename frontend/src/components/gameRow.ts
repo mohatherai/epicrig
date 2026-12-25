@@ -5,7 +5,7 @@ import { el, ltr, named, steamHeader } from "../utils/dom.js";
 import { fpsRange, initials } from "../utils/format.js";
 import { verdictBadge } from "./badge.js";
 import { needChips } from "./checklist.js";
-import { facts } from "./facts.js";
+import { confidenceLine, facts } from "./facts.js";
 import { likelyBand, rangeBar } from "./rangeBar.js";
 import { term } from "./term.js";
 
@@ -35,8 +35,10 @@ export function gameRow(game: GameCard, art: GameArtEntry | undefined, max: numb
   title.append(named("strong", game.display_name));
   if (game.steam_release_year !== null) title.append(el("span", "fine", t("card.steam", { year: game.steam_release_year })));
   const likely = likelyBand(game), [low, high] = likely ?? [game.fps_low!, game.fps_high!];
+  const fps = ltr(`${fpsRange(low, high)} FPS`, "span", "row__fps");
+  if (game.full) fps.append(confidenceLine(game));
   summary.append(picture(game.display_name, art), title, rangeBar(game.fps_low!, game.fps_mid!, game.fps_high!, max, likely),
-    ltr(`${fpsRange(low, high)} FPS`, "span", "row__fps"), verdictBadge(game.verdict!, true));
+    fps, verdictBadge(game.verdict!, true));
 
   const extra = el("div", "stack");
   if (needs) {

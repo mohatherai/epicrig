@@ -50,6 +50,10 @@ FRONTEND = (ROOT / (_text("EPICRIG_FRONTEND") or "frontend")).resolve()
 if not FRONTEND.is_relative_to(ROOT) or not (FRONTEND / "index.html").is_file():
     raise RuntimeError("EPICRIG_FRONTEND must name a folder of this project with a built index.html")
 MODEL_MODE = _text("EPICRIG_MODEL").lower()        # "" (default), "v2" or "old"
+# "on" adds the full-coverage routes (/api/v1/full, every game and card) and the pages then use them. Off by default.
+if _text("EPICRIG_FULL_MODEL").lower() not in ("", "off", "on"):
+    raise ValueError("EPICRIG_FULL_MODEL must be on or off")
+FULL_MODEL = _text("EPICRIG_FULL_MODEL").lower() == "on"
 
 
 def database_settings():

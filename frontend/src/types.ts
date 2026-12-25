@@ -3,7 +3,9 @@
 // first: the compiler then points to every place that needs updating.
 
 export type Verdict = "smooth" | "playable" | "borderline" | "unknown" | "poor";
-export type Confidence = "low" | "medium";
+export type Confidence = "low" | "medium" | "high";       // high: only from the full-coverage model
+/** Set only on answers of the full-coverage model (full.ts). Then fps_mid is given for high confidence only. */
+export interface FullEvidence { tests_of_card: number | null }
 
 export interface Options {
   gpus: string[];
@@ -28,22 +30,23 @@ export type CatalogRequest = Omit<PredictRequest, "game">;
 export type SettingsRequest = Pick<PredictRequest, "gpu" | "cpu" | "game">;
 
 export interface PredictResponse {
-  fps_low: number;
-  fps_mid: number;
-  fps_high: number;
+  fps_low: number | null;            // null = no estimate; only the full-coverage model answers that
+  fps_mid: number | null;
+  fps_high: number | null;
   likely_low: number | null;         // the inner band; null when the older model answered
   likely_high: number | null;
-  verdict: Verdict;
+  verdict: Verdict | null;
   verdict_label: string;
   warnings: string[];
   sample_count: number | null;       // trusted measurements of this exact setup; null = unknown
   gpu_sample_count: number | null;
   game_sample_count: number | null;  // this graphics card in this game, any settings
-  confidence: Confidence;
+  confidence: Confidence | null;
   estimate_label: string;
-  model: "old" | "v2";
+  model: "old" | "v2" | "full";
   ram_warning: string | null;
   is_estimate: boolean;
+  full?: FullEvidence;
 }
 
 export interface GameCard {
@@ -64,6 +67,7 @@ export interface GameCard {
   estimate_label: string | null;
   ram_warning: string | null;
   notes: string[];                   // what the server says about this answer
+  full?: FullEvidence;
 }
 
 export type CatalogResponse = GameCard[];

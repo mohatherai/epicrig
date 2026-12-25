@@ -1,5 +1,36 @@
 # Changelog
 
+## 2026-12-25 (new full model)
+
+Used only with `EPICRIG_FULL_MODEL=on`. The state before this is in `C:\EpicRig_archive\backup_before_model_v2`.
+
+### Changed
+- `models/full/model.joblib` is now trained on the second cleaning (60,477 rows, before 35,616). On the locked videos the error is 15.8% (before 15.7%), and 17.5% (before 18.9%) where a card had under 3 videos in that game.
+- The confidence explanation shows the new errors: about 9% (high), 15% (medium) and 21% (low).
+
+### Added
+- `scripts/clean_new_data_v2.py` and `scripts/train_full_v2.py`. Their data is in `data/clean/full_v2/` (not in git).
+
+## 2026-12-25 (the pages use the full model when it is on)
+
+With `EPICRIG_FULL_MODEL` off, the API answers and the pages are the same as before. The state before this is in
+`C:\EpicRig_archive\backup_before_full_pages`.
+
+### Added
+- With the flag on, Check and Compare show the full-coverage range with its confidence level, for 205 games. The likely FPS is shown for high confidence only.
+- `backend/api_full_site.py`, `frontend/src/full.ts` (loaded by the browser only when the flag is on), `tests/test_full_site.py`.
+- `scripts/link_site_names.py`: which site name is which card, processor and game in the full model (`models/full/site_names.json`, not in git).
+- Hardware or games without a certain match still get the current model's answer, and the answer says so.
+
+## 2026-12-25 (full coverage, off by default)
+
+Without `EPICRIG_FULL_MODEL=on` nothing changes. The state before this is in `C:\EpicRig_archive\backup_before_full_model`.
+
+### Added
+- `/api/v1/full/...`: an FPS range with a confidence level (high, medium, low, none) for 202 measured games, 2,995 graphics cards and other Steam games.
+- `scripts/clean_new_data.py`, `scripts/train_full.py`, `src/features_full.py`, `backend/full_model.py`, `backend/api_full.py`, `tests/test_full_model.py`, `data/game_name_aliases.txt`.
+- The model (`models/full/`) and the clean data (`data/clean/full/`) hold PassMark scores and are not in git.
+
 ## 2026-12-23 (cleanup)
 
 - Old work left the project for `C:\EpicRig_archive\from_project_2026-12-23` (list and checksums inside): `_archive/`, `db/`, old screenshots, two unused data files.

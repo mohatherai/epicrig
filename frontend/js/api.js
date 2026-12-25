@@ -10,7 +10,7 @@ export class ApiError extends Error {
         this.detail = detail;
     }
 }
-async function request(path, init, fallback) {
+export async function request(path, init, fallback) {
     let res;
     try {
         res = await fetch(path, init);
@@ -25,7 +25,7 @@ async function request(path, init, fallback) {
     }
     return (await res.json());
 }
-const post = (body) => ({
+export const post = (body) => ({
     method: "POST",
     headers: { "Content-Type": "application/json" },
     body: JSON.stringify(body),
@@ -40,6 +40,8 @@ function getGames() {
         .catch((err) => { gameList = null; throw err; }));
     return gameList;
 }
+/** The full-coverage model's own requests, loaded only when the server says it is on. Until then null. */
+let full = null;
 export async function getOptions() {
     const failed = "Could not load options from the server.";
     const [gpus, cpus, menu, games] = await Promise.all([
@@ -48,6 +50,10 @@ export async function getOptions() {
         request(`${V1}/options`, undefined, failed),
         getGames(),
     ]);
+    if (menu.full_model) {
+        full = await import("./full.js");
+        return full.getOptions();
+    }
     return {
         gpus: gpus.items.map((g) => g.name).sort(),
         cpus: cpus.items.map((c) => c.name).sort(),
@@ -58,6 +64,8 @@ export async function getOptions() {
 }
 const ask = (body) => request(`${V1}/predict`, post(body), "Please check your choices.");
 export async function predict(req) {
+    if (full)
+        return full.predict(req);
     const r = (await ask(req)).results[0];
     if (!r)
         throw new ApiError("http", "Please check your choices.");
@@ -70,6 +78,8 @@ export async function predict(req) {
     };
 }
 export async function getCatalog(req) {
+    if (full)
+        return full.getCatalog(req);
     const [prediction, list] = await Promise.all([
         ask(req),
         getGames(),
@@ -83,7 +93,10 @@ export async function getCatalog(req) {
         estimate_label: r.label, ram_warning: r.ram_note, notes: r.details,
     }));
 }
-export const getSettings = (req) => request(`${V1}/settings`, post(req), "Could not load the best settings.");
+export async function getSettings(req) {
+    const answer = await request(`${V1}/settings`, post(req), "Could not load the best settings.");
+    return full ? full.reword(answer) : answer;
+}
 export const getSettingOptions = (req) => request(`${V1}/settings/options`, post(req), "Could not load the option table.");
 export function getRequirements(query) {
     const q = new URLSearchParams();

@@ -49,8 +49,14 @@ if config.ALLOWED_HOSTS:
 app.add_middleware(SlowLog, limit_ms=config.SLOW_MS)
 app.add_middleware(SecurityHeaders, pages=FRONTEND, production=config.PRODUCTION)
 
-errors.install(app, routers=[api_v1.router, api_legacy.router])
-app.include_router(api_v1.router)
-app.include_router(api_legacy.router)
+routers = [api_v1.router, api_legacy.router]
+if config.FULL_MODEL:                   # off by default
+    from backend import api_full, api_full_site
+    routers.append(api_full.router)
+    if api_full_site.READY:             # first: it adds a field to /api/v1/options, which tells the pages
+        routers.insert(0, api_full_site.router)
+errors.install(app, routers=routers)
+for router in routers:
+    app.include_router(router)
 # The web page. Mounted last so it never shadows the /api routes.
 app.mount("/", CachedStaticFiles(directory=FRONTEND, html=True), name="frontend")

@@ -38,3 +38,9 @@ data/clean/
 
 # model v2 holds PassMark scores (must not be published)
 models/v2/
+
+# the full-coverage model holds PassMark scores too (must not be published)
+models/full/
+
+# your original raw data (33 MB): kept on this computer and in C:\EpicRig_archive, never in git
+new_data/
