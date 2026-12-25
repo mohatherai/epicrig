@@ -6,70 +6,40 @@ Estimates game FPS on cheap laptops. Estimates only.
 
 | Folder | What it is |
 |---|---|
-| `backend/` | The server: API, FPS estimate, Steam requirements check |
-| `backend_new/` | The new server on PostgreSQL, beside the current one; it runs the new site ([how it works](docs/NEW_BACKEND.md)) |
-| `frontend/` | Five pages (`index`, `compare`, `games`, `about`, `protocol`). Sources in `src/`, `styles/`, `partials/`; the build writes `js/`, `style.css` and `protocol.html` |
-| `frontend_v2/` | The new site, with the new server, on port 8002: `python -I scripts/serve_v2.py` ([how](frontend_v2/README.md)) |
-| `src/` | `features.py`, `features_v2.py`: shared by the server, training scripts and notebooks |
-| `models/` | Saved models and small lists. Do not edit |
+| `backend/` | The server: API, FPS estimate, Steam requirements, shops and sellers ([how it works](docs/ARCHITECTURE.md)) |
+| `frontend/` | The pages, English and Arabic ([how](frontend/README.md)) |
+| `database/` | The PostgreSQL database ([how to create it](docs/DATABASE.md)) |
+| `models/` | Saved models and small lists. The site uses only `models/full/` (not in git); the others belong to the notebooks and the old site |
 | `training/` | Fits the corrections for three older games |
-| `database/` | The PostgreSQL database of the new server ([how to create it](docs/DATABASE.md)) |
-| `sql/`, `scripts/` | Database definition and checks; loading, training and testing |
-| `tests/` | Tests. `test_database.py` and `test_new_backend.py` need PostgreSQL; the others need no database |
+| `scripts/` | Start the site, make the admin account |
+| `tests/` | Tests ([list](docs/ARCHITECTURE.md#tests)) |
+| `media/` | Photos of the shops, from the first upload on. Not in git: back it up with the database |
 | `data/` | Raw (never edited), cleaned and own measurements |
 | `notebooks/` | Data and model notebooks, `PSO.ipynb`, `pso_final.py`, `pso_settings_study.py` |
-| `docs/` | Guides. Start with [ARCHITECTURE.md](docs/ARCHITECTURE.md) and [SECURITY.md](docs/SECURITY.md); [SHOP_DESIGN.md](docs/SHOP_DESIGN.md) is a proposal, not built |
-| `scratch/` | Results of the data reviews, read by the loading scripts. Not in git (private scores) |
+| `docs/` | Guides. Start with [ARCHITECTURE.md](docs/ARCHITECTURE.md), [SECURITY.md](docs/SECURITY.md) and [BACKUP.md](docs/BACKUP.md) |
+| `scratch/`, `new_data/` | Results of the data reviews and the original data. Not in git |
+
+The old site, with SQL Server, is in `C:\EpicRig_archive\old_site_2026-12-26`. How to go back: [docs/BACKUP.md](docs/BACKUP.md).
 
 ## How to run
 
 All commands are run from the project folder (`C:\EpicRig`).
 
-**Website**
+    python -I scripts/serve.py
 
-    uvicorn backend.main:app --reload
+Then open http://127.0.0.1:8000. Every address of the API: http://127.0.0.1:8000/docs. Settings are listed in `.env.example`. After editing
+`frontend/`, run `npm run build` inside it. Before putting the site online read [docs/SECURITY.md](docs/SECURITY.md), "Still open", and set
+`EPICRIG_ENV=production`.
 
-Then open http://127.0.0.1:8000. Settings are listed in `.env.example`. Before putting the site online read
-[docs/SECURITY.md](docs/SECURITY.md), "Still open", and set `EPICRIG_ENV=production`.
+**Shops and sellers.** [ACCOUNTS.md](docs/ACCOUNTS.md), [RESERVATIONS.md](docs/RESERVATIONS.md), [SELLERS.md](docs/SELLERS.md).
 
-**Database.** The website reads only `EpicRigData` (server and login from `EPICRIG_DB` in `.env`; copy `.env.example`.
-The database name written there is replaced; `EPICRIG_DB_NAME` overrides it). On this computer it is already set up.
-To add the two later changes to an `EpicRigData` built earlier:
-
-    python -I scripts/db_run.py sql/migrations/002_low_confidence.sql
-    python -I scripts/db_run.py sql/migrations/003_site_games.sql
-    python -I scripts/load_site_games.py      # copies the game list; only reads the old EpicRig database
-    python -I scripts/db_run.py sql/migrations/004_requirement_index.sql
-    python -I scripts/db_run.py sql/migrations/005_own_measurements.sql
-    python -I scripts/db_run.py sql/migrations/006_game_tier.sql
-    python -I scripts/build_requirement_index.py  # Steam requirements check, about 70 seconds; then restart the server
-    python -I scripts/run_checks.py           # 2 checks fail today: names not yet matched
-
-Without the database, estimates still work (sample counts show as unavailable) and the games list does not.
-
-**Model.** The retrained model (v2) is the default. To go back to the first one, set `EPICRIG_MODEL=old` in `.env` and restart.
-v2 is weaker than the first model on integrated graphics (error 0.392 against 0.275 on held-out chips; lower is better).
-The full data quality report is not in git: it stays on the machine that builds the data, in the ignored `data/clean/` folder.
-To rebuild it: `python -I scripts/train_v2.py compare` (hours), then `python -I scripts/train_v2.py bands`
-(ranges, about 4 minutes) and `python -I scripts/train_v2.py save quantile`.
-`models/v2/` holds PassMark scores and is git-ignored; without that file the old model is used.
-
-**Own measurements.** Measure with [docs/MEASUREMENT_PROTOCOL.md](docs/MEASUREMENT_PROTOCOL.md), then follow
-[data/measurements/README.md](data/measurements/README.md): check and load a CSV, compare the model before and after, save.
-The pass marks and results of every accuracy test are in [docs/EVALUATION_PLAN.md](docs/EVALUATION_PLAN.md).
-
-**API.** A new frontend should use `/api/v1`, described in [docs/API.md](docs/API.md)
-(changes in [CHANGELOG.md](CHANGELOG.md)). Test a running server with `python -I scripts/test_api.py`, and the
-rules and protection without a server with `python -I -m unittest discover -s tests`.
+**Own measurements.** Measure with [docs/MEASUREMENT_PROTOCOL.md](docs/MEASUREMENT_PROTOCOL.md) and keep the filled file in
+`data/measurements/`. Loading it into the database is not built yet.
 
 **What an answer means.** Always a range, with a "most likely" band inside it (about half of the results; not confirmed for integrated graphics). The verdict uses the low end only: 60+ smooth, 30+ playable,
-20+ borderline, under 20 likely not playable. Confidence is `low` or `medium`, never higher, because nothing
-has been checked on a real laptop. "Estimate, not measured" marks integrated graphics, cards flagged
-`low_confidence`, cards without trusted rows, and laptop processors added in `models/laptop_cpus.json`.
-On start the server does a short warm-up (one test prediction, a few seconds), so the first request is fast.
-After editing `frontend/src` or `frontend/styles`, run `npm run build` inside `frontend`: it compiles the TypeScript,
-bundles the stylesheets into `style.css`, turns `docs/MEASUREMENT_PROTOCOL.md` into `protocol.html` and puts the shared head, header, footer, laptop fields and file versions
-into every page.
+20+ borderline, under 20 likely not playable. Confidence is high, medium or low and says how much
+comparable data stands behind the answer. Nothing has been checked on a real laptop yet. Some hardware and games get "no estimate" on purpose.
+The first start takes some seconds, because the games and the model are read into memory.
 
 **PSO**
 
@@ -87,7 +57,7 @@ the notebooks also need Jupyter, which is not listed.
 - The picture quality score `Q = (R/720) x (1+S)` is **our assumption**, not something measured.
 - "Guaranteed FPS" in the PSO study code and sheets is a cautious low-end estimate.
   It is **not** a guarantee: about 1 in 10 past results fell below it.
-- Game pictures are Steam header images copied once for a university demo (credits in `frontend/assets/game-art.json`);
+- Game pictures are Steam header images copied once for a university demo (credits in `frontend/public/assets/game-art.json`);
   four games that are not sold on Steam show a placeholder. Pictures in "Steam games" load from Steam in the visitor's browser.
 - Only 5 of the 9 PSO answers stay stable across the 15 saved versions of the equation.
 - The effect of the graphics setting is weak in our data, and integrated graphics are less certain.

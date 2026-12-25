@@ -7,7 +7,7 @@
 __pycache__/
 *.pyc
 node_modules/
-frontend_v2/dist/
+frontend/dist/
 .venv/
 venv/
 

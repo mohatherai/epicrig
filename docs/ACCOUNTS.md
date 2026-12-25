@@ -1,6 +1,6 @@
 # Accounts, invites, the agreement and laptops
 
-Only the new site (port 8002) has them. Reservation codes and money: [RESERVATIONS.md](RESERVATIONS.md). Private sellers: [SELLERS.md](SELLERS.md).
+Reservation codes and money: [RESERVATIONS.md](RESERVATIONS.md). Private sellers: [SELLERS.md](SELLERS.md).
 
 ## First steps, once
 
@@ -8,7 +8,7 @@ Only the new site (port 8002) has them. Reservation codes and money: [RESERVATIO
 
        python -I scripts/account.py admin
 
-2. Open http://127.0.0.1:8002/login.html and sign in. You land on the admin page.
+2. Open http://127.0.0.1:8000/login.html and sign in. You land on the admin page.
 3. **Settings, the agreement:** read the draft, then publish it. A local lawyer should read it first.
 4. **Settings, commission amounts:** only needed for shops that pay a commission. Nothing is filled in.
 

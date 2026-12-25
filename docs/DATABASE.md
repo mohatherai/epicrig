@@ -1,7 +1,6 @@
 # PostgreSQL database
 
-The new database of the restructure. The new backend (port 8002) reads it. The current site still uses the old one;
-the switch comes in a later phase.
+The only database of the site. The old SQL Server databases are not used any more; they are kept. Backup: [BACKUP.md](BACKUP.md).
 
 ## Create it (once)
 

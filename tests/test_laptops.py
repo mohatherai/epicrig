@@ -17,10 +17,10 @@ import test_accounts as base  # noqa: E402
 from fastapi.testclient import TestClient  # noqa: E402
 from PIL import Image  # noqa: E402
 
-from backend_new import config  # noqa: E402
-from backend_new.business import photos  # noqa: E402
-from backend_new.presentation import routes_laptops  # noqa: E402
-from backend_new.presentation.security import BodyLimit  # noqa: E402
+from backend import config  # noqa: E402
+from backend.business import photos  # noqa: E402
+from backend.presentation import routes_laptops  # noqa: E402
+from backend.presentation.security import BodyLimit  # noqa: E402
 
 LAPTOP = {"title": "Test laptop", "condition": "used", "gpu_name": "NVIDIA GeForce GTX 1650 Mobile", "cpu_name": "Intel Core i7-9750H", "ram_gb": 8, "price_iqd": 500000}
 MINE = "/account/laptops"

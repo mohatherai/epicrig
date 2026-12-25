@@ -1,5 +1,25 @@
 # Changelog
 
+## 2026-12-26 (switch to the new site)
+
+Phase 6. The new site is now the only one: `python -I scripts/serve.py`, http://127.0.0.1:8000. Port 8002 is not used any more.
+
+### Changed
+- `backend_new/` is now `backend/`, `frontend_v2/` is `frontend/`, `scripts/serve_v2.py` is `scripts/serve.py`. Older entries below use the old names.
+- The project no longer needs SQL Server. `pyodbc` left `requirements.txt`; it stays installed.
+- `docs/ARCHITECTURE.md` describes the new server. `tests/test_security.py` and `tests/test_requirements.py` now test it.
+
+### Fixed
+- On phones the price box of a laptop page covered the photos; in Arabic the shop name and its city ran together.
+
+### Archived, nothing deleted
+- The old site, its scripts, SQL files, tests and guides, and `notebooks/real_device_check.ipynb`, which needs the old server:
+  `C:\EpicRig_archive\old_site_2026-12-26`, with checksums. The SQL Server databases and their `.bak` files are untouched.
+- The scripts that train the FPS model and load own measurements are there too. They must be moved to PostgreSQL before the next training.
+
+### Undo
+- [docs/BACKUP.md](docs/BACKUP.md): back to the old site, and back to the saved database.
+
 ## 2026-12-26 (monthly fees, buyer reward, private sellers)
 
 Last part of phase 5, only on the new site (port 8002). [docs/RESERVATIONS.md](docs/RESERVATIONS.md), [docs/SELLERS.md](docs/SELLERS.md).

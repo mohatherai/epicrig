@@ -2,8 +2,9 @@
 import { getRequirements, userMessage, wasRejected } from "../api.js";
 import { onLang, setServerText, t } from "../i18n.js";
 import type { RequirementGame, RequirementPage, RequirementQuery } from "../types.js";
-import { byId, el, named, steamHeader } from "../utils/dom.js";
-import { initials } from "../utils/format.js";
+import { reveal } from "../motion/move.js";
+import { byId, el, fillSelect, named } from "../utils/dom.js";
+import { cover } from "./cover.js";
 import { checkBadge, checklist } from "./checklist.js";
 import { failure } from "./message.js";
 import { machineText, type Machine } from "./presets.js";
@@ -13,30 +14,19 @@ import { term } from "./term.js";
 const PAGE_SIZE = 12;
 const TYPING_MS = 250;
 
-/** Steam's header picture over the game's initials; without a picture the initials stay. */
-function cover(game: RequirementGame): HTMLElement {
-  const box = el("div", "thumb");
-  box.setAttribute("aria-hidden", "true");
-  box.append(el("span", "", initials(game.name)));
-  const image = el("img");
-  image.alt = "";
-  image.loading = "lazy";
-  image.decoding = "async";
-  image.referrerPolicy = "no-referrer";
-  image.addEventListener("error", () => image.remove(), { once: true });
-  image.src = steamHeader(game.steam_appid);
-  box.append(image);
-  return box;
-}
+const FILTERS: [status: string, text: string][] = [["", "lib.all"], ["recommended", "check.recommended"], ["minimum", "check.minimum"], ["below", "check.below"], ["cannot_tell", "check.cannot_tell"]];
+const ORDERS: [value: string, text: string][] = [["popular", "lib.popular"], ["newest", "lib.newest"], ["name", "lib.name"]];
+const YEARS = ["2024", "2020", "2015", "2010"];
 
 function card(game: RequirementGame): HTMLLIElement {
-  const item = el("li", "card lib-card");
-  const head = el("div", "lib-card__head"), title = el("div"), answer = el("div", "stack"), extra = el("div", "fine");
+  const item = el("li"), box = el("article", "panel lib");
+  box.dataset.tilt = "";
+  const head = el("div", "lib__head"), title = el("div"), answer = el("div", "stack"), extra = el("div", "fine");
   const name = named("h2", game.name);
   name.tabIndex = -1;                                 // "Show more" moves the focus to the first new game
   title.append(name);
   if (game.steam_release_year) title.append(el("p", "fine", t("card.steam", { year: game.steam_release_year })));
-  head.append(cover(game), title);
+  head.append(cover(game.name, null, game.steam_appid), title);
   if (game.status) {
     const line = el("p");
     line.append(checkBadge(game.status));
@@ -52,8 +42,9 @@ function card(game: RequirementGame): HTMLLIElement {
     tier.append(term("tier"), ": ", el("strong", "", t(`tier.${game.tier}`)), `. ${t("tier.label")}`);
     extra.append(tier);
   }
-  if (game.measured_game_key) extra.append(el("p", "", t("lib.alsoMeasured")));
-  item.append(head, answer, checklist(game), extra);
+  if (game.fps_game_key) extra.append(el("p", "", t("lib.alsoMeasured")));
+  box.append(head, answer, checklist(game), extra);
+  item.append(box);
   return item;
 }
 
@@ -61,7 +52,16 @@ function card(game: RequirementGame): HTMLLIElement {
 export function mountLibrary(me: Machine | null): void {
   const list = byId("lib-cards"), count = byId("lib-count"), more = byId<HTMLButtonElement>("lib-more");
   const search = byId<HTMLInputElement>("lib-q"), year = byId<HTMLSelectElement>("lib-year"), sort = byId<HTMLSelectElement>("lib-sort");
-  const chips = Array.from(document.querySelectorAll<HTMLButtonElement>("#lib-status [data-status]"));
+  const chips = FILTERS.map(([value]) => { const chip = el("button", "chip"); chip.type = "button"; chip.dataset.status = value; return chip; });
+  byId("lib-status").replaceChildren(...chips);
+  const words = (): void => {
+    chips.forEach((chip, i) => { chip.textContent = t(FILTERS[i]![1]); });
+    const [y, o] = [year.value, sort.value || "popular"];
+    fillSelect(year, [["", t("lib.anyYear")], ...YEARS.map((n): [string, string] => [n, n])]);
+    fillSelect(sort, ORDERS.map(([value, text]) => [value, t(text)]));
+    year.value = y; sort.value = o;
+  };
+  words();
   const computer = byId("lib-computer"), message = byId("lib-message");
   let status = "", last: RequirementPage | null = null, shown: RequirementGame[] = [], turn = 0, timer = 0;
 
@@ -99,6 +99,7 @@ export function mountLibrary(me: Machine | null): void {
       const before = page === 1 ? 0 : shown.length;
       shown = page === 1 ? answer.items : [...shown, ...answer.items];
       draw();
+      reveal([...list.children].slice(before));
       if (before) list.querySelectorAll<HTMLElement>("h2")[before]?.focus();
     } catch (err) {
       if (mine !== turn) return;
@@ -127,7 +128,7 @@ export function mountLibrary(me: Machine | null): void {
   chips.forEach((chip) => chip.addEventListener("click", () => { status = chip.dataset.status ?? ""; draw(); void load(); }));
   more.addEventListener("click", () => void load((last?.page ?? 0) + 1));
 
-  onLang(draw);
+  onLang(() => { words(); draw(); });
   draw();
   void load();
 }

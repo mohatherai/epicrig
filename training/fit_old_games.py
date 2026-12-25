@@ -17,11 +17,11 @@ import pandas as pd
 ROOT = Path(__file__).resolve().parents[1]
 sys.dont_write_bytecode = True
 sys.path.insert(0, str(ROOT))
-from backend_new.business import fps_estimator as fps  # noqa: E402
-from backend_new.business.fps_features import SETTINGS, STORE_PAGE  # noqa: E402
-from backend_new.business.requirements_check import short_name  # noqa: E402
-from backend_new.config import MODEL_FOLDER  # noqa: E402
-from backend_new.data import game_queries, hardware_queries  # noqa: E402
+from backend.business import fps_estimator as fps  # noqa: E402
+from backend.business.fps_features import SETTINGS, STORE_PAGE  # noqa: E402
+from backend.business.requirements_check import short_name  # noqa: E402
+from backend.config import MODEL_FOLDER  # noqa: E402
+from backend.data import game_queries, hardware_queries  # noqa: E402
 
 GAMES = ("overwatch", "worldOfTanks", "callOfDutyBlackOps4")
 RANGE = (0.08, 0.92)                    # wider than 10% to 90%: on cards left out of the fit a range holds a little less than it promises

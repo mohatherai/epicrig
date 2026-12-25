@@ -25,7 +25,7 @@ export function needChips(game: RequirementGame): HTMLElement {
     mark.setAttribute("aria-hidden", "true");
     const name = el("span", "", part.minimum ? shorten(part.minimum) : `${t(`part.${part.part}`)}: ${t("check.unnamed")}`);
     name.dir = part.minimum ? "ltr" : "auto";
-    chip.append(mark, name, el("span", "sr-only", t(`mark.${state}`)));
+    chip.append(mark, name, el("span", "sr", t(`mark.${state}`)));
     list.append(chip);
   }
   return list;

@@ -1,7 +1,7 @@
-# Hardware the new site does not have
+# Hardware the site does not have
 
-63 graphics cards and 82 processors of the current site have no exact match in the benchmark list. The owner approved 4 of the cards on
-2026-12-25: they are linked in `database/extra_names.sql`. The new site leaves out the other 59 cards and all 82 processors.
+63 graphics cards and 82 processors of the old site have no exact match in the benchmark list. The owner approved 4 of the cards on
+2026-12-25: they are linked in `database/extra_names.sql`. The site leaves out the other 59 cards and all 82 processors.
 **Nothing more is linked until the owner approves it.** "Certain" means the published specifications are the same.
 
 ## Certain and linked: 4 graphics cards
@@ -30,7 +30,7 @@ Our rule keeps memory versions apart, so these are the owner's decision.
 ## Not certain: 52 graphics cards
 
 No row in the benchmark list, a different chip, or not proven to be the same. Example: the GTX 750 Ti **OEM** is an older, different chip than the
-GTX 750 Ti. "AMD Radeon R9 ?o" is a broken name in the current site's own list.
+GTX 750 Ti. "AMD Radeon R9 ?o" is a broken name in the old site's own list.
 
 AMD FirePro M3900; AMD Radeon HD 6450 OEM; AMD Radeon HD 6730M; AMD Radeon HD 6850M; AMD Radeon HD 6870M; AMD Radeon HD 6930; AMD Radeon HD 7770M; AMD Radeon HD 8550 OEM; AMD Radeon HD 8670 OEM; AMD Radeon HD 8760 OEM; AMD Radeon HD 8870 OEM; AMD Radeon Pro 555X; AMD Radeon R5 340X OEM; AMD Radeon R5 430 OEM; AMD Radeon R7 250 OEM; AMD Radeon R7 250E; AMD Radeon R7 265; AMD Radeon R7 350 OEM; AMD Radeon R7 350X OEM; AMD Radeon R9 270 1024SP; AMD Radeon R9 ?o; AMD Radeon RX Vega 11 Mobile; AMD Radeon RX Vega 64 Liquid Cooling; ATI Mobility Radeon HD 4530; ATI Radeon HD 2600 XT Mac Edition; ATI Radeon HD 3450 AGP; ATI Radeon HD 3650; ATI Radeon HD 4450; ATI Radeon HD 4520; ATI Radeon HD 4730; ATI Radeon HD 5570 OEM; Intel HD Graphics 2500; NVIDIA GeForce 8800 GTS 320; NVIDIA GeForce G210 OEM; NVIDIA GeForce GT 120 OEM; NVIDIA GeForce GT 220 OEM; NVIDIA GeForce GT 430; NVIDIA GeForce GT 545 OEM; NVIDIA GeForce GT 630 Rev. 2 PCIe x8; NVIDIA GeForce GT 640 Rev. 2; NVIDIA GeForce GT 640M Mac Edition; NVIDIA GeForce GT 710 OEM; NVIDIA GeForce GTX 1050 3 GB Max-Q; NVIDIA GeForce GTX 260 OEM; NVIDIA GeForce GTX 560 Ti 448; NVIDIA GeForce GTX 660M Mac Edition; NVIDIA GeForce GTX 750 Ti OEM; NVIDIA GeForce GTX 760 OEM; NVIDIA GeForce GTX 860M OEM; NVIDIA GeForce Go 6150 + nForce Go 430; NVIDIA Quadro 4100; NVIDIA Quadro P5000 Mobile
 

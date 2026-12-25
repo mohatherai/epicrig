@@ -1,10 +1,14 @@
-<footer class="footer">
+<footer class="foot">
+    <div class="foot__city" aria-hidden="true"></div>
     <div class="wrap">
-      <strong lang="en">EpicRig</strong>
-      <span data-i18n="foot.note">Estimate, not a measurement.</span>
-      <a href="protocol.html" data-i18n="nav.give">Measure your own FPS</a>
-      <span class="muted" data-i18n="foot.credit">Game images: Steam / the game publishers; for a university demo. Some load directly from Steam.</span>
+      <p class="foot__t">{{foot.t}}</p>
+      <ul>
+        <li><a href="about.html">{{nav.about}}</a></li>
+        <li><a href="protocol.html">{{nav.give}}</a></li>
+        <li><a href="shops.html">{{nav.market}}</a></li>
+        <li><a href="login.html">{{foot.shops}}</a></li>
+      </ul>
+      <p class="fine">{{foot.credit}}</p>
     </div>
   </footer>
-
-  <div id="toasts" class="toasts" role="region" aria-label="Notifications" data-i18n-label="toast.region"></div>
+  <div id="toasts" class="toasts" role="region" aria-label="{{en:toast.region}}" data-label="toast.region"></div>

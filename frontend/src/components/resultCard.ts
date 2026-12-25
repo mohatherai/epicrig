@@ -1,62 +1,83 @@
-// "Your estimate": the most likely range first, then the bar, the verdict, the evidence and every caution.
+// The answer: dial, verdict, evidence, cautions and the link. The hero shows its short form (readout).
 import { onLang, serverList, t } from "../i18n.js";
 import { copyLink } from "../share.js";
 import { getState, notify, watch } from "../state.js";
-import type { PredictResponse } from "../types.js";
+import { isGiven, type Estimate } from "../types.js";
 import { byId, el, ltr } from "../utils/dom.js";
-import { fpsRange, scaleMax } from "../utils/format.js";
-import { verdictBadge } from "./badge.js";
+import { fpsRange } from "../utils/format.js";
+import { noEstimate, verdictBadge } from "./badge.js";
 import { facts } from "./facts.js";
+import { gauge } from "./gauge.js";
 import { failure } from "./message.js";
-import { likelyBand, rangeBar, rangeTicks } from "./rangeBar.js";
+import type { HeroNumber } from "./number.js";
 import { skeletons } from "./skeleton.js";
-import { term } from "./term.js";
 
-function answer(r: PredictResponse): Node[] {
-  if (r.fps_low === null || r.fps_high === null || r.verdict === null) {          // the full-coverage model says when it does not know
-    const why = el("ul", "notes");
-    serverList(why, r.warnings);
-    return [el("p", "figure figure--word", t("result.none")), why];
+function answer(r: Estimate): Node[] {
+  const dial = el("div", "stack center"), label = el("p"), verdict = el("p"), side = el("div", "stack"), notes = el("ul", "notes");
+  if (isGiven(r)) {
+    label.append(`${t("range.full")} · ${t("label.unmeasured")}`);
+    verdict.append(verdictBadge(r.verdict));
+    dial.append(gauge(r), label, verdict);
+    side.append(facts(r));
+  } else {
+    verdict.append(noEstimate());
+    dial.append(verdict);
   }
-  const likely = likelyBand(r), [low, high] = likely ?? [r.fps_low, r.fps_high], max = scaleMax(r.fps_high);
-  const label = el("p"), figure = el("p", "figure"), numbers = ltr(fpsRange(low, high)), gauge = el("div"), verdict = el("p");
-  label.append(likely ? term("likely") : t("range.full"), r.full ? ` · ${t(`confidence.${r.confidence}`)}` : "", ` · ${t("label.unmeasured")}`);
-  numbers.append(" ", el("small", "", "FPS"));
-  figure.append(numbers);
-  gauge.append(rangeBar(r.fps_low, r.fps_mid, r.fps_high, max, likely), rangeTicks(max));
-  verdict.append(verdictBadge(r.verdict));
-  const notes = el("ul", "notes");
-  serverList(notes, r.warnings);
-  const nodes: Node[] = [label, figure, gauge, verdict, facts(r)];
-  if (r.ram_warning) {
-    const ram = el("ul", "callout callout--warn");
-    serverList(ram, [r.ram_warning]);
-    nodes.push(ram);
-  }
-  const share = el("button", "btn", t("share")), line = el("p");
+  if (r.ram_note) { const ram = el("ul", "callout callout--warn"); serverList(ram, [r.ram_note]); side.append(ram); }
+  serverList(notes, r.details);
+  const share = el("button", "btn"), line = el("p");
   share.type = "button";
+  share.append(el("span", "", t("share")));
   share.addEventListener("click", () => void copyLink().then((ok) => notify("neutral", t(ok ? "share.done" : "share.manual"))));
   line.append(share);
-  return [...nodes, notes, line];
+  side.append(notes, line);
+  return [dial, side];
 }
 
-export function mountResultCard(gameName: (key: string) => string, onRetry: () => void): void {
-  const box = byId("result"), status = byId("result-status"), about = byId("result-for");
-  function draw(): void {
-    const { estimate, lastChoice: c, slow } = getState();
-    about.replaceChildren();
-    if (c) {
-      about.append(ltr(gameName(c.game)), ` · ${c.resolution}p · ${t(`level.${c.setting}`)} · `,
-        ltr(`${c.gpu} · ${c.cpu}${c.ram_gb ? ` · ${c.ram_gb} GB` : ""}`));
-    }
-    status.textContent = estimate.status === "loading" ? t("result.working") : estimate.status === "ready" ? t("result.ready") : "";
-    if (estimate.status === "loading") {
-      box.replaceChildren(...skeletons(1, "line", "div"), ...skeletons(1, "figure", "div"), ...skeletons(2, "line", "div"), ...skeletons(1, "facts", "div"));
-      if (slow) box.prepend(el("p", "hint", t("result.slow")));
-    } else if (estimate.status === "ready") box.replaceChildren(...answer(estimate.data));
-    else if (estimate.status === "error") box.replaceChildren(failure(estimate.message, onRetry));
+/** What the giant number stands for. One likely number exists only with high confidence; otherwise it is the low end, as in the verdict. */
+const meaning = (r: Estimate): "num.likely" | "num.low" | "num.thin" => (r.fps_likely !== null ? "num.likely" : r.verdict === "unknown" ? "num.thin" : "num.low");
+
+export function mountResultCard(number: HeroNumber, gameName: (key: string) => string, onRetry: () => void): void {
+  const box = byId("result"), about = byId("result-for"), readout = byId("readout"), idle = Array.from(readout.childNodes);
+  readout.tabIndex = -1;
+
+  function short(): void {
+    const { estimate, slow } = getState();
+    if (estimate.status === "loading") readout.replaceChildren(el("p", "readout__t", t(slow ? "result.slow" : "result.working")));
+    else if (estimate.status === "ready") {
+      const r = estimate.data, title = el("p", "readout__t"), line = el("p"), verdict = el("p"), more = el("a", "", t("num.go")), go = el("p");
+      title.append(el("strong", "", t(isGiven(r) ? meaning(r) : "result.none")));
+      if (isGiven(r)) {
+        line.append(`${t("range.full")}: `, ltr(`${fpsRange(r.fps_low, r.fps_high)} FPS`, "strong"), ` · ${t(`confidence.${r.confidence}`)} · ${t("label.unmeasured")}`);
+        verdict.append(verdictBadge(r.verdict));
+      } else {
+        const why = el("ul");
+        serverList(why, r.details);
+        line.append(t("num.noneP"));
+        verdict.append(...Array.from(why.children, (item) => el("span", "", `${item.textContent ?? ""} `)));
+      }
+      more.href = "#answer";
+      go.append(more);
+      readout.replaceChildren(title, line, verdict, go);
+    } else if (estimate.status === "error") readout.replaceChildren(failure(estimate.message, onRetry));
+    else readout.replaceChildren(...idle);
   }
-  watch((s) => s.estimate, draw);
-  watch((s) => s.slow, () => { if (getState().estimate.status === "loading") draw(); });
-  onLang(draw);
+  function draw(): void {
+    const { estimate, lastChoice: c } = getState();
+    about.replaceChildren();
+    if (c) about.append(ltr(gameName(c.game)), ` · ${c.resolution}p · ${t(`level.${c.setting}`)} · `, ltr(`${c.gpu} · ${c.cpu}${c.ram_gb ? ` · ${c.ram_gb} GB` : ""}`));
+    if (estimate.status === "loading") box.replaceChildren(...skeletons(1, "dial", "div"), ...skeletons(1, "facts", "div"));
+    else if (estimate.status === "ready") box.replaceChildren(...answer(estimate.data));
+    else if (estimate.status === "error") box.replaceChildren(failure(estimate.message, onRetry));
+    short();
+  }
+  const spin = (): void => {
+    const { estimate } = getState();
+    number.busy(estimate.status === "loading");
+    if (estimate.status === "ready") number.show(estimate.data.fps_likely ?? estimate.data.fps_low, meaning(estimate.data));
+    if (estimate.status === "error") number.show(null);
+  };
+  watch((s) => s.estimate, () => { draw(); spin(); });
+  watch((s) => s.slow, () => { if (getState().estimate.status === "loading") short(); });
+  onLang(() => { draw(); spin(); });
 }

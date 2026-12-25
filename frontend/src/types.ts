@@ -1,11 +1,9 @@
-// Shapes of what the backend sends and receives (docs/API.md),
+// Shapes of what the backend sends and receives (docs/ARCHITECTURE.md),
 // plus the page's own state types. If the backend changes a field, change it here
 // first: the compiler then points to every place that needs updating.
 
 export type Verdict = "smooth" | "playable" | "borderline" | "unknown" | "poor";
-export type Confidence = "low" | "medium" | "high";       // high: only from the full-coverage model
-/** Set only on answers of the full-coverage model (full.ts). Then fps_mid is given for high confidence only. */
-export interface FullEvidence { tests_of_card: number | null }
+export type Confidence = "high" | "medium" | "low" | "none";
 
 export interface Options {
   gpus: string[];
@@ -27,50 +25,29 @@ export interface PredictRequest {
 // The catalog asks for every game, so it sends everything except the game.
 export type CatalogRequest = Omit<PredictRequest, "game">;
 
-export interface PredictResponse {
-  fps_low: number | null;            // null = no estimate; only the full-coverage model answers that
-  fps_mid: number | null;
-  fps_high: number | null;
-  likely_low: number | null;         // the inner band; null when the older model answered
-  likely_high: number | null;
-  verdict: Verdict | null;
-  verdict_label: string;
-  warnings: string[];
-  sample_count: number | null;       // trusted measurements of this exact setup; null = unknown
-  gpu_sample_count: number | null;
-  game_sample_count: number | null;  // this graphics card in this game, any settings
-  confidence: Confidence | null;
-  estimate_label: string;
-  model: "old" | "v2" | "full";
-  ram_warning: string | null;
-  is_estimate: boolean;
-  full?: FullEvidence;
-}
-
-export interface GameCard {
+/** One answer. Without an estimate (confidence "none") the three FPS fields and the verdict are null and details says why. */
+export interface Estimate {
   game_key: string;
-  display_name: string;
-  steam_release_year: number | null;
-  status: "ok" | "no_estimate";
+  game_name: string;
+  confidence: Confidence;
   fps_low: number | null;
-  fps_mid: number | null;
   fps_high: number | null;
-  likely_low: number | null;
-  likely_high: number | null;
+  fps_likely: number | null;         // one single number, only with high confidence
   verdict: Verdict | null;
-  verdict_label: string | null;
-  sample_count: number | null;
-  game_sample_count: number | null;
-  confidence: Confidence | null;
-  estimate_label: string | null;
-  ram_warning: string | null;
-  notes: string[];                   // what the server says about this answer
-  full?: FullEvidence;
+  tests_of_card_in_game: number;     // independent tests of this graphics card in this game, any settings
+  tests_of_card: number;             // the same in all games
+  details: string[];                 // what the server says about this answer
+  ram_note: string | null;
 }
+/** An answer that has numbers. */
+export type Given = Estimate & { fps_low: number; fps_high: number; verdict: Verdict };
+export const isGiven = <T extends Estimate>(r: T): r is T & Given => r.fps_low !== null && r.fps_high !== null && r.verdict !== null;
 
+export interface Game { key: string; name: string; steam_appid: number | null; year: number | null }
+export type GameCard = Estimate & { year: number | null; steam_appid: number | null };
 export type CatalogResponse = GameCard[];
 
-// frontend/assets/game-art.json: which picture belongs to which game, and where it came from.
+// public/assets/game-art.json: which picture belongs to which game, and where it came from.
 export interface GameArtEntry {
   image: string | null;
   width?: number;
@@ -96,7 +73,7 @@ export interface RequirementGame {
   steam_appid: number;
   name: string;
   steam_release_year: number | null;
-  measured_game_key: string | null;
+  fps_game_key: string | null;           // set when the Check page has an estimate for it
   status: CheckStatus | null;
   status_label: string | null;
   reason: string | null;
@@ -145,7 +122,7 @@ export interface AppState {
   slow: boolean;                           // the work is taking longer than usual
   lastChoice: PredictRequest | null;       // what "Try again" repeats
   toast: ToastMessage | null;
-  estimate: Remote<PredictResponse>;
+  estimate: Remote<Estimate>;
   catalog: Remote<CatalogResponse>;
   art: GameArt;
   needs: Record<string, RequirementGame>;   // store-page requirements of the measured games, by game_key

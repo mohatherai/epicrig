@@ -1,105 +1,61 @@
-# EpicRig architecture
+# How EpicRig is built
 
-This describes the current site. The new backend that will replace it is described in [NEW_BACKEND.md](NEW_BACKEND.md).
+One server (`backend/`) answers the API and shows the pages built in `frontend/`. Its only database is PostgreSQL.
 
-State on 2026-12-23. VERIFIED = checked in the code or by running it. INFERRED = our reading, not proven.
+    python -I scripts/serve.py
 
-## The system on one page
+Then open http://127.0.0.1:8000 for the site, or http://127.0.0.1:8000/docs to try every address. It needs the built pages
+(`npm ci` and `npm run build` in `frontend`), the loaded database ([DATABASE.md](DATABASE.md)) and
+`models/full/` (not in git). Back to the old site: [BACKUP.md](BACKUP.md).
 
-```mermaid
-flowchart LR
-  V[Visitor's browser] -->|pages, /api/v1| M[backend/main.py<br/>headers, limits, CORS]
-  M --> F[frontend/<br/>built pages]
-  M --> A[api_v1.py<br/>routes, JSON shapes]
-  A --> S[services.py + model_v2.py<br/>FPS estimate] --> MO[(models/)]
-  A --> R[requirements.py<br/>Steam check]
-  A --> C[catalog.py, evidence.py<br/>game list, result counts]
-  R & C --> D[db.py] --> DB[(SQL Server<br/>EpicRigData)]
-  RAW[data/raw] --> SC[scripts/] --> DB
-  DB --> T[scripts/train_v2.py] --> MO
-```
+## Three layers
 
-The website only reads. Everything that writes (loading data, training) is a script a person starts by hand.
+Each layer uses only the one below it. `tests/test_layers.py` fails when a file breaks this, when SQL stands outside `data/`, or when
+anything of the old database appears.
 
-## Folders
-
-| Folder | Job | In git |
+| Folder | Job | Files |
 |---|---|---|
-| `backend/` | The server | yes |
-| `frontend/` | The five pages. `src/`, `styles/`, `partials/` are the sources; `js/`, `style.css`, `protocol.html` are built from them | yes |
-| `frontend_v2/` | The new site on port 8002. It uses only the new backend ([NEW_BACKEND.md](NEW_BACKEND.md)) | yes, except `node_modules/` |
-| `src/` | `features.py`, `features_v2.py`: shared by the server, the training scripts and the notebooks | yes |
-| `models/` | Model files and small lists. `models/v2/` holds private benchmark scores | yes, except `v2/` |
-| `sql/` | Database definition, migrations, checks; `setup/` is run once by an administrator | yes |
-| `scripts/` | Load data, review names, train, measure accuracy, test | yes |
-| `tests/` | Quick tests that need no database and no running server | yes |
-| `data/` | `raw/` (never edited), `clean/` (private), `processed/`, `measurements/` | partly |
-| `notebooks/`, `docs/` | Study notebooks, guides | yes |
-| `scratch/` | `quality/` and `merge_check/`: results of the data reviews. `load_fps.py`, `load_gpus.py` and others read them, so keep them | no |
+| `presentation/` | Addresses, JSON shapes, errors, protection | `routes_fps`, `routes_hardware`, `routes_games`, `routes_shops`, `routes_accounts`, `routes_laptops`, `routes_reservations`, `routes_sellers`, `schemas`, `errors`, `security`, `static_files` (the pages) |
+| `business/` | The rules | `fps_check` (names in, answers out), `fps_estimator`, `fps_features`, `hardware_search`, `game_list`, `requirements_check`, `shop_pages`, `accounts`, `passwords`, `shop_joining`, `shop_laptops`, `shop_ending`, `fees`, `private_sellers`, `reservations`, `photos`, `terms_draft`, `problems`, `startup` |
+| `data/` | SQL and files; writing only through `database.changes()` | `database`, `hardware_queries`, `game_queries`, `requirement_queries`, `shop_queries`, `account_queries`, `invite_queries`, `laptop_queries`, `seller_queries`, `reservation_queries`, `money_queries`, `ending_queries`, `audit`, `photo_files`, `model_file` |
 
-## Backend: one job per file
+`config.py` reads the settings, `main.py` puts the parts together. A future settings optimizer goes into `business/settings_advisor.py`.
 
-| File | Job | May use |
-|---|---|---|
-| `main.py` | Puts the parts together, nothing else | all |
-| `config.py` | The only place that reads `.env` and environment variables | nothing |
-| `security.py` | Headers, request size limit, request rate limit | `errors` |
-| `errors.py` | One error shape; details stay in the log | nothing |
-| `web.py` | Static files, compression, cache; list of files that are public | nothing |
-| `api_v1.py`, `schemas.py` | Routes and JSON shapes of `/api/v1` | services, never SQL |
-| `api_legacy.py` | The first routes, without `/v1`. The site no longer uses them | services |
-| `services.py`, `model_v2.py` | Estimate FPS | `models/` |
-| `requirements.py` | The Steam requirements check. Searches in memory, reads only the shown page from the database | `db` |
-| `catalog.py`, `evidence.py` | Game list; how many real results stand behind an answer | `db` |
-| `db.py` | Connection and queries. Values are always passed as parameters | `config` |
-| `warmup.py` | Slow one-time work before the first request | services |
+## Addresses (`/api/v2`)
 
-## Frontend: five pages, one set of parts
+| Address | Answer |
+|---|---|
+| `GET /health`, `/options` | Is the database up; resolutions and settings |
+| `GET /gpus`, `/cpus` (`q`, `limit`) | Names to pick |
+| `GET /games` | The games with FPS estimates |
+| `POST /fps` | One game or all: range, confidence, verdict, reasons |
+| `GET /requirements` | The Steam requirements check |
+| `GET /shops`, `/shops/{slug}` | Active shops; one shop with its devices |
+| `GET /listings/{id}`, `/listings/{id}/fps` | One device; its FPS in every game |
 
-| Page | Holds | Script |
-|---|---|---|
-| `index.html` | Check: the form, the answer, every game | `src/main.ts` |
-| `compare.html` | Two laptops, the same games and settings | `src/compare.ts` |
-| `games.html` | Steam requirements check | `src/games.ts` |
-| `about.html` | How it works, what the verdicts mean, limits of the data | `src/about.ts` |
-| `protocol.html` | How to measure and send a result (built from `docs/MEASUREMENT_PROTOCOL.md`) | `src/guide.ts` |
+Sign-in, invites, a shop's own laptops and the admin: [ACCOUNTS.md](ACCOUNTS.md).
 
-`partials/` holds the head, header, footer and laptop fields once; the build puts them in every page. The chosen laptop travels in the link, so
-nothing is stored about the visitor except the language. `styles/tokens.css` holds every colour, size and timing.
-Build with `npm run build` in `frontend/`.
+Every error looks like `{"error": {"code", "message", "fields"?}}`.
 
-## What was unused, repeated or in the wrong place
+## Good to know
 
-Removed or moved (all VERIFIED: no other file used them, and the answers of the API stayed the same):
+- **FPS is never stored.** Every answer is calculated, also for a device in a shop.
+- **Three older games** (World of Tanks, Black Ops 4, Overwatch) have no recent tests. The model estimates them from their stated
+  requirements, and one number per game, learned from results of 2020, corrects it. They are always shown with low confidence.
+  After a new model is trained, run `training/fit_old_games.py` again.
+- **Training the FPS model and loading own measurements** still belong to the old code in `C:\EpicRig_archive\old_site_2026-12-26`:
+  those scripts read SQL Server. They must be moved to PostgreSQL before the next training.
+- **Requirements are kept in memory** (about 155,000 games, read at the start). The same check as one SQL query took 0.8 seconds.
+- **Names are linked exactly or not at all.** 59 graphics cards and 82 processors of the current menus have no certain match and are left out ([the list](MISSING_HARDWARE.md)).
+- **A new sentence for visitors** also needs its Arabic text in `frontend/src/text.server.ts`. A test checks this.
+- **Serial numbers** of shop devices are never read by this server.
 
-| What | Was | Now |
-|---|---|---|
-| Environment read in several files | `main`, `db`, `services` | `config.py` only |
-| Error handling, security, old routes inside `main.py` | one long file | `errors.py`, `security.py`, `api_legacy.py` |
-| `GPU_MEASUREMENTS`, `overall()`, a `sys.path` trick | unused | removed |
-| `fillList`, `prettyName`, `capitalize`, `fps` icon, ghost button, round-corner sizes, several texts | unused | removed |
-| Header and footer copied in each page | repeated | `partials/` |
-| Steam search, guide and check on one long page | mixed | three pages |
+## Tests
 
-Needs a decision (nothing here was deleted):
+    python -I tests/test_layers.py              # these three need no database
+    python -I tests/test_security.py
+    python -I tests/test_requirements.py
+    python -I tests/test_database.py            # the others need PostgreSQL; nothing they do is saved
+    python -I tests/test_backend.py             # and the model and the built pages
+    python -I tests/test_accounts.py            # also test_laptops, test_reservations, test_sellers
 
-| What | Finding | Suggestion |
-|---|---|---|
-| `/api/...` without `/v1` | VERIFIED: the site does not call them. INFERRED: nobody else does | Remove after a notice in the changelog |
-| `C:\EpicRig_archive` (about 650 MB) | VERIFIED: old backups and old work, moved out of the project; nothing reads it | Keep the newest ones on another disk |
-| `src/` at the top and `frontend/src/` | VERIFIED: same name, different things | Rename `src/` only together with the notebooks |
-
-## Rules for new code
-
-1. Routes do not contain SQL, and `db.py` does not know about JSON.
-2. A new setting goes into `config.py` and `.env.example`.
-3. A new public file must be added to the list in `web.py`; everything else answers 404.
-4. A new outside address (picture, script) must be added to the policy in `security.py`.
-5. Inside `/api/v1` fields are added, never renamed or removed.
-
-## Checks
-
-    python -I -m unittest discover -s tests      # rules and protection, under a second
-    python -I scripts/test_api.py                     # every endpoint of a running server
-    python -I scripts/run_checks.py                   # the data; 2 checks fail today (names not matched)
-    npm run build                                     # in frontend/; also checks the types

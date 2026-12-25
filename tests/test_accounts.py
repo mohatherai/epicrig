@@ -19,10 +19,10 @@ sys.path[:0] = [str(ROOT), str(ROOT / "database")]
 from fastapi import FastAPI  # noqa: E402
 from fastapi.testclient import TestClient  # noqa: E402
 
-from backend_new.business import accounts, passwords, problems, shop_joining, terms_draft  # noqa: E402
-from backend_new.config import database_settings  # noqa: E402
-from backend_new.data import database, invite_queries  # noqa: E402
-from backend_new.presentation import errors, routes_accounts, routes_laptops, routes_sellers, routes_shops  # noqa: E402
+from backend.business import accounts, passwords, problems, shop_joining, terms_draft  # noqa: E402
+from backend.config import database_settings  # noqa: E402
+from backend.data import database, invite_queries  # noqa: E402
+from backend.presentation import errors, routes_accounts, routes_laptops, routes_sellers, routes_shops  # noqa: E402
 
 SITE = "http://127.0.0.1"
 PASSWORD, OWNER_PASSWORD = "test admin password", "test owner password"
@@ -289,7 +289,7 @@ class Accounts(Shared):
 
 class Words(unittest.TestCase):
     def test_every_problem_has_arabic_words(self):
-        words = (ROOT / "frontend_v2" / "src" / "account" / "text.ts").read_text(encoding="utf-8")
+        words = (ROOT / "frontend" / "src" / "account" / "text.ts").read_text(encoding="utf-8")
         for sentence in problems.SENTENCES.values():
             self.assertRegex(words, re.escape(f'["{sentence}", "') + r"[^\"]*[\u0600-\u06ff]")
 

@@ -2,6 +2,9 @@
 
 How to measure: [docs/MEASUREMENT_PROTOCOL.md](../../docs/MEASUREMENT_PROTOCOL.md) (English and Arabic).
 
+**Since 2026-12-26 only step 1 works.** The scripts of steps 2 to 4 wrote to the old SQL Server database and are in
+`C:\EpicRig_archive\old_site_2026-12-26`. Keep your filled files here; loading them into PostgreSQL is not built yet.
+
 1. Copy `template.csv`, for example to `2026-12-lenovo-v15.csv`. One line per run: 3 runs of a game are 3 lines.
 2. Check it (nothing is saved): `python -I scripts/import_measurements.py data/measurements/2026-12-lenovo-v15.csv`
 3. Load it: the same command with `--load` at the end. Wrong lines are refused with the reason; correct them and run it again.

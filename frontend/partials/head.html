@@ -1,32 +1,31 @@
-<meta name="theme-color" content="#0A0D0B">
+<meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title data-ar="{{ar:{title}}}">{{en:{title}}}</title>
+  <meta name="description" content="Which games can your cheap laptop really run? An FPS range, not a promise.">
+  <meta name="theme-color" content="#0B0616">
   <link rel="icon" href="favicon.svg" type="image/svg+xml">
   <link rel="icon" href="favicon.ico" sizes="48x48">
   <link rel="apple-touch-icon" href="apple-touch-icon.png">
   <link rel="manifest" href="site.webmanifest">
   <meta property="og:type" content="website">
   <meta property="og:title" content="EpicRig: will your laptop run it?">
-  <meta property="og:description" content="Which games can your cheap laptop really run? An FPS estimate, not a measurement.">
+  <meta property="og:description" content="An FPS range for cheap laptops, and how sure we are. An estimate, not a measurement.">
   <meta property="og:image" content="/og-image.png">
-  <meta property="og:image:width" content="1200">
-  <meta property="og:image:height" content="630">
-  <meta name="twitter:card" content="summary_large_image">
   <script>
-    /* What depends on a laptop in the address has its place from the start (see library.ts). */
-    if (/[?&]gpu=/.test(location.search)) document.documentElement.dataset.laptop = "";
-    /* Language and direction before anything is painted. Arabic waits for its words (see .wait in base.css). */
-    (function (root, lang) {
-      try { lang = localStorage.getItem("epicrig-lang"); } catch (e) { /* private mode */ }
+    /* Before the first paint: language, direction, motion mode, and whether the address carries a laptop. */
+    (function (root, lang, motion) {
+      try { lang = localStorage.getItem("epicrig-lang"); motion = localStorage.getItem("epicrig-motion"); } catch (e) { /* private mode */ }
       if (lang !== "en" && lang !== "ar") lang = /^ar/.test(navigator.language) ? "ar" : "en";
-      if (lang === "en") return;
-      root.lang = "ar"; root.dir = "rtl"; root.className = "wait";
-      ["display-700", "text-400", "text-600"].forEach(function (name) {
+      root.lang = lang; root.dir = lang === "ar" ? "rtl" : "ltr";
+      root.dataset.motion = matchMedia("(prefers-reduced-motion: reduce)").matches ? "none"
+        : motion === "light" || motion === "full" ? motion : navigator.connection && navigator.connection.saveData ? "light" : "full";
+      if (/[?&]gpu=/.test(location.search)) root.dataset.laptop = "";
+      ["hud-700", "text-400", "text-600"].forEach(function (name) {
         var link = document.createElement("link");
         link.rel = "preload"; link.as = "font"; link.type = "font/woff2"; link.crossOrigin = "";
-        link.href = "assets/fonts/" + name + "-arabic.woff2";
+        link.href = "assets/fonts/" + name + (lang === "ar" ? "-arabic" : "-latin") + ".woff2";
         document.head.appendChild(link);
       });
     })(document.documentElement);
   </script>
-  <link rel="preload" href="assets/fonts/display-700-latin.woff2" as="font" type="font/woff2" crossorigin>
-  <link rel="preload" href="assets/fonts/text-400-latin.woff2" as="font" type="font/woff2" crossorigin>
-  <link rel="preload" href="assets/fonts/text-600-latin.woff2" as="font" type="font/woff2" crossorigin>
+  <!--assets-->

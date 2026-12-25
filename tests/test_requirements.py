@@ -1,4 +1,4 @@
-"""The rule that turns three comparisons into one answer. No database needed. Run: python -I -m unittest discover -s tests"""
+"""The rule that turns three comparisons into one answer. No database needed. Run: python -I tests/test_requirements.py"""
 import sys
 import unittest
 from pathlib import Path
@@ -6,7 +6,7 @@ from pathlib import Path
 import numpy as np
 
 sys.path.insert(0, str(Path(__file__).resolve().parent.parent))
-from backend.requirements import _name_order, _statuses  # noqa: E402
+from backend.business.requirements_check import name_order, statuses  # noqa: E402
 
 NONE = np.nan
 
@@ -14,7 +14,7 @@ NONE = np.nan
 def status(minimum, recommended, have=(100, 100, 16)):
     needs = {f"{level}_{part}": np.array([value], dtype=float) for level, values in (("min", minimum), ("rec", recommended))
              for part, value in zip(("gpu", "cpu", "ram"), values)}
-    return str(_statuses(needs, dict(zip(("gpu", "cpu", "ram"), have)))[0])
+    return str(statuses(needs, dict(zip(("gpu", "cpu", "ram"), have)))[0])
 
 
 class Rule(unittest.TestCase):
@@ -34,7 +34,7 @@ class Rule(unittest.TestCase):
         self.assertEqual(status((106, 50, 8), (NONE, NONE, NONE)), "below")
 
     def test_names_sort_as_people_expect(self):
-        self.assertEqual(sorted(["zoo", "élan", "7 days", "[x]", "dark"], key=_name_order), ["[x]", "7 days", "dark", "élan", "zoo"])
+        self.assertEqual(sorted(["zoo", "élan", "7 days", "[x]", "dark"], key=name_order), ["[x]", "7 days", "dark", "élan", "zoo"])
 
 
 if __name__ == "__main__":

@@ -1,6 +1,7 @@
 # Shop feature: design proposal
 
-**Nothing here is built.** It is a proposal to agree on first. All of it is a recommendation (INFERRED), not a tested result.
+This is the first design. Most of it is built, some parts in another way: [ACCOUNTS.md](ACCOUNTS.md), [RESERVATIONS.md](RESERVATIONS.md) and [SELLERS.md](SELLERS.md)
+say how the site really works.
 
 ## What it does
 

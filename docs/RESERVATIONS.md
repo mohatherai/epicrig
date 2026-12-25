@@ -1,6 +1,6 @@
 # Reservations, sales and money
 
-Only the new site (port 8002) has them. Payment always happens outside the site: here it is only written down.
+Payment always happens outside the site: here it is only written down.
 
 ## How it goes
 

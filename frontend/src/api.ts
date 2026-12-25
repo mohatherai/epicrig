@@ -1,12 +1,13 @@
 // Everything that talks to the server lives here, so the rest of the page never calls fetch().
 // Every failure becomes one ApiError, and userMessage() is the one place that words it.
 import type {
-  CatalogRequest, CatalogResponse, Confidence, GameArt, Options, PredictRequest, PredictResponse,
-  RequirementPage, RequirementQuery, Verdict,
+  CatalogRequest, CatalogResponse, Estimate, Game, GameArt, Options, PredictRequest, RequirementPage, RequirementQuery,
 } from "./types.js";
 
 const NETWORK_MESSAGE = "Could not reach the server. Is it running?";
 const SERVER_MESSAGE = "The server had a problem. Your choices are fine: try again in a moment.";
+/** Codes with a general sentence of our own. Any other code comes with a sentence written for the visitor. */
+const GENERAL = new Set(["validation_error", "unknown_value", "not_found", "method_not_allowed", "request_error", "rate_limited", "payload_too_large"]);
 const BUSY_MESSAGE = "Too many requests. Wait a minute, then try again.";
 
 export class ApiError extends Error {
@@ -15,6 +16,7 @@ export class ApiError extends Error {
     message: string,
     // The sentence the server sent for a choice it rejected (HTTP 422), if any.
     readonly detail?: string,
+    readonly code?: string,
   ) {
     super(message);
   }
@@ -30,10 +32,11 @@ export async function request<T>(path: string, init: RequestInit | undefined, fa
   if (!res.ok) {
     const body = (await res.json().catch(() => null)) as { error?: { code?: string; message?: unknown } } | null;
     const { code, message } = body?.error ?? {};
-    throw new ApiError("http", res.status === 429 ? BUSY_MESSAGE : res.status >= 500 ? SERVER_MESSAGE : fallback,
-      code === "unknown_value" && typeof message === "string" ? message : undefined);
+    const spoken = res.status < 500 && code && !GENERAL.has(code) && typeof message === "string" ? message : null;
+    throw new ApiError("http", spoken ?? (res.status === 429 ? BUSY_MESSAGE : res.status >= 500 ? SERVER_MESSAGE : fallback),
+      code === "unknown_value" && typeof message === "string" ? message : undefined, code);
   }
-  return (await res.json()) as T;
+  return (res.status === 204 ? undefined : await res.json()) as T;
 }
 
 export const post = (body: object): RequestInit => ({
@@ -42,89 +45,65 @@ export const post = (body: object): RequestInit => ({
   body: JSON.stringify(body),
 });
 
-// ---- /api/v1 (docs/API.md), turned into the shapes the components already use ----
-const V1 = "/api/v1";
+// ---- the backend (docs/ARCHITECTURE.md) ----
+export const API = "/api/v2";
 
-interface ApiGame { game_key: string; name: string; steam_release_year: number | null }
-interface ApiResult {
-  game_key: string; game_name: string; fps_low: number; fps_mid: number; fps_high: number;
-  verdict: Verdict; verdict_label: string; confidence: Confidence; sample_count: number | null;
-  likely_low: number | null; likely_high: number | null; game_sample_count: number | null;
-  gpu_sample_count: number | null; label: string; model: "old" | "v2"; details: string[]; ram_note: string | null;
-}
-interface ApiPrediction { results: ApiResult[] }
-interface Named { items: { name: string }[] }
+interface Named { items: string[] }
 
-let gameList: Promise<ApiGame[]> | null = null;
+let gameList: Promise<Game[]> | null = null;
 
 /** The list of games is asked for once and shared; a failure is forgotten, so "Try again" asks again. */
-function getGames(): Promise<ApiGame[]> {
-  gameList ??= request<{ games: ApiGame[] }>(`${V1}/games`, undefined, "Could not load the games list.")
+function getGames(): Promise<Game[]> {
+  gameList ??= request<{ games: Game[] }>(`${API}/games`, undefined, "Could not load the games list.")
     .then((answer) => answer.games)
     .catch((err: unknown) => { gameList = null; throw err; });
   return gameList;
 }
 
-/** The full-coverage model's own requests, loaded only when the server says it is on. Until then null. */
-let full: typeof import("./full.js") | null = null;
+const OPTIONS_FAILED = "Could not load options from the server.";
+
+export async function getHardware(): Promise<{ gpus: string[]; cpus: string[] }> {
+  const [gpus, cpus] = await Promise.all([request<Named>(`${API}/gpus?limit=5000`, undefined, OPTIONS_FAILED), request<Named>(`${API}/cpus?limit=5000`, undefined, OPTIONS_FAILED)]);
+  return { gpus: gpus.items.sort(), cpus: cpus.items.sort() };
+}
 
 export async function getOptions(): Promise<Options> {
-  const failed = "Could not load options from the server.";
-  const [gpus, cpus, menu, games] = await Promise.all([
-    request<Named>(`${V1}/gpus?limit=1000`, undefined, failed),
-    request<Named>(`${V1}/cpus?limit=1000`, undefined, failed),
-    request<{ resolutions: number[]; settings: string[]; full_model?: boolean }>(`${V1}/options`, undefined, failed),
+  const [hardware, menu, games] = await Promise.all([
+    getHardware(),
+    request<{ resolutions: number[]; settings: string[] }>(`${API}/options`, undefined, OPTIONS_FAILED),
     getGames(),
   ]);
-  if (menu.full_model) {
-    full = await import("./full.js");
-    return full.getOptions();
-  }
   return {
-    gpus: gpus.items.map((g) => g.name).sort(),
-    cpus: cpus.items.map((c) => c.name).sort(),
-    games: games.map((g) => ({ key: g.game_key, name: g.name })).sort((a, b) => a.name.localeCompare(b.name)),
-    resolutions: menu.resolutions,
-    settings: menu.settings,
+    ...hardware, resolutions: menu.resolutions, settings: menu.settings,
+    games: games.map(({ key, name }) => ({ key, name })).sort((a, b) => a.name.localeCompare(b.name)),
   };
 }
 
-const ask = (body: CatalogRequest | PredictRequest): Promise<ApiPrediction> =>
-  request<ApiPrediction>(`${V1}/predict`, post(body), "Please check your choices.");
+const ask = async (body: CatalogRequest | PredictRequest): Promise<Estimate[]> =>
+  (await request<{ results: Estimate[] }>(`${API}/fps`, post(body), "Please check your choices.")).results;
 
-export async function predict(req: PredictRequest): Promise<PredictResponse> {
-  if (full) return full.predict(req);
-  const r = (await ask(req)).results[0];
-  if (!r) throw new ApiError("http", "Please check your choices.");
-  return {
-    fps_low: r.fps_low, fps_mid: r.fps_mid, fps_high: r.fps_high,
-    likely_low: r.likely_low, likely_high: r.likely_high, game_sample_count: r.game_sample_count, verdict: r.verdict,
-    verdict_label: r.verdict_label, warnings: r.details, sample_count: r.sample_count,
-    gpu_sample_count: r.gpu_sample_count, confidence: r.confidence, estimate_label: r.label,
-    model: r.model, ram_warning: r.ram_note, is_estimate: true,
-  };
+export async function predict(req: PredictRequest): Promise<Estimate> {
+  const [answer] = await ask(req);
+  if (!answer) throw new ApiError("http", "Please check your choices.");
+  return answer;
 }
 
+/** Every game on one laptop, best first; games without an estimate come last. */
 export async function getCatalog(req: CatalogRequest): Promise<CatalogResponse> {
-  if (full) return full.getCatalog(req);
-  const [prediction, list] = await Promise.all([
-    ask(req),
-    getGames(),
-  ]);
-  const info = new Map(list.map((g) => [g.game_key, g]));
-  return prediction.results.map((r) => ({
-    game_key: r.game_key, display_name: r.game_name, steam_release_year: info.get(r.game_key)?.steam_release_year ?? null,
-    status: "ok" as const, fps_low: r.fps_low, fps_mid: r.fps_mid, fps_high: r.fps_high,
-    likely_low: r.likely_low, likely_high: r.likely_high, game_sample_count: r.game_sample_count, verdict: r.verdict,
-    verdict_label: r.verdict_label, sample_count: r.sample_count, confidence: r.confidence,
-    estimate_label: r.label, ram_warning: r.ram_note, notes: r.details,
-  }));
+  const [answers] = await Promise.all([ask(req), getGames()]);
+  return addGameInfo(answers);
+}
+
+/** The year and the Steam number of each game, for its card. */
+export async function addGameInfo(answers: Estimate[]): Promise<CatalogResponse> {
+  const info = new Map((await getGames()).map((g) => [g.key, g]));
+  return answers.map((r) => ({ ...r, year: info.get(r.game_key)?.year ?? null, steam_appid: info.get(r.game_key)?.steam_appid ?? null }));
 }
 
 export function getRequirements(query: RequirementQuery): Promise<RequirementPage> {
   const q = new URLSearchParams();
   for (const [name, value] of Object.entries(query)) if (value !== undefined && value !== "") q.set(name, String(value));
-  return request<RequirementPage>(`${V1}/requirements?${q}`, undefined, "Could not load the games list.");
+  return request<RequirementPage>(`${API}/requirements?${q}`, undefined, "Could not load the games list.");
 }
 
 // The pictures are an extra: if the file is missing, every card simply shows its placeholder.

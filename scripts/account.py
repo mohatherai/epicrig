@@ -11,8 +11,8 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT))
-from backend_new.business import accounts  # noqa: E402
-from backend_new.business.problems import Problem  # noqa: E402
+from backend.business import accounts  # noqa: E402
+from backend.business.problems import Problem  # noqa: E402
 
 
 def ask_password():

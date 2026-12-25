@@ -17,8 +17,8 @@ import test_laptops as laptops  # noqa: E402
 import test_reservations as sales  # noqa: E402
 from fastapi.testclient import TestClient  # noqa: E402
 
-from backend_new.business import fees, private_sellers  # noqa: E402
-from backend_new.presentation import routes_sellers, security  # noqa: E402
+from backend.business import fees, private_sellers  # noqa: E402
+from backend.presentation import routes_sellers, security  # noqa: E402
 
 LAPTOP, picture = laptops.LAPTOP, laptops.picture
 SELLER_PHONE, TODAY = "07700000030", date.today()

@@ -17,8 +17,8 @@ import psycopg  # noqa: E402
 import test_accounts as base  # noqa: E402
 import test_laptops as laptops  # noqa: E402
 
-from backend_new.business import reservations as rules  # noqa: E402
-from backend_new.presentation import routes_reservations, security  # noqa: E402
+from backend.business import reservations as rules  # noqa: E402
+from backend.presentation import routes_reservations, security  # noqa: E402
 
 base.app.include_router(routes_reservations.router)
 BUYER, BANDS = "07700000020", [(400_000, 111), (600_000, 222), (None, 333)]
@@ -328,8 +328,8 @@ class Money(Sale):
 
 class Words(unittest.TestCase):
     def test_every_state_has_words(self):
-        text = (ROOT / "frontend_v2" / "src" / "market" / "text.ts").read_text(encoding="utf-8")
-        states = re.findall(r'"(\w+)"', re.search(r"ReservationState = Literal\[(.*?)\]", (ROOT / "backend_new" / "presentation" / "schemas.py").read_text(encoding="utf-8")).group(1))
+        text = (ROOT / "frontend" / "src" / "market" / "text.ts").read_text(encoding="utf-8")
+        states = re.findall(r'"(\w+)"', re.search(r"ReservationState = Literal\[(.*?)\]", (ROOT / "backend" / "presentation" / "schemas.py").read_text(encoding="utf-8")).group(1))
         self.assertEqual(len(states), 8)
         for state in states:
             self.assertIn(f'"rv.{state}": [', text)

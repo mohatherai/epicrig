@@ -1,6 +1,6 @@
 # Private sellers
 
-Only the new site (port 8002) has them. Listing is free; the buyer pays the seller directly, outside the site.
+Listing is free; the buyer pays the seller directly, outside the site.
 
 ## How it goes
 

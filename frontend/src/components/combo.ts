@@ -14,7 +14,7 @@ export function mountCombo(input: HTMLInputElement, popular: string[]): { fill(n
   list.setAttribute("role", "listbox");
   list.dir = "ltr";
   list.hidden = true;
-  const count = el("span", "sr-only");
+  const count = el("span", "sr");
   count.setAttribute("role", "status");
   input.after(list, count);
   input.setAttribute("role", "combobox");

@@ -1,62 +1,50 @@
-"""EpicRig: builds the app out of its parts. Settings are in config.py, routes in api_v1.py and api_legacy.py.
+"""Puts the backend together. Run from the project folder:
 
-Run from the project root:
-    uvicorn backend.main:app --reload
-Then open http://127.0.0.1:8000
+    python -I scripts/serve.py
+
+Then open http://127.0.0.1:8000 (the pages) or http://127.0.0.1:8000/docs (every address of the API).
 """
 from contextlib import asynccontextmanager
 
-from backend import config  # first: it sets the number of model threads  # noqa: I001
+from . import config  # first: it sets the number of model threads  # noqa: I001
 
 from fastapi import FastAPI
 from fastapi.middleware.cors import CORSMiddleware
 from starlette.concurrency import run_in_threadpool
 from starlette.middleware.trustedhost import TrustedHostMiddleware
 
-from backend import api_legacy, api_v1, errors, warmup
-from backend.security import BodyLimit, RateLimit, SecurityHeaders, SlowLog
-from backend.web import CachedStaticFiles, SelectiveGZip
+from .business import startup
+from .presentation import errors, routes_accounts, routes_fps, routes_games, routes_hardware, routes_laptops, routes_reservations, routes_sellers, routes_shops
+from .presentation.security import BodyLimit, RateLimit, SecurityHeaders, SlowLog
+from .presentation.static_files import GZipText, PagePolicy, Pages
 
-FRONTEND = config.FRONTEND
+if not (config.PAGES_FOLDER / "index.html").is_file():
+    raise RuntimeError(f"The pages are not built yet: run \"npm ci\" and \"npm run build\" in {config.PAGES_FOLDER.parent}")
 
 
 @asynccontextmanager
 async def lifespan(_app):
-    """Before the first request: do the slow one-time work (see backend/warmup.py)."""
-    await run_in_threadpool(warmup.run)
+    await run_in_threadpool(startup.prepare)
     yield
 
 
 # The API explorer (/docs) helps while developing; a public site does not need it.
-app = FastAPI(title="EpicRig API", lifespan=lifespan,
+app = FastAPI(title="EpicRig API", version="2", lifespan=lifespan,
               **({"docs_url": None, "redoc_url": None, "openapi_url": None} if config.PRODUCTION else {}))
 
 # The last one added is the outermost: headers go on every answer, also on refusals.
-app.add_middleware(BodyLimit, max_bytes=config.MAX_BODY_BYTES)
+app.add_middleware(BodyLimit, max_bytes=config.MAX_BODY_BYTES, photo_bytes=config.MAX_PHOTO_BYTES)
 app.add_middleware(RateLimit, limit=config.RATE_LIMIT)
-app.add_middleware(SelectiveGZip, minimum_size=500)
-# Pages on this computer may call the API from another port. A frontend hosted elsewhere must be named in
-# EPICRIG_CORS_ORIGINS. (The site itself is on the same origin and does not need CORS.)
-app.add_middleware(
-    CORSMiddleware,
-    allow_origins=config.CORS_ORIGINS,
-    allow_origin_regex=None if config.PRODUCTION else r"^https?://(localhost|127\.0\.0\.1)(:\d+)?$",
-    allow_methods=["GET", "POST"],
-    allow_headers=["Content-Type"],
-)
+app.add_middleware(GZipText, minimum_size=500)
+app.add_middleware(CORSMiddleware, allow_origins=config.CORS_ORIGINS, allow_methods=["GET", "POST"], allow_headers=["Content-Type"],
+                   allow_origin_regex=None if config.PRODUCTION else r"^https?://(localhost|127\.0\.0\.1)(:\d+)?$")
 if config.ALLOWED_HOSTS:
     app.add_middleware(TrustedHostMiddleware, allowed_hosts=config.ALLOWED_HOSTS)
 app.add_middleware(SlowLog, limit_ms=config.SLOW_MS)
-app.add_middleware(SecurityHeaders, pages=FRONTEND, production=config.PRODUCTION)
+app.add_middleware(SecurityHeaders, policy=PagePolicy(config.PAGES_FOLDER), production=config.PRODUCTION)
 
-routers = [api_v1.router, api_legacy.router]
-if config.FULL_MODEL:                   # off by default
-    from backend import api_full, api_full_site
-    routers.append(api_full.router)
-    if api_full_site.READY:             # first: it adds a field to /api/v1/options, which tells the pages
-        routers.insert(0, api_full_site.router)
-errors.install(app, routers=routers)
-for router in routers:
-    app.include_router(router)
-# The web page. Mounted last so it never shadows the /api routes.
-app.mount("/", CachedStaticFiles(directory=FRONTEND, html=True), name="frontend")
+errors.install(app)
+for routes in (routes_fps, routes_hardware, routes_games, routes_shops, routes_accounts, routes_laptops, routes_reservations, routes_sellers):
+    app.include_router(routes.router)
+app.include_router(routes_laptops.pictures)
+app.mount("/", Pages(directory=config.PAGES_FOLDER, html=True), name="pages")      # last, so it never hides an API address

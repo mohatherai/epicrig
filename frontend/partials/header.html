@@ -1,19 +1,32 @@
-<header class="topbar">
-    <div class="wrap">
-      <a class="brand" href="./">
-        <svg class="logo" viewBox="0 0 64 64" aria-hidden="true">
-          <rect class="logo__tile" width="64" height="64"/>
-          <path class="logo__arc" d="M39.1 5.4A27.5 27.5 0 0 1 59.1 27.2"/>
-          <path class="logo__mark" transform="translate(3.5 4.5) scale(.88)" d="M17 13h35l-3.2 9H27.5v6H46l-3 8H27.5v6H46.8l-3.4 9H14z"/>
-        </svg>
-        <span lang="en" dir="ltr">EpicRig</span>
-      </a>
-      <nav class="topnav" aria-label="Main menu" data-i18n-label="nav.label">
-        <a href="./" data-i18n="nav.check">Check</a>
-        <a href="compare.html" data-i18n="nav.compare">Compare</a>
-        <a href="games.html" data-i18n="nav.library">Steam games</a>
-        <a href="about.html" data-i18n="nav.about">About</a>
+<a class="skip" href="#main">{{skip.main}}</a>
+  <div class="sky" aria-hidden="true"></div>
+  <header class="bar" id="bar">
+    <div class="bar__in">
+      <a class="brand" href="./"><svg class="logo" viewBox="0 0 64 64" aria-hidden="true"><path class="logo__tile" d="M12 0H64V52L52 64H0V12z"/><path class="logo__mark" d="M20 16h30l-3 9H29v4h15l-3 8H29v4h18l-3 9H17z"/></svg><span dir="ltr">EpicRig</span></a>
+      <nav class="nav" aria-label="{{en:nav.label}}" data-label="nav.label">
+        <a href="./" data-page="index">{{nav.check}}</a>
+        <a href="compare.html" data-page="compare">{{nav.compare}}</a>
+        <a href="games.html" data-page="games">{{nav.library}}</a>
+        <a href="about.html" data-page="about">{{nav.about}}</a>
+        <a href="shops.html" data-page="shops">{{nav.market}}</a>
       </nav>
-      <button type="button" id="lang" class="btn lang" lang="ar">العربية</button>
+      <span class="bar__here" id="here" aria-hidden="true"></span>
+      <button type="button" class="tool" data-motion-toggle aria-pressed="false"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 8h11M3 12h7M3 16h11M17 6l4 6-4 6"/></svg><span class="sr">{{nav.motion}}: </span><span class="sr" data-motion-name></span></button>
+      <button type="button" class="tool tool--lang" data-lang><span class="en" lang="ar">العربية</span><span class="ar" lang="en">English</span></button>
+      <button type="button" class="tool tool--menu" id="menu-open" aria-haspopup="dialog"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 7h18M3 12h12M3 17h18"/></svg><span class="sr">{{nav.menu}}</span></button>
+      <i class="bar__line" aria-hidden="true"></i>
     </div>
   </header>
+  <dialog class="menu" id="menu" aria-label="{{en:nav.label}}" data-label="nav.label">
+    <button type="button" class="tool" id="menu-close"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 5l14 14M19 5L5 19"/></svg><span class="sr">{{nav.close}}</span></button>
+    <nav aria-label="{{en:nav.label}}" data-label="nav.label">
+      <a href="./" data-page="index">{{nav.check}}</a>
+      <a href="compare.html" data-page="compare">{{nav.compare}}</a>
+      <a href="games.html" data-page="games">{{nav.library}}</a>
+      <a href="about.html" data-page="about">{{nav.about}}</a>
+      <a href="protocol.html" data-page="protocol">{{guide.k}}</a>
+      <a href="shops.html" data-page="shops">{{nav.market}}</a>
+    </nav>
+    <p class="fine">{{motion.hint}}</p>
+    <button type="button" class="btn" data-motion-toggle aria-pressed="false">{{nav.motion}}: <span data-motion-name></span></button>
+  </dialog>

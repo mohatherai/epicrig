@@ -1,7 +1,7 @@
 // The fields that describe one laptop (partials/machine.html and ram.html). Used once on Check and twice on Compare.
 import { onLang, t } from "../i18n.js";
 import type { Options } from "../types.js";
-import { byId, el, fillSelect } from "../utils/dom.js";
+import { byId, fillSelect } from "../utils/dom.js";
 import { mountCombo } from "./combo.js";
 import { machineText, PRESETS, type Machine } from "./presets.js";
 
@@ -14,7 +14,7 @@ export interface MachineFields {
 
 /** n: "" for the first laptop on a page, "2" for the second. */
 export function mountMachineFields(n: "" | "2"): MachineFields {
-  const preset = byId<HTMLSelectElement>(`preset${n}`), ram = byId<HTMLSelectElement>(`ram${n}`), hint = byId(`hint${n}`);
+  const preset = byId(`preset${n}`), ram = byId<HTMLSelectElement>(`ram${n}`), hint = byId(`hint${n}`);
   const parts = (["gpu", "cpu"] as const).map((part) => {
     const input = byId<HTMLInputElement>(`${part}${n}`);
     return { part, input, combo: mountCombo(input, PRESETS.map((p) => p[part])), known: new Set<string>() };
@@ -32,32 +32,33 @@ export function mountMachineFields(n: "" | "2"): MachineFields {
     if (sent) wrong[0]?.input.focus();
   }
 
+  const mark = (machine?: Machine): void => Array.from(preset.children).forEach((chip, i) =>
+    chip.setAttribute("aria-pressed", String(machine !== undefined && machineText(PRESETS[i]!) === machineText(machine))));
+
   const set = (machine: Machine): void => {
     parts.forEach((p) => { p.input.value = machine[p.part]; });
     ram.value = machine.ram_gb ? String(machine.ram_gb) : "";
-    preset.value = String(PRESETS.findIndex((p) => machineText(p) === machineText(machine)));
-    if (preset.selectedIndex < 0) preset.value = "";
+    mark(machine);
+    const strip = preset.getBoundingClientRect(), on = preset.querySelector("[aria-pressed=true]")?.getBoundingClientRect();
+    if (on && (on.right > strip.right || on.left < strip.left)) preset.scrollBy({ left: on.left - strip.left - 24 });
     check();
   };
 
-  const drawPresets = (): void => {
-    const chosen = preset.value, first = el("option", "", t("presets.pick"));
-    first.value = "";
-    preset.replaceChildren(first, ...PRESETS.map((p, i) => {
-      const option = el("option", "", `\u200E${p.short} · ${p.ram_gb} GB`);
-      option.value = String(i);
-      return option;
-    }));
-    preset.value = chosen;
+  const drawRam = (): void => {
+    const chosen = ram.value;
+    fillSelect(ram, [["", t("form.ramUnknown")], ...[4, 8, 12, 16, 32].map((gb): [string, string] => [String(gb), `\u200E${gb} GB`])]);
+    ram.value = chosen;
   };
-  drawPresets();
-  onLang(() => { drawPresets(); check(); });
+  drawRam();
+  onLang(() => { drawRam(); check(); });
+  // the buttons stand in the page already (scripts/build.mjs), in the order of PRESETS
+  Array.from(preset.children).forEach((chip, i) => chip.addEventListener("click", () => set(PRESETS[i]!)));
 
-  preset.addEventListener("change", () => { const machine = PRESETS[Number(preset.value)]; if (preset.value && machine) set(machine); });
+  ram.addEventListener("change", () => mark());
   for (const p of parts) {
     p.input.addEventListener("blur", () => check());
-    p.input.addEventListener("input", () => { preset.value = ""; });
-    p.input.addEventListener("pick", () => { preset.value = ""; check(); });
+    p.input.addEventListener("input", () => mark());
+    p.input.addEventListener("pick", () => { mark(); check(); });
   }
 
   return {

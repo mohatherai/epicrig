@@ -56,6 +56,8 @@ One entry per download in `data/raw/`. Files there are never edited.
 
 ## Derived files in data/clean/ (git-ignored)
 
+The scripts and the `sql/` folder named here are in `C:\EpicRig_archive\old_site_2026-12-26` since 2026-12-26.
+
 | File | Built by | From | Publishable |
 |---|---|---|---|
 | `cpu_scores.csv` | `scripts/load_cpus.py` | Blender Open Data | CC0 data, but display and comparison only (see above) |
