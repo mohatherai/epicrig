@@ -22,7 +22,7 @@ from fastapi.testclient import TestClient  # noqa: E402
 from backend_new.business import accounts, passwords, problems, shop_joining, terms_draft  # noqa: E402
 from backend_new.config import database_settings  # noqa: E402
 from backend_new.data import database, invite_queries  # noqa: E402
-from backend_new.presentation import errors, routes_accounts, routes_laptops, routes_shops  # noqa: E402
+from backend_new.presentation import errors, routes_accounts, routes_laptops, routes_sellers, routes_shops  # noqa: E402
 
 SITE = "http://127.0.0.1"
 PASSWORD, OWNER_PASSWORD = "test admin password", "test owner password"
@@ -31,7 +31,7 @@ FORM = {"shop_name": "Test Laptops", "owner_name": "Test Owner", "city": "Test C
 
 app = FastAPI()                                      # only these addresses: the FPS model is not needed
 errors.install(app)
-for router in (routes_accounts.router, routes_laptops.router, routes_laptops.pictures, routes_shops.router):
+for router in (routes_accounts.router, routes_laptops.router, routes_laptops.pictures, routes_shops.router, routes_sellers.router):
     app.include_router(router)
 
 

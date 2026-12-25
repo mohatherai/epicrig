@@ -55,7 +55,7 @@ def add_extra_names(cursor):
 
 
 def add_shop_parts(cursor):
-    for name in ("account_schema.sql", "listing_schema.sql", "reservation_schema.sql"):
+    for name in ("account_schema.sql", "listing_schema.sql", "reservation_schema.sql", "seller_schema.sql"):
         cursor.execute((HERE / name).read_text(encoding="utf-8"))
 
 

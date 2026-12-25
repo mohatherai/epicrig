@@ -13,6 +13,7 @@ export const PAGES: Record<string, Pair> = {
   "t.dashboard": ["My shop | EpicRig", "متجري | EpicRig"],
   "t.login": ["Sign in | EpicRig", "تسجيل الدخول | EpicRig"], "t.join": ["Join EpicRig | EpicRig", "انضم إلى EpicRig | EpicRig"], "t.admin": ["Admin | EpicRig", "الإدارة | EpicRig"],
 
+  "t.sell": ["Sell your laptop | EpicRig", "بع لابتوبك | EpicRig"], "t.seller": ["My laptops | EpicRig", "لابتوباتي | EpicRig"], "t.sellers": ["Private sellers | EpicRig", "البائعون الأفراد | EpicRig"],
   "t.reservation": ["Your reservation | EpicRig", "حجزك | EpicRig"], "t.sales": ["Sales and money | EpicRig", "المبيعات والمال | EpicRig"],
 
   "nav.market": ["Market", "السوق"], "nav.menu": ["Menu", "القائمة"], "nav.close": ["Close", "إغلاق"],

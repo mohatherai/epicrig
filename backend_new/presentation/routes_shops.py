@@ -24,6 +24,12 @@ def shop(slug: Slug):
     return shop_pages.shop(slug)
 
 
+@router.get("/listings", response_model=list[Listing])
+def private_listings():
+    """Laptops of private sellers, featured first. Those of shops are at /shops/{slug}."""
+    return shop_pages.private_listings()
+
+
 @router.get("/listings/{listing_id}", response_model=Listing)
 def listing(listing_id: ListingId):
     return shop_pages.listing(listing_id)

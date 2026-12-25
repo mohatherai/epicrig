@@ -1,9 +1,9 @@
-"""Sign in and out, and who is asking. There is no public sign-up: a shop comes with an invite, the admin with scripts/account.py."""
+"""Sign in and out, and who is asking. A shop comes with an invite, the admin with scripts/account.py; only private sellers sign up themselves."""
 import re
 import threading
 import time
 
-from ..data import account_queries, ending_queries
+from ..data import account_queries, ending_queries, seller_queries
 from ..data.database import Conflict
 from . import passwords
 from .problems import Problem
@@ -99,7 +99,9 @@ def admin(code):
 
 def me(code):
     user = signed_in(code)
-    return {"name": user["name"], "phone": user["phone"], "is_admin": user["is_admin"], "shop": account_queries.shop_of(user["user_id"]),
+    shop = account_queries.shop_of(user["user_id"])
+    seller = None if shop or user["is_admin"] else {**seller_queries.rules(), "city": user["city"], "status": user["status"], "phone_code": user["phone_code"]}
+    return {"name": user["name"], "phone": user["phone"], "is_admin": user["is_admin"], "shop": shop, "seller": seller,
             "notice_days": ending_queries.notice_days()}
 
 

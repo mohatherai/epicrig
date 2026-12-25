@@ -105,7 +105,7 @@ def invites():
 
 
 def shops():
-    return query("""SELECT s.shop_id, s.slug, s.name, s.owner_name, s.city, s.address, s.phone, s.whatsapp, s.status, s.created_at,
+    return query("""SELECT s.shop_id, s.slug, s.name, s.owner_name, s.city, s.address, s.phone, s.whatsapp, s.status, s.buyer_reward, s.created_at,
                            i.shop_name AS invited_name, e.ends_at, e.given_by AS ended_by, coalesce(e.ends_at <= now(), false) AS ended,
                            (SELECT coalesce(sum(owed_iqd), 0)::bigint FROM shop.charge_balances b WHERE b.shop_id = s.shop_id) AS owed_iqd, a.plan, a.monthly_fee_iqd, a.commission_bands, a.terms_version, a.accepted_at
                     FROM shop.shops s

@@ -1,7 +1,7 @@
 """Reservation codes: the buyer (a private link, no account), the shop (its sign-in) and the admin's page of sales and money."""
 from fastapi import APIRouter, Depends
 
-from ..business import reservations
+from ..business import fees, reservations
 from . import schemas
 from .routes_accounts import Address, Admin, Code, RowId, from_our_pages
 
@@ -40,7 +40,23 @@ def shop_not_sold(row: RowId, code: Code):
     return reservations.shop_not_sold(code, row)
 
 
+@router.post("/account/reservations/{row}/reward", response_model=schemas.ShopReservations)
+def reward_given(row: RowId, code: Code):
+    return reservations.reward_given(code, row)
+
+
+@router.post("/account/reward", status_code=204)
+def set_reward(body: schemas.Reward, code: Code):
+    reservations.set_reward(code, body.reward)
+
+
 # ---- the admin
+@router.post("/admin/fees/{row}", response_model=schemas.Sales)
+def set_fee(row: RowId, body: schemas.FeeCounts, admin: Admin):
+    fees.set_counts(admin, row, body.counts)
+    return reservations.overview()
+
+
 @router.get("/admin/sales", response_model=schemas.Sales)
 def sales(_admin: Admin):
     return reservations.overview()

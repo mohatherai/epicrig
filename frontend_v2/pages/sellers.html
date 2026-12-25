@@ -1,0 +1,32 @@
+<!doctype html>
+<html lang="en" dir="ltr">
+<head>
+  {{>head title=t.sellers}}
+  <meta name="robots" content="noindex">
+</head>
+<body class="p-account">
+  {{>header}}
+  <main id="main" tabindex="-1">
+    <section class="section top" aria-labelledby="h1"><div class="wrap">
+      <div id="sellers-message"></div>
+      <div id="sellers-page" hidden>
+        <header class="head"><p class="kicker">{{ad.k}}</p><h1 id="h1">{{pa.t}}</h1><p class="muted">{{pa.p}}</p></header>
+        <nav class="chips" aria-label="{{en:sa.nav}}" data-label="sa.nav"><a class="chip" href="admin.html">{{sa.back}}</a><a class="chip" href="sales.html">{{sa.t}}</a><a class="chip" href="#p-phones">{{pa.phones}}</a><a class="chip" href="#p-laptops">{{pa.laptops}}</a><a class="chip" href="#p-featured">{{pa.featured}}</a><a class="chip" href="#p-all">{{pa.all}}</a></nav>
+        <section class="block" id="p-phones"><h2>{{pa.phones}}</h2><p class="muted">{{pa.phonesP}}</p><ul class="columns" id="phones"></ul></section>
+        <section class="block" id="p-laptops"><h2>{{pa.laptops}}</h2><p class="muted">{{pa.laptopsP}}</p><ul class="columns" id="waiting"></ul></section>
+        <section class="block" id="p-featured"><h2>{{pa.featured}}</h2>
+          <div class="columns">
+            <form class="panel stack form" id="featured-form" novalidate><h3>{{pa.price}}</h3><p class="muted">{{pa.priceP}}</p>
+              <p class="callout callout--warn" id="featured-none" hidden>{{pa.priceNone}}</p>
+              <div class="pairs"><div class="field"><label for="f-price">{{la.price}}</label><input class="control" id="f-price" required dir="ltr" inputmode="numeric" maxlength="15" autocomplete="off"></div>
+                <div class="field"><label for="f-days">{{pa.days}}</label><input class="control" id="f-days" required dir="ltr" inputmode="numeric" maxlength="3" autocomplete="off"></div></div>
+              <p class="problem" role="alert" hidden></p><button type="submit" class="btn btn--main">{{pa.savePrice}}</button></form>
+            <ul class="stack rows" id="featured"></ul>
+          </div></section>
+        <section class="block" id="p-all"><h2>{{pa.all}}</h2><ul class="columns" id="sellers"></ul></section>
+      </div>
+    </div></section>
+  </main>
+  {{>footer}}
+</body>
+</html>

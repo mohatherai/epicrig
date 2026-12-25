@@ -15,9 +15,9 @@ anything of the old database appears.
 
 | Folder | Job | Files |
 |---|---|---|
-| `presentation/` | Addresses, JSON shapes, errors, protection | `routes_fps`, `routes_hardware`, `routes_games`, `routes_shops`, `routes_accounts`, `routes_laptops`, `routes_reservations`, `schemas`, `errors`, `security`, `static_files` (the pages) |
-| `business/` | The rules | `fps_check` (names in, answers out), `fps_estimator`, `fps_features`, `hardware_search`, `game_list`, `requirements_check`, `shop_pages`, `accounts`, `passwords`, `shop_joining`, `shop_laptops`, `shop_ending`, `reservations`, `photos`, `terms_draft`, `problems`, `startup` |
-| `data/` | SQL and files; writing only through `database.changes()` | `database`, `hardware_queries`, `game_queries`, `requirement_queries`, `shop_queries`, `account_queries`, `invite_queries`, `laptop_queries`, `reservation_queries`, `money_queries`, `ending_queries`, `audit`, `photo_files`, `model_file` |
+| `presentation/` | Addresses, JSON shapes, errors, protection | `routes_fps`, `routes_hardware`, `routes_games`, `routes_shops`, `routes_accounts`, `routes_laptops`, `routes_reservations`, `routes_sellers`, `schemas`, `errors`, `security`, `static_files` (the pages) |
+| `business/` | The rules | `fps_check` (names in, answers out), `fps_estimator`, `fps_features`, `hardware_search`, `game_list`, `requirements_check`, `shop_pages`, `accounts`, `passwords`, `shop_joining`, `shop_laptops`, `shop_ending`, `fees`, `private_sellers`, `reservations`, `photos`, `terms_draft`, `problems`, `startup` |
+| `data/` | SQL and files; writing only through `database.changes()` | `database`, `hardware_queries`, `game_queries`, `requirement_queries`, `shop_queries`, `account_queries`, `invite_queries`, `laptop_queries`, `seller_queries`, `reservation_queries`, `money_queries`, `ending_queries`, `audit`, `photo_files`, `model_file` |
 
 `config.py` reads the settings, `main.py` puts the parts together. A future settings optimizer goes into `business/settings_advisor.py`.
 

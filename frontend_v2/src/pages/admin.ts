@@ -36,7 +36,7 @@ function shopCard(shop: api.ShopRow): HTMLElement {
   if (shop.status === "waiting") item.append(el("p", "callout callout--warn", t("ad.check", { name: shop.invited_name })));
   facts.append(row(t("ad.owner"), shop.owner_name), row(t("jo.city"), shop.city), ...(shop.address ? [row(t("jo.address"), shop.address)] : []),
     row(t("ac.phone"), ltr(`+${shop.whatsapp}`)), row(t("ad.registered"), date(shop.created_at)));
-  agreed.append(...planRows(shop), row(t("sh.accepted"), date(shop.accepted_at)), row(t("jo.3"), t("pl.version", { n: shop.terms_version })));
+  agreed.append(...planRows(shop), row(t("sh.accepted"), date(shop.accepted_at)), row(t("jo.3"), t("pl.version", { n: shop.terms_version })), row(t("rw.admin"), shop.buyer_reward ?? t("rw.none")));
   if (!shop.ended && shop.status !== "active") action(buttons, shop.status === "waiting" ? "ad.activate" : "ad.unblock", () => api.activate(shop.shop_id), "ad.activated", true);
   if (shop.status !== "blocked") action(buttons, "ad.block", () => api.block(shop.shop_id), "ad.blockedDone");
   const notice = endingNotice(shop);

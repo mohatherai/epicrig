@@ -8,15 +8,19 @@ export interface Listing extends Strength {
   listing_id: number; title: string; condition: "new" | "used"; gpu_name: string; cpu_name: string; ram_gb: number;
   storage_gb: number | null; storage_type: string | null; screen_inches: number | null; screen_resolution: string | null; refresh_hz: number | null;
   warranty_months: number | null; description: string | null; price_iqd: number; price_updated_at: string;
-  shop_slug: string | null; shop_name: string | null; photos: string[];
+  shop_slug: string | null; shop_name: string | null; photos: string[]; featured: boolean;
+  /** Null for a shop's laptop. The number stands only on the laptop's own page. */
+  seller: { name: string; city: string | null; whatsapp: string | null } | null;
 }
 export interface ShopCard { slug: string; name: string; city: string }
-export interface Shop extends ShopCard { address: string | null; whatsapp: string; listings: Listing[] }
+export interface Shop extends ShopCard { address: string | null; whatsapp: string; buyer_reward: string | null; listings: Listing[] }
 
 const FAILED = "Could not load this page.";
 export const getShops = (): Promise<ShopCard[]> => request(`${API}/shops`, undefined, FAILED);
 export const getShop = (slug: string): Promise<Shop> => request(`${API}/shops/${encodeURIComponent(slug)}`, undefined, FAILED);
 export const getListing = (id: string): Promise<Listing> => request(`${API}/listings/${encodeURIComponent(id)}`, undefined, FAILED);
+
+export const getPrivate = (): Promise<Listing[]> => request(`${API}/listings`, undefined, FAILED);
 
 export async function getListingFps(id: number, resolution: number, setting: string): Promise<Strength & { games: CatalogResponse }> {
   const answer = await request<Strength & { results: Estimate[] }>(`${API}/listings/${id}/fps?resolution=${resolution}&setting=${setting}`, undefined, FAILED);
@@ -27,7 +31,7 @@ export const getQuality = (): Promise<{ resolutions: number[]; settings: string[
 export type ReservationState = "open" | "wait_buyer" | "wait_shop" | "sold" | "not_sold" | "dispute" | "cancelled" | "expired";
 export interface Reserved { title: string; price_iqd: number; state: ReservationState; created_at: string; expires_at: string }
 export interface BuyerReservation extends Reserved {
-  code: string; listing_id: number; listed: boolean; shop_name: string; shop_slug: string; city: string; address: string | null; whatsapp: string; can_say_bought: boolean;
+  code: string; listing_id: number; listed: boolean; shop_name: string; shop_slug: string; city: string; address: string | null; whatsapp: string; can_say_bought: boolean; buyer_reward: string | null; reward_given: boolean;
 }
 export const reserve = (listing_id: number, phone: string, price_iqd: number): Promise<{ link: string }> => request(`${API}/reservations`, post({ listing_id, phone, price_iqd }), FAILED);
 export const openReservation = (link: string): Promise<BuyerReservation> => request(`${API}/reservations/open`, post({ link }), FAILED);

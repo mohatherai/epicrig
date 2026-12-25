@@ -11,9 +11,12 @@ export type ShopStatus = "waiting" | "active" | "blocked";
 export interface Ending { ends_at: string | null; ended_by: "shop" | "epicrig" | null; ended: boolean; owed_iqd: number }
 export interface MyShop extends PlanAmounts, Ending {
   slug: string; name: string; owner_name: string; city: string; address: string | null; whatsapp: string; status: ShopStatus;
-  terms_version: number; accepted_at: string; text_en: string; text_ar: string;
+  terms_version: number; accepted_at: string; text_en: string; text_ar: string; buyer_reward: string | null;
 }
-export interface Me { name: string; phone: string; is_admin: boolean; shop: MyShop | null; notice_days: number }
+/** featured_price_iqd: null while no price is decided; then nobody can ask. */
+export interface SellerRules { listing_limit: number; listing_days: number; featured_price_iqd: number | null; featured_days: number | null }
+export interface Seller extends SellerRules { city: string | null; status: ShopStatus; phone_code: string | null }
+export interface Me { name: string; phone: string; is_admin: boolean; shop: MyShop | null; seller: Seller | null; notice_days: number }
 export interface Terms { version: number; text_en: string; text_ar: string; valid_from: string }
 export interface OpenInvite extends PlanAmounts { shop_name: string; whatsapp: string; expires_at: string; terms: Terms }
 export interface Registration {
@@ -22,14 +25,17 @@ export interface Registration {
 export interface InviteRow extends PlanAmounts { invite_id: number; shop_name: string; whatsapp: string; created_at: string; expires_at: string; status: "open" | "used" | "cancelled" | "expired" }
 export interface ShopRow extends PlanAmounts, Ending {
   shop_id: number; name: string; invited_name: string; owner_name: string; city: string; address: string | null; whatsapp: string; status: ShopStatus;
-  created_at: string; terms_version: number; accepted_at: string;
+  created_at: string; terms_version: number; accepted_at: string; buyer_reward: string | null;
 }
+/** ends_on: null while it is not paid yet. */
+export interface Featured { price_iqd: number; days: number; ends_on: string | null }
 export interface OwnLaptop {
   listing_id: number; title: string; condition: "new" | "used"; gpu_name: string; cpu_name: string; ram_gb: number; storage_gb: number | null; storage_type: string | null;
   screen_inches: number | null; screen_resolution: string | null; refresh_hz: number | null; warranty_months: number | null; description: string | null; price_iqd: number;
-  status: string; has_estimate: boolean; photos: { photo_id: number; file_path: string }[];
+  status: "draft" | "waiting" | "active" | "rejected" | "hidden" | "sold" | "expired"; has_estimate: boolean; photos: { photo_id: number; file_path: string }[];
+  reject_reason: string | null; expires_on: string | null; featured: Featured | null;
 }
-export type LaptopInput = Omit<OwnLaptop, "listing_id" | "status" | "has_estimate" | "photos">;
+export type LaptopInput = Omit<OwnLaptop, "listing_id" | "status" | "has_estimate" | "photos" | "reject_reason" | "expires_on" | "featured">;
 export interface NewInvite { code: string; whatsapp: string; expires_at: string }
 export interface Settings { commission_bands: Band[]; terms: Terms | null; draft: { text_en: string; text_ar: string } | null }
 
@@ -65,22 +71,47 @@ export const publishTerms = (text_en: string, text_ar: string): Promise<Settings
 
 // ---- reservations, sales and money (docs/RESERVATIONS.md)
 export interface Balance { charged_iqd: number; paid_iqd: number; owed_iqd: number }
-export interface ShopReservation extends Reserved { reservation_id: number; buyer_phone: string | null; commission_iqd: number }
-export interface ShopReservations extends Balance { plan: PlanAmounts["plan"]; reservations: ShopReservation[] }
+export interface ShopReservation extends Reserved { reservation_id: number; buyer_phone: string | null; commission_iqd: number; buyer_reward: string | null; reward_given: boolean }
+export interface Fee extends Balance { charge_id: number; due_on: string; last_day: string; state: "paid" | "due" | "late" | "cancelled" }
+export interface ShopFee extends Fee { shop_name: string; whatsapp: string }
+export interface ShopReservations extends Balance { plan: PlanAmounts["plan"]; fees: Fee[]; reservations: ShopReservation[] }
 export interface AdminReservation extends ShopReservation {
   code: string; shop_name: string; shop_answer: "sold" | "not_sold" | null; buyer_answer: "bought" | "not_bought" | null; settled: boolean; needs_decision: boolean;
 }
-export interface ShopBalance extends Balance { shop_id: number; name: string; whatsapp: string; plan: PlanAmounts["plan"]; open: number; sales: number }
-export interface Payment { payment_id: number; shop_name: string; code: string | null; amount_iqd: number; method: "cash" | "transfer" | "other"; received_on: string; receipt_no: string | null; is_undo: boolean; undone: boolean }
-export interface Sales { totals: Balance & { open: number; sales: number }; shops: ShopBalance[]; reservations: AdminReservation[]; payments: Payment[] }
+export interface ShopBalance extends Balance { shop_id: number; name: string; whatsapp: string; plan: PlanAmounts["plan"]; monthly_fee_iqd: number | null; open: number; sales: number }
+export interface Payment { payment_id: number; payer: string; kind: "subscription" | "commission" | "featured" | "consignment"; period_start: string | null; code: string | null; amount_iqd: number; method: "cash" | "transfer" | "other"; received_on: string; receipt_no: string | null; is_undo: boolean; undone: boolean }
+export interface Sales { totals: Balance & { open: number; sales: number }; shops: ShopBalance[]; fees: ShopFee[]; reservations: AdminReservation[]; payments: Payment[] }
 export const reservations = (): Promise<ShopReservations> => get("/account/reservations");
 export const confirmSale = (code: string): Promise<ShopReservations> => send("/account/reservations/sold", { code });
 export const notSold = (id: number): Promise<ShopReservations> => send(`/account/reservations/${id}/not-sold`);
+export const giveReward = (id: number): Promise<ShopReservations> => send(`/account/reservations/${id}/reward`);
+export const saveReward = (reward: string | null): Promise<void> => send("/account/reward", { reward });
+export const setFee = (id: number, counts: boolean): Promise<Sales> => send(`/admin/fees/${id}`, { counts });
 export const sales = (): Promise<Sales> => get("/admin/sales");
 export const settle = (id: number, sold: boolean): Promise<Sales> => send(`/admin/reservations/${id}/settle`, { sold });
-export const recordPayment = (shop: number, form: { amount_iqd: number; method: string; received_on: string; receipt_no?: string }): Promise<Sales> => send(`/admin/shops/${shop}/payments`, form);
+export const recordPayment = (shop: number, form: PaidHow & { amount_iqd: number }): Promise<Sales> => send(`/admin/shops/${shop}/payments`, form);
 export const undoPayment = (id: number): Promise<Sales> => send(`/admin/payments/${id}/undo`);
+
+// ---- private sellers (docs/SELLERS.md)
+export interface PaidHow { method: string; received_on: string; receipt_no?: string }
+export interface SellerRow { user_id: number; name: string; city: string | null; phone: string; status: ShopStatus; phone_code: string | null; created_at: string; active: number }
+export interface WaitingLaptop extends LaptopInput { listing_id: number; changed_at: string; seller_name: string; seller_city: string | null; phone: string; photos: string[] }
+export interface FeaturedRow extends Featured { featured_id: number; asked_at: string; listing_id: number; title: string; seller_name: string; phone: string }
+export interface Sellers extends SellerRules { sellers: SellerRow[]; waiting: WaitingLaptop[]; featured: FeaturedRow[] }
+export const registerSeller = (form: { name: string; city: string; phone: string; password: string; agreed: boolean }): Promise<Me> => send("/sellers", form);
+const mine = (id: number, what: string, body: object = {}): Promise<OwnLaptop> => send(`/account/private/${id}/${what}`, body);
+export const sendPrivate = (id: number): Promise<OwnLaptop> => mine(id, "send");
+export const takeOff = (id: number, sold: boolean): Promise<OwnLaptop> => mine(id, "off", { sold });
+export const askFeatured = (id: number): Promise<OwnLaptop> => mine(id, "featured");
+export const cancelFeatured = (id: number): Promise<OwnLaptop> => mine(id, "featured/cancel");
+export const sellers = (): Promise<Sellers> => get("/admin/sellers");
+export const onSeller = (id: number, what: "checked" | "remove" | "block" | "unblock"): Promise<Sellers> => send(`/admin/sellers/${id}/${what}`);
+/** changed_at: the server refuses when the seller changed something after this was loaded. */
+export const approve = (id: number, changed_at: string): Promise<Sellers> => send(`/admin/listings/${id}/approve`, { changed_at });
+export const refuse = (id: number, reason: string): Promise<Sellers> => send(`/admin/listings/${id}/refuse`, { reason });
+export const featuredPaid = (id: number, how: PaidHow): Promise<Sellers> => send(`/admin/featured/${id}/paid`, how);
+export const saveFeatured = (price_iqd: number, days: number): Promise<Sellers> => send("/admin/settings/featured", { price_iqd, days });
 
 /** Not signed in, or the 12 hours are over. */
 export const isSignedOut = (err: unknown): boolean => err instanceof ApiError && err.code === "signed_out";
-export const homeOf = (who: Me): string => (who.is_admin ? "admin.html" : "dashboard.html");
+export const homeOf = (who: Me): string => (who.is_admin ? "admin.html" : who.shop ? "dashboard.html" : "seller.html");

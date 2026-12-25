@@ -1,7 +1,7 @@
 // The shop's own page: its state, its details and the agreement it accepted.
-import { endAgreement, isSignedOut, me, signOut, type Me } from "../account/api.js";
+import { endAgreement, homeOf, isSignedOut, me, saveReward, signOut, type Me } from "../account/api.js";
 import { endingForm, endingNotice, stateOf, stateTone } from "../account/ending.js";
-import { attempt, mountPassword } from "../account/form.js";
+import { attempt, mountPassword, onSubmit, value } from "../account/form.js";
 import { mountLaptops } from "../account/laptops.js";
 import { mountReservations } from "../account/reservations.js";
 import { date, planRows, row, termsText } from "../account/parts.js";
@@ -42,15 +42,16 @@ async function load(): Promise<void> {
   message.replaceChildren();
   try {
     who = await me();
-    if (!who.shop) { location.replace("admin.html"); return; }
+    if (!who.shop) { location.replace(homeOf(who)); return; }
     const first = page.hidden;
     page.hidden = false;
     draw();
-    if (first) { mountLaptops(stateOf(who.shop) === "active"); mountReservations(); }
+    if (first) { byId<HTMLInputElement>("reward").value = who.shop.buyer_reward ?? ""; mountLaptops(stateOf(who.shop) === "active"); mountReservations(); }
   } catch (err) {
     if (isSignedOut(err)) location.replace("login.html");
     else message.replaceChildren(failure(userMessage(err), () => void load()));
   }
 }
+onSubmit(byId("reward-form"), async () => { await saveReward(value("reward") || null); notify("good", t("rw.saved")); });
 out.addEventListener("click", () => void attempt(out, byId("out-problem"), async () => { await signOut(); location.replace("login.html"); }));
 void load();

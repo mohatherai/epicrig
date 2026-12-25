@@ -1,4 +1,4 @@
-// "My laptops": the list with show, hide and edit, and one form for a new or an existing laptop.
+// "My laptops": the list and one form for a new or an existing laptop. A shop shows and hides; a private seller sends for approval.
 import { getHardware } from "../api.js";
 import { badge, label } from "../components/badge.js";
 import { mountCombo } from "../components/combo.js";
@@ -8,14 +8,15 @@ import { laptopPage, photoUrl } from "../market/api.js";
 import { conditionBadge, cover, price } from "../market/parts.js";
 import { notify } from "../state.js";
 import { byId, el, fillSelect, ltr, named } from "../utils/dom.js";
-import { addPhoto, laptops, photo, saveLaptop, showLaptop, type LaptopInput, type OwnLaptop } from "./api.js";
+import { addPhoto, laptops, photo, saveLaptop, sendPrivate, showLaptop, type LaptopInput, type OwnLaptop, type SellerRules } from "./api.js";
+import { privateMark, privatePart, SENDABLE } from "./private.js";
 import { attempt, button, dinars, mark, onSubmit, optional, value, Wrong } from "./form.js";
 
 const KINDS = ["image/jpeg", "image/png", "image/webp"], MOST_BYTES = 5 * 1024 * 1024, MOST_PHOTOS = 8;
 const input = (name: string): HTMLInputElement => byId<HTMLInputElement>(name);
 
-/** open: only an active shop may change anything. */
-export function mountLaptops(open: boolean): void {
+/** open: only an active shop may change anything. seller: the rules for a private seller. */
+export function mountLaptops(open: boolean, seller: SellerRules | null = null): void {
   const list = byId("laptops"), form = byId<HTMLFormElement>("laptop-form"), add = byId<HTMLButtonElement>("laptop-add"), files = input("photos"), step = byId("photos-step"), kept = byId("photos-kept");
   const condition = byId<HTMLSelectElement>("condition"), diskType = byId<HTMLSelectElement>("disk-type"), words = byId<HTMLTextAreaElement>("words");
   let all: OwnLaptop[] = [], editing: OwnLaptop | null = null, waiting: File[] = [];
@@ -45,10 +46,13 @@ export function mountLaptops(open: boolean): void {
     const item = el("li", "panel own"), text = el("div", "stack"), marks = el("div", "actions"), buttons = el("div", "actions"), problem = el("p", "problem"), visible = laptop.status === "active", sold = laptop.status === "sold";
     problem.setAttribute("role", "alert");
     problem.hidden = true;
-    marks.append(visible ? badge(t("la.visible"), "best") : label(t(sold ? "la.sold" : "la.hidden")), conditionBadge(laptop.condition));
+    marks.append(seller ? privateMark(laptop) : visible ? badge(t("la.visible"), "best") : label(t(sold ? "la.sold" : "la.hidden")), conditionBadge(laptop.condition));
     text.append(marks, named("h3", laptop.title), ltr(price(laptop.price_iqd), "strong", "own__price"), ltr(`${laptop.gpu_name} · ${laptop.cpu_name} · ${laptop.ram_gb} GB`, "span", "fine"));
     if (!laptop.has_estimate) text.append(el("p", "fine", t("mk.noEstimate")));
-    if (open) {
+    if (seller) {
+      buttons.append(button("la.edit", () => openForm(laptop)));
+      privatePart(laptop, seller, text, buttons, put);
+    } else if (open) {
       const change: HTMLButtonElement = button(visible ? "la.hide" : sold ? "la.again" : "la.show", () => void attempt(change, problem, async () => {
         put(await showLaptop(laptop.listing_id, !visible));
         notify("good", t(visible ? "la.gone" : "la.shown"));
@@ -100,7 +104,7 @@ export function mountLaptops(open: boolean): void {
       condition.value = laptop.condition;
       diskType.value = laptop.storage_type ?? "";
       words.value = laptop.description ?? "";
-      input("live").checked = laptop.status === "active";
+      input("live").checked = seller !== null || laptop.status === "active";
     }
     void loadNames().then(drawHint).catch(() => undefined);            // without the lists a name can still be typed
     form.scrollIntoView({ block: "start" });
@@ -136,7 +140,8 @@ export function mountLaptops(open: boolean): void {
       waiting.shift();
       drawPhotos();
     }
-    if (editing.status !== "sold" && live !== (editing.status === "active")) put(await showLaptop(editing.listing_id, live));
+    if (seller) { if (live && SENDABLE.has(editing.status)) put(await sendPrivate(editing.listing_id)); }
+    else if (editing.status !== "sold" && live !== (editing.status === "active")) put(await showLaptop(editing.listing_id, live));
     close();
     notify("good", t("la.saved"));
     list.scrollIntoView({ block: "nearest" });

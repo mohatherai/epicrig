@@ -113,6 +113,12 @@ class ShopCard(BaseModel):
     logo_path: str | None
 
 
+class PrivateSeller(BaseModel):
+    name: str
+    city: str | None
+    whatsapp: str | None             # only on the laptop's own page, not in the list
+
+
 class Listing(BaseModel):
     listing_id: int
     device_type: Literal["laptop", "pc", "mini_pc"]
@@ -143,6 +149,8 @@ class Listing(BaseModel):
     games_estimated: int
     shop_slug: str | None            # null = a private seller
     shop_name: str | None
+    seller: PrivateSeller | None     # null = a shop
+    featured: bool
     photos: list[str]
 
 
@@ -151,6 +159,7 @@ class Shop(ShopCard):
     address: str | None
     phone: str | None
     whatsapp: str
+    buyer_reward: str | None         # what the shop gives a buyer who confirms
     listings: list[Listing]
 
 
@@ -219,8 +228,19 @@ class MyShop(PlanAmounts, Ending):
     status: Literal["waiting", "active", "blocked"]
     terms_version: int
     accepted_at: datetime
+    buyer_reward: str | None
     text_en: str
     text_ar: str
+
+
+class Seller(BaseModel):
+    city: str | None
+    status: Literal["waiting", "active", "blocked"]
+    phone_code: str | None           # the seller tells it to the admin on WhatsApp; null once the phone is checked
+    listing_limit: int
+    listing_days: int
+    featured_price_iqd: int | None   # null = not decided, nobody can ask
+    featured_days: int | None
 
 
 class Me(BaseModel):
@@ -228,6 +248,7 @@ class Me(BaseModel):
     phone: str
     is_admin: bool
     shop: MyShop | None
+    seller: Seller | None            # a person without a shop who is not the admin
     notice_days: int
 
 
@@ -296,6 +317,7 @@ class ShopRow(PlanAmounts, Ending):
     whatsapp: str
     status: Literal["waiting", "active", "blocked"]
     created_at: datetime
+    buyer_reward: str | None
     terms_version: int
     accepted_at: datetime
 
@@ -351,6 +373,12 @@ class Photo(BaseModel):
     file_path: str                   # shown at /media/<file_path>
 
 
+class Featured(BaseModel):
+    price_iqd: int
+    days: int
+    ends_on: date | None             # null = asked for, not paid yet
+
+
 class OwnLaptop(BaseModel):
     listing_id: int
     title: str
@@ -366,7 +394,10 @@ class OwnLaptop(BaseModel):
     warranty_months: int | None
     description: str | None
     price_iqd: int
-    status: str
+    status: Literal["draft", "waiting", "active", "rejected", "hidden", "sold", "expired"]
+    reject_reason: str | None
+    expires_on: date | None          # only a private seller's
+    featured: Featured | None
     has_estimate: bool
     photos: list[Photo]
 
@@ -408,12 +439,16 @@ class BuyerReservation(Reserved):
     address: str | None
     whatsapp: str
     can_say_bought: bool
+    buyer_reward: str | None
+    reward_given: bool
 
 
 class ShopReservation(Reserved):
     reservation_id: int
     buyer_phone: str | None          # removed after some months
     commission_iqd: int
+    buyer_reward: str | None         # as it was when the code was made
+    reward_given: bool
 
 
 class Balance(BaseModel):
@@ -422,8 +457,22 @@ class Balance(BaseModel):
     owed_iqd: int
 
 
+class Fee(Balance):
+    """One month of a subscription."""
+    charge_id: int
+    due_on: date
+    last_day: date                   # after it the shop's laptops are hidden
+    state: Literal["paid", "due", "late", "cancelled"]
+
+
+class ShopFee(Fee):
+    shop_name: str
+    whatsapp: str
+
+
 class ShopReservations(Balance):
     plan: Plan
+    fees: list[Fee]
     reservations: list[ShopReservation]
 
 
@@ -445,6 +494,7 @@ class ShopBalance(Balance):
     name: str
     whatsapp: str
     plan: Plan
+    monthly_fee_iqd: int | None
     open: int
     sales: int
 
@@ -456,8 +506,10 @@ class Totals(Balance):
 
 class Payment(BaseModel):
     payment_id: int
-    shop_name: str
-    code: str | None                 # null for a debt that is not from a reservation
+    payer: str                       # a shop or a private seller
+    kind: Literal["subscription", "commission", "featured", "consignment"]
+    period_start: date | None        # the month of a subscription
+    code: str | None                 # only for a commission
     amount_iqd: int
     method: str
     received_on: date
@@ -469,6 +521,7 @@ class Payment(BaseModel):
 class Sales(BaseModel):
     totals: Totals
     shops: list[ShopBalance]
+    fees: list[ShopFee]
     reservations: list[AdminReservation]
     payments: list[Payment]
 
@@ -477,8 +530,93 @@ class Decision(Strict):
     sold: bool
 
 
-class PaymentInput(Strict):
-    amount_iqd: Money
+class PaidHow(Strict):
     method: Literal["cash", "transfer", "other"]
     received_on: date
     receipt_no: Annotated[str, StringConstraints(strip_whitespace=True, min_length=1, max_length=60)] | None = None
+
+
+class PaymentInput(PaidHow):
+    amount_iqd: Money
+
+
+class Reward(Strict):
+    reward: Annotated[str, StringConstraints(strip_whitespace=True, min_length=1, max_length=200)] | None
+
+
+class FeeCounts(Strict):
+    counts: bool                     # false takes off what is still unpaid
+
+
+# ---- private sellers
+class SellerRegistration(Strict):
+    name: Name
+    city: Name
+    phone: Phone
+    password: Password
+    agreed: Literal[True]            # visitors see the name, the city and the number
+
+
+class SellerRow(BaseModel):
+    user_id: int
+    name: str
+    city: str | None
+    phone: str
+    status: Literal["waiting", "active", "blocked"]
+    phone_code: str | None
+    created_at: datetime
+    active: int
+
+
+class WaitingLaptop(BaseModel):
+    listing_id: int
+    title: str
+    condition: Literal["new", "used"]
+    gpu_name: str
+    cpu_name: str
+    ram_gb: int
+    storage_gb: int | None
+    storage_type: str | None
+    screen_inches: float | None
+    screen_resolution: str | None
+    refresh_hz: int | None
+    warranty_months: int | None
+    description: str | None
+    price_iqd: int
+    changed_at: datetime             # sent back with the approval
+    seller_name: str
+    seller_city: str | None
+    phone: str
+    photos: list[str]
+
+
+class FeaturedRow(Featured):
+    featured_id: int
+    asked_at: datetime
+    listing_id: int
+    title: str
+    seller_name: str
+    phone: str
+
+
+class Sellers(BaseModel):
+    listing_limit: int
+    listing_days: int
+    featured_price_iqd: int | None
+    featured_days: int | None
+    sellers: list[SellerRow]
+    waiting: list[WaitingLaptop]
+    featured: list[FeaturedRow]
+
+
+class Approval(Strict):
+    changed_at: datetime
+
+
+class Refusal(Strict):
+    reason: Annotated[str, StringConstraints(strip_whitespace=True, min_length=1, max_length=500)]
+
+
+class FeaturedSettings(Strict):
+    price_iqd: Money
+    days: Annotated[int, Field(ge=1, le=365)]

@@ -8,7 +8,7 @@ from starlette.middleware.gzip import GZipMiddleware
 from starlette.staticfiles import StaticFiles
 
 ALREADY_COMPRESSED = (".webp", ".jpg", ".jpeg", ".png", ".ico", ".woff2")
-PAGES = {".", *(f"{name}.html" for name in ("index", "compare", "games", "about", "protocol", "shops", "shop", "laptop", "login", "join", "dashboard", "admin", "reservation", "sales"))}
+PAGES = {".", *(f"{name}.html" for name in ("index", "compare", "games", "about", "protocol", "shops", "shop", "laptop", "login", "join", "dashboard", "admin", "reservation", "sales", "sell", "seller", "sellers"))}
 PUBLIC_FILES = PAGES | {"favicon.ico", "favicon.svg", "apple-touch-icon.png", "icon-192.png", "icon-512.png", "og-image.png", "site.webmanifest"}
 PUBLIC_FOLDERS = {"js", "assets"}
 HASHED_NAME = re.compile(r"^js/[\w-]+-[A-Z0-9]{8}\.(js|css)$")            # js/home-1A2B3C4D.js: this content never changes

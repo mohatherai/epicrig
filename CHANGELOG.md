@@ -1,5 +1,22 @@
 # Changelog
 
+## 2026-12-26 (monthly fees, buyer reward, private sellers)
+
+Last part of phase 5, only on the new site (port 8002). [docs/RESERVATIONS.md](docs/RESERVATIONS.md), [docs/SELLERS.md](docs/SELLERS.md).
+
+### Added
+- Monthly fees are written down by themselves; late shops are hidden after 7 days and come back with the payment.
+- A shop writes its reward for buyers who confirm, and marks it as given.
+- Private sellers: registration, phone check on WhatsApp, approval of each laptop, 3 at a time for 30 days.
+- Paid featured places. The price and the days are settings and start empty.
+- `database/seller_schema.sql` (new columns, one index), `tests/test_sellers.py`.
+
+### Changed
+- "Commission in all" is now "Charged in all", because it includes monthly fees. The sign-in page also names sellers.
+
+### Undo
+- `git revert` this commit, then `npm run build` in `frontend_v2`. Keep the new columns; they harm nothing.
+
 ## 2026-12-25 (reservation codes, sales, commission)
 
 Third part of phase 5, only on the new site (port 8002). How it works: [docs/RESERVATIONS.md](docs/RESERVATIONS.md).

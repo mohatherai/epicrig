@@ -3,8 +3,8 @@ import { TEXT, type Pair } from "../text.js";
 import { SERVER } from "../text.server.js";
 
 export const ACCOUNT: Record<string, Pair> = {
-  "ac.k": ["For shops", "للمتاجر"], "ac.signin": ["Sign in", "تسجيل الدخول"], "ac.signout": ["Sign out", "تسجيل الخروج"],
-  "ac.signinP": ["For shops that work with EpicRig. Checking a laptop never needs an account.", "للمتاجر التي تعمل مع EpicRig. فحص اللابتوب لا يحتاج إلى حساب أبداً."],
+  "ac.k": ["For shops and sellers", "للمتاجر والبائعين"], "ac.signin": ["Sign in", "تسجيل الدخول"], "ac.signout": ["Sign out", "تسجيل الخروج"],
+  "ac.signinP": ["For shops and private sellers. Checking a laptop never needs an account.", "للمتاجر والبائعين الأفراد. فحص اللابتوب لا يحتاج إلى حساب أبداً."],
   "ac.phone": ["WhatsApp number", "رقم واتساب"], "ac.password": ["Password", "كلمة المرور"], "ac.show": ["Show the password", "أظهر كلمة المرور"],
   "ac.noaccount": ["No account? Shops join with an invite link from EpicRig.", "لا حساب لديك؟ تنضم المتاجر برابط دعوة من EpicRig."],
   "ac.forgot": ["Forgot the password? Ask EpicRig on WhatsApp to set a new one.", "نسيت كلمة المرور؟ اطلب من EpicRig عبر واتساب تعيين كلمة جديدة."],
@@ -65,16 +65,49 @@ export const ACCOUNT: Record<string, Pair> = {
   "rs.t": ["Reservations", "الحجوزات"], "rs.p": ["The buyer shows you a code. Type it here after they paid you.", "يُظهر لك المشتري رمزاً. اكتبه هنا بعد أن يدفع لك."], "rs.code": ["The buyer’s code", "رمز المشتري"], "rs.go": ["Confirm the sale", "أكّد البيع"],
   "rs.confirmed": ["Sale saved. The buyer can confirm it too.", "حُفظ البيع. يمكن للمشتري أن يؤكده أيضاً."], "rs.none": ["No reservation yet.", "لا توجد حجوزات بعد."], "rs.not": ["Not sold", "لم يُبع"], "rs.closed": ["Reservation closed.", "أُغلق الحجز."],
   "rs.write": ["WhatsApp the buyer", "راسل المشتري عبر واتساب"], "rs.check": ["Is it a real buyer? The code should come from this number.", "هل المشتري حقيقي؟ ينبغي أن يأتي الرمز من هذا الرقم."], "rs.until": ["Until {date}", "حتى {date}"], "rs.commission": ["Commission: {n} IQD", "العمولة: {n} دينار"],
-  "rs.money": ["Commission from confirmed sales: {all} IQD. Paid: {paid} IQD. You owe EpicRig: {owed} IQD.", "عمولة المبيعات المؤكدة: {all} دينار. المدفوع: {paid} دينار. المستحق لـ EpicRig: {owed} دينار."],
+  "rs.money": ["Owed to EpicRig in all: {all} IQD. Paid: {paid} IQD. Still to pay: {owed} IQD.", "مجموع مستحقات EpicRig: {all} دينار. المدفوع: {paid} دينار. المتبقي: {owed} دينار."],
 
   "sa.t": ["Sales and money", "المبيعات والمال"], "sa.p": ["Money is paid outside the site. Here you only write down what you received.", "يُدفع المال خارج الموقع. هنا تسجّل فقط ما استلمته."], "sa.back": ["Shops and settings", "المتاجر والإعدادات"], "sa.nav": ["Sections", "الأقسام"],
-  "sa.open": ["Open reservations", "حجوزات مفتوحة"], "sa.sales": ["Sales", "المبيعات"], "sa.charged": ["Commission in all", "مجموع العمولة"], "sa.paid": ["Paid", "المدفوع"], "sa.owed": ["Still owed", "المتبقي"],
+  "sa.open": ["Open reservations", "حجوزات مفتوحة"], "sa.sales": ["Sales", "المبيعات"], "sa.charged": ["Charged in all", "مجموع المستحقات"], "sa.paid": ["Paid", "المدفوع"], "sa.owed": ["Still owed", "المتبقي"],
   "sa.decide": ["You decide", "القرار لك"], "sa.decideP": ["The two sides differ, or one stayed silent until the last day.", "اختلف الطرفان، أو بقي أحدهما صامتاً حتى آخر يوم."],
-  "sa.money": ["Money by shop", "المال حسب المتجر"], "sa.noShops": ["No shop with a commission plan yet.", "لا يوجد متجر بخطة عمولة بعد."], "sa.list": ["Reservations", "الحجوزات"], "sa.all": ["All", "الكل"], "sa.show": ["Show", "اعرض"], "sa.nothing": ["Nothing here.", "لا شيء هنا."],
+  "sa.money": ["Money by shop", "المال حسب المتجر"], "sa.noShops": ["No shop here yet.", "لا يوجد متجر هنا بعد."], "sa.list": ["Reservations", "الحجوزات"], "sa.all": ["All", "الكل"], "sa.show": ["Show", "اعرض"], "sa.nothing": ["Nothing here.", "لا شيء هنا."],
   "sa.shopSays": ["Shop", "المتجر"], "sa.buyerSays": ["Buyer", "المشتري"], "sa.sold": ["sold", "بيع"], "sa.not_sold": ["not sold", "لم يُبع"], "sa.bought": ["bought", "اشترى"], "sa.not_bought": ["not bought", "لم يشترِ"], "sa.silent": ["no answer yet", "لا جواب بعد"], "sa.byYou": ["You decided this.", "أنت من قرّر هذا."],
   "sa.count": ["Count as sold", "احسبها بيعاً"], "sa.no": ["Not a sale", "ليست بيعاً"], "sa.undoSale": ["Cancel this sale", "ألغِ هذا البيع"], "sa.decided": ["Decision saved.", "حُفظ القرار."],
   "sa.record": ["Write down a payment", "سجّل دفعة"], "sa.amount": ["Amount (IQD)", "المبلغ (دينار)"], "sa.how": ["How", "الطريقة"], "sa.cash": ["Cash", "نقداً"], "sa.transfer": ["Transfer", "تحويل"], "sa.other": ["Other", "أخرى"], "sa.day": ["Received on", "تاريخ الاستلام"], "sa.receipt": ["Receipt number", "رقم الوصل"], "sa.save": ["Save the payment", "احفظ الدفعة"], "sa.saved": ["Payment saved.", "حُفظت الدفعة."],
-  "sa.payments": ["Payments", "الدفعات"], "sa.noPayments": ["No payment yet.", "لا توجد دفعات بعد."], "sa.undo": ["Take back", "تراجع"], "sa.undone": ["Taken back", "تم التراجع"], "sa.isUndo": ["Correction", "تصحيح"], "sa.undoDone": ["Payment taken back.", "تم التراجع عن الدفعة."], "sa.oldest": ["The oldest sales are paid first.", "تُسدَّد أقدم المبيعات أولاً."],
+  "sa.payments": ["Payments", "الدفعات"], "sa.noPayments": ["No payment yet.", "لا توجد دفعات بعد."], "sa.undo": ["Take back", "تراجع"], "sa.undone": ["Taken back", "تم التراجع"], "sa.isUndo": ["Correction", "تصحيح"], "sa.undoDone": ["Payment taken back.", "تم التراجع عن الدفعة."], "sa.oldest": ["The oldest debts are paid first.", "تُسدَّد أقدم الديون أولاً."],
+
+  "fe.t": ["Monthly fees", "الاشتراكات الشهرية"], "fe.p": ["Due each month on the day your shop was activated. You pay EpicRig outside the site.", "تُستحق كل شهر في يوم تفعيل متجرك. تدفع لـ EpicRig خارج الموقع."],
+  "fe.admin": ["Written down by themselves on the day they are due. Write payments down under “Money by shop”.", "تُسجَّل تلقائياً يوم استحقاقها. سجّل الدفعات في «المال حسب المتجر»."], "fe.none": ["No monthly fee yet.", "لا توجد اشتراكات بعد."],
+  "fe.month": ["Month from {date}", "الشهر ابتداءً من {date}"], "fe.paid": ["Paid", "مدفوع"], "fe.due": ["Due", "مستحق"], "fe.late": ["Late", "متأخر"], "fe.cancelled": ["Cancelled", "ملغى"],
+  "fe.left": ["Still to pay: {n} IQD", "المتبقي: {n} دينار"], "fe.before": ["Pay by {date}. After that your laptops are hidden until you have paid.", "ادفع حتى {date}. بعد ذلك تُخفى لابتوباتك حتى تدفع."], "fe.hidden": ["Your laptops are hidden from visitors until this is paid.", "لابتوباتك مخفية عن الزوار حتى يُدفع هذا المبلغ."],
+  "fe.lastDay": ["Last day to pay: {date}", "آخر يوم للدفع: {date}"], "fe.hiddenNow": ["This shop’s laptops are hidden now.", "لابتوبات هذا المتجر مخفية الآن."], "fe.cancel": ["Cancel the unpaid part", "ألغِ الجزء غير المدفوع"], "fe.again": ["Charge it again", "احسبه من جديد"], "fe.done": ["Fee changed.", "تغيّر الاشتراك."],
+
+  "rw.t": ["Your reward for buyers who confirm", "مكافأتك للمشترين الذين يؤكدون"], "rw.p": ["Your agreement promises buyers a reward. Write what you give; visitors see it. Leave it empty to show nothing.", "يعد اتفاقك المشترين بمكافأة. اكتب ما تقدّمه، وسيراه الزوار. اتركه فارغاً كي لا يظهر شيء."],
+  "rw.save": ["Save the reward", "احفظ المكافأة"], "rw.saved": ["Reward saved.", "حُفظت المكافأة."], "rw.row": ["Reward: {r}", "المكافأة: {r}"], "rw.give": ["I gave the reward", "سلّمت المكافأة"], "rw.given": ["Reward given.", "سُلّمت المكافأة."], "rw.admin": ["Buyer reward", "مكافأة المشتري"], "rw.none": ["Not written yet", "لم تُكتب بعد"],
+
+  "pj.k": ["Private sellers", "البائعون الأفراد"], "pj.t": ["Sell your laptop", "بع لابتوبك"], "pj.p": ["Free. Buyers see what it can play and write to you on WhatsApp.", "مجاناً. يرى المشترون ما يشغّله اللابتوب ويراسلونك عبر واتساب."],
+  "pj.form": ["Your account", "حسابك"], "pj.again": ["The same password again", "كلمة المرور نفسها مرة أخرى"], "pj.agree": ["I agree that visitors see my name, my city and my WhatsApp number next to my laptops.", "أوافق على أن يرى الزوار اسمي ومدينتي ورقم واتساب بجانب لابتوباتي."],
+  "pj.go": ["Register", "سجّل"], "pj.have": ["Already registered?", "مسجّل من قبل؟"], "pj.how": ["How it works", "كيف يعمل"],
+  "pj.1": ["You register. EpicRig writes to you on WhatsApp to check your number.", "تسجّل. يراسلك EpicRig عبر واتساب للتحقق من رقمك."], "pj.2": ["You add your laptop with your own photos. EpicRig looks at each one before visitors see it.", "تضيف لابتوبك مع صورك الخاصة. يراجع EpicRig كل لابتوب قبل أن يراه الزوار."],
+  "pj.3": ["Up to 3 laptops at a time, 30 days each. After that you can send them again.", "حتى 3 لابتوبات في الوقت نفسه، 30 يوماً لكل واحد. بعد ذلك يمكنك إرسالها من جديد."], "pj.4": ["The buyer pays you directly. EpicRig takes no money from the sale.", "يدفع لك المشتري مباشرة. لا يأخذ EpicRig أي مال من البيع."],
+  "pj.5": ["A featured place at the top is optional and costs money.", "المكان المميز في الأعلى اختياري ومدفوع."],
+
+  "pv.k": ["Private seller", "بائع فرد"], "pv.wait": ["Your number is not checked yet", "لم يتم التحقق من رقمك بعد"], "pv.waitP": ["EpicRig writes to {phone} on WhatsApp and asks for this code. After that you can add your laptops.", "يراسل EpicRig الرقم {phone} عبر واتساب ويطلب هذا الرمز. بعدها يمكنك إضافة لابتوباتك."],
+  "pv.ok": ["Number checked", "تم التحقق من الرقم"], "pv.okP": ["Up to {n} laptops at a time, {days} days each, free. EpicRig approves each one first.", "حتى {n} لابتوبات في الوقت نفسه، {days} يوماً لكل واحد، مجاناً. يوافق EpicRig على كل واحد أولاً."],
+  "pv.live": ["Send it to EpicRig for approval", "أرسله إلى EpicRig للموافقة"], "pv.send": ["Send for approval", "أرسل للموافقة"], "pv.sent": ["Sent. You see the answer here.", "تم الإرسال. ترى الجواب هنا."], "pv.off": ["Take it off the site", "أزله من الموقع"], "pv.offDone": ["Taken off the site.", "أُزيل من الموقع."], "pv.isSold": ["It is sold", "تم بيعه"],
+  "pv.s.draft": ["Not sent yet", "لم يُرسل بعد"], "pv.s.waiting": ["Waiting for approval", "بانتظار الموافقة"], "pv.s.active": ["On the site", "على الموقع"], "pv.s.rejected": ["Not approved", "لم تتم الموافقة"], "pv.s.hidden": ["Taken off", "مُزال"], "pv.s.sold": ["Sold", "مُباع"], "pv.s.expired": ["The days are over", "انتهت المدة"],
+  "pv.why": ["Why: {reason}", "السبب: {reason}"], "pv.until": ["On the site until {date}", "على الموقع حتى {date}"], "pv.edit": ["Only a new price is shown at once. Any other change is approved again first.", "السعر الجديد وحده يظهر فوراً. أي تغيير آخر يحتاج إلى موافقة جديدة أولاً."],
+  "pv.ask": ["Make it featured: {price} for {days} days", "اجعله مميزاً: {price} لمدة {days} يوماً"], "pv.asked": ["Featured place asked: {price} for {days} days. EpicRig writes to you about the payment; the days start after it.", "طُلب المكان المميز: {price} لمدة {days} يوماً. يراسلك EpicRig بشأن الدفع، وتبدأ الأيام بعده."], "pv.askedDone": ["Request sent.", "أُرسل الطلب."], "pv.unask": ["Cancel the featured place", "ألغِ المكان المميز"], "pv.unasked": ["Request cancelled.", "أُلغي الطلب."], "pv.on": ["Featured until {date}", "مميز حتى {date}"],
+
+  "pa.t": ["Private sellers", "البائعون الأفراد"], "pa.p": ["Check the phone once, then approve each laptop.", "تحقق من الهاتف مرة واحدة، ثم وافق على كل لابتوب."], "pa.phones": ["Check the phone", "التحقق من الهاتف"], "pa.phonesP": ["Write to the number and ask which code is on the seller’s page. Press the button only if it is the same.", "راسل الرقم واسأل عن الرمز الظاهر في صفحة البائع. اضغط الزر فقط إذا كان مطابقاً."],
+  "pa.code": ["Code", "الرمز"], "pa.write": ["Write on WhatsApp", "راسله عبر واتساب"], "pa.message": ["Hello {name}, this is EpicRig. You registered to sell a laptop. Which code do you see on your page?", "مرحباً {name}، معك EpicRig. سجّلت لبيع لابتوب. ما الرمز الذي تراه في صفحتك؟"], "pa.checked": ["The code is right", "الرمز صحيح"], "pa.checkedDone": ["Phone checked.", "تم التحقق من الهاتف."],
+  "pa.remove": ["Remove the account", "احذف الحساب"], "pa.removed": ["Account removed.", "حُذف الحساب."], "pa.noPhones": ["No phone to check.", "لا يوجد هاتف للتحقق."],
+  "pa.laptops": ["Approve laptops", "الموافقة على اللابتوبات"], "pa.laptopsP": ["The oldest first. Visitors see a laptop only after you approve it.", "الأقدم أولاً. لا يرى الزوار اللابتوب إلا بعد موافقتك."], "pa.noLaptops": ["No laptop is waiting.", "لا يوجد لابتوب بانتظار الموافقة."], "pa.noPhotos": ["No photos", "بلا صور"],
+  "pa.approve": ["Approve", "وافق"], "pa.approved": ["Laptop approved.", "تمت الموافقة على اللابتوب."], "pa.refuse": ["Do not approve", "لا توافق"], "pa.reason": ["Reason, shown to the seller", "السبب، يظهر للبائع"], "pa.refused": ["The seller sees your reason.", "يرى البائع السبب."], "pa.send": ["Send the answer", "أرسل الجواب"],
+  "pa.featured": ["Featured places", "الأماكن المميزة"], "pa.price": ["Price", "السعر"], "pa.priceP": ["A change applies only to new requests.", "يسري التغيير على الطلبات الجديدة فقط."], "pa.priceNone": ["Not decided yet. Sellers cannot ask for a featured place until you save a price here.", "لم يُحدَّد بعد. لا يستطيع البائعون طلب مكان مميز حتى تحفظ سعراً هنا."], "pa.days": ["Number of days", "عدد الأيام"], "pa.savePrice": ["Save the price", "احفظ السعر"], "pa.saved": ["Price saved.", "حُفظ السعر."],
+  "pa.noFeatured": ["No request and nothing featured now.", "لا طلبات ولا شيء مميز الآن."], "pa.toPay": ["Waiting for payment", "بانتظار الدفع"], "pa.for": ["{price} for {days} days", "{price} لمدة {days} يوماً"], "pa.paid": ["I received the money", "استلمت المال"], "pa.paidDone": ["Payment saved. It is featured now.", "حُفظت الدفعة. أصبح مميزاً الآن."],
+  "pa.all": ["All sellers", "كل البائعين"], "pa.none": ["No seller yet.", "لا يوجد بائعون بعد."], "pa.active": ["Laptops on the site: {n}", "لابتوبات على الموقع: {n}"], "pa.block": ["Block", "أوقف"], "pa.blocked": ["Seller blocked. The laptops are hidden.", "أُوقف البائع وأُخفيت لابتوباته."], "pa.unblock": ["Unblock", "ألغِ الإيقاف"], "pa.unblocked": ["Seller unblocked.", "أُلغي إيقاف البائع."],
+  "ki.subscription": ["Monthly fee", "اشتراك شهري"], "ki.commission": ["Commission", "عمولة"], "ki.featured": ["Featured place", "مكان مميز"], "ki.consignment": ["Partner shop", "متجر شريك"],
 };
 
 // Every "no" of the server (backend_new/business/problems.py).
@@ -108,6 +141,10 @@ export const PROBLEMS: Pair[] = [
   ["This reservation is already closed. Load the page again.", "هذا الحجز مغلق. حمّل الصفحة من جديد."],
   ["This is more than the shop owes.", "هذا أكثر مما على المتجر."],
   ["The date cannot be in the future.", "لا يمكن أن يكون التاريخ في المستقبل."],
+  ["EpicRig has not checked your phone number yet.", "لم يتحقق EpicRig من رقم هاتفك بعد."],
+  ["This seller has no free place now: too many laptops are on the site or waiting.", "لا يوجد مكان متاح لهذا البائع الآن: لابتوبات كثيرة على الموقع أو بانتظار الموافقة."],
+  ["You can add at most 10 new laptops a day.", "يمكنك إضافة 10 لابتوبات جديدة كحد أقصى في اليوم."],
+  ["Too many new accounts from here. Try again in an hour.", "حسابات جديدة كثيرة من هنا. حاول بعد ساعة."],
   ["Nothing was changed. Load the page again.", "لم يتغيّر شيء. حمّل الصفحة من جديد."],
 ];
 Object.assign(TEXT, ACCOUNT);

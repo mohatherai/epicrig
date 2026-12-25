@@ -5,7 +5,7 @@ from .audit import log
 from .database import changes, query
 
 ROW = """SELECT r.reservation_id, r.code, r.listing_id, r.shop_id, r.buyer_phone, r.price_iqd, r.commission_iqd, r.shop_answer, r.shop_answered_at, r.buyer_answer,
-                r.buyer_answered_at, r.settled_by IS NOT NULL AS settled, r.created_at, r.expires_at, r.state, r.needs_decision,
+                r.buyer_answered_at, r.settled_by IS NOT NULL AS settled, r.buyer_reward, r.reward_given_at IS NOT NULL AS reward_given, r.created_at, r.expires_at, r.state, r.needs_decision,
                 l.title, l.gpu_name, l.cpu_name, l.ram_gb, l.status = 'active' AS listed, s.name AS shop_name, s.slug AS shop_slug, s.city, s.address, s.whatsapp
          FROM shop.reservation_states r JOIN shop.listings l USING (listing_id) JOIN shop.shops s ON s.shop_id = r.shop_id"""
 
@@ -43,9 +43,9 @@ def reserve(listing_id, phone, price_iqd, commission_iqd, code, link_hash):
             return "repeated"
         if use["open"] >= use["buyer_open_limit"] or use["today"] >= use["buyer_daily_limit"]:
             return "limit"
-        made = run("""INSERT INTO shop.reservations (code, buyer_link_hash, listing_id, shop_id, buyer_phone, price_iqd, commission_iqd, expires_at)
-                      SELECT %(code)s, %(link)s, listing_id, shop_id, %(phone)s, price_iqd, %(commission)s, now() + make_interval(days => reservation_days)
-                      FROM shop.visible_listings CROSS JOIN shop.rules WHERE listing_id = %(id)s AND shop_id IS NOT NULL AND price_iqd = %(price)s
+        made = run("""INSERT INTO shop.reservations (code, buyer_link_hash, listing_id, shop_id, buyer_phone, price_iqd, commission_iqd, buyer_reward, expires_at)
+                      SELECT %(code)s, %(link)s, listing_id, shop_id, %(phone)s, price_iqd, %(commission)s, (SELECT buyer_reward FROM shop.shops s WHERE s.shop_id = l.shop_id), now() + make_interval(days => reservation_days)
+                      FROM shop.visible_listings l CROSS JOIN shop.rules WHERE listing_id = %(id)s AND shop_id IS NOT NULL AND price_iqd = %(price)s
                       RETURNING reservation_id""", code=code, link=link_hash, id=listing_id, phone=phone, price=price_iqd, commission=commission_iqd)
         if not made:
             return "gone"
@@ -111,6 +111,17 @@ def _charge(run, row):
         run("""INSERT INTO shop.charges (shop_id, kind, amount_iqd, due_on, corrects_charge_id, note)
                VALUES (%(shop)s, 'commission', %(amount)s, current_date, %(charge)s, %(note)s)""", shop=row["shop_id"], amount=due - found[0]["charged_iqd"],
             charge=found[0]["charge_id"], note="sale counted again" if due else "sale cancelled")
+
+
+def give_reward(shop_id, user_id, reservation_id):
+    """Only for a sale the buyer confirmed. False when there is nothing to give."""
+    with changes() as run:
+        found = run("""UPDATE shop.reservations SET reward_given_at = now()
+                       WHERE reservation_id = %(id)s AND shop_id = %(shop)s AND outcome = 'sold' AND buyer_answer = 'bought'
+                             AND buyer_reward IS NOT NULL AND reward_given_at IS NULL RETURNING 1""", id=reservation_id, shop=shop_id)
+        if found:
+            log(run, user_id, "reward given", "reservations", reservation_id)
+        return bool(found)
 
 
 def answer(reservation_id, decide, user_id, action):

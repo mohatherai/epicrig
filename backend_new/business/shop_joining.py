@@ -3,7 +3,7 @@ import re
 
 from ..data import account_queries, ending_queries, invite_queries
 from ..data.database import Conflict
-from . import accounts, passwords, terms_draft
+from . import accounts, fees, passwords, terms_draft
 from .problems import Problem
 
 OPEN_POINT = "[["
@@ -70,6 +70,7 @@ def cancel_invite(admin_id, invite_id):
 
 def activate(admin_id, shop_id):
     _changed(invite_queries.activate(admin_id, shop_id))
+    fees.write_down(again=True)                    # the first month is due today
 
 
 def block(admin_id, shop_id):

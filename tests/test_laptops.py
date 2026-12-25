@@ -236,8 +236,7 @@ class Ending(Shop):
 
     def test_by_the_admin_and_money_stays_owed(self):
         shop = self.shop_id()
-        plan = self.db.execute("SELECT plan_id FROM shop.shop_plans WHERE shop_id = %s", (shop,)).fetchone()["plan_id"]
-        self.db.execute("INSERT INTO shop.charges (shop_id, kind, amount_iqd, due_on, plan_id, period_start) VALUES (%s, 'subscription', 1000, current_date, %s, current_date)", (shop, plan))
+        self.assertEqual(self.count("charges", f"shop_id = {shop}"), 1, "the first month, written down at the activation")
         self.end(self.admin, f"/admin/shops/{shop}/end-agreement")
         self.end(self.owner, "/account/end-agreement", expect="nothing_changed")
         same_day = self.db.execute("SELECT p.ends_on = e.ends_at::date AS same FROM shop.shop_plans p JOIN shop.endings e USING (shop_id) WHERE shop_id = %s", (shop,)).fetchone()

@@ -128,7 +128,7 @@ class FromCodeToSale(Sale):
         link = self.reserve(listing)
         self.sold(link, self.other)
         self.assertEqual(self.buyer(link, True)["state"], "sold")
-        self.assertEqual(self.count("charges", f"shop_id = {self.shop_id('Other Shop')}"), 0)
+        self.assertEqual(self.count("charges", f"shop_id = {self.shop_id('Other Shop')} AND kind = 'commission'"), 0)
 
     def test_a_sold_laptop_closes_the_other_codes(self):
         first, second = self.reserve(), self.reserve(phone="07700000021")
@@ -295,7 +295,7 @@ class Money(Sale):
         return self.post(self.admin, f"/admin/shops/{self.shop_id()}/payments", {"amount_iqd": amount, "method": "cash", "received_on": str(date.today()), **changes}, expect)
 
     def own(self):
-        return [p for p in self.sales()["payments"] if p["shop_name"] == "Test Laptops"]
+        return [p for p in self.sales()["payments"] if p["payer"] == "Test Laptops"]
 
     def test_payments(self):
         self.assertEqual(self.balance(), (555, 0, 555))

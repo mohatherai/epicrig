@@ -25,9 +25,22 @@ The agreement says a sale counts **when both confirm**. So:
 
 - The amount comes from the price bands **that shop accepted**, at the price when the code was made. Later changes do not touch it.
 - A price agreed in the shop is not known to the site. The commission uses the price on the page.
-- A shop with a monthly fee owes nothing per sale. The monthly fee itself is not recorded yet.
+- A shop with a monthly fee owes nothing per sale. See "Monthly fees" below.
 - "Cancel this sale" adds a correcting row; nothing is ever changed or deleted. The laptop comes back hidden.
-- A payment pays the oldest sales first and can never be more than the shop owes. "Take back" adds the opposite row.
+- A payment pays the oldest debts first and can never be more than the shop owes. "Take back" adds the opposite row.
+
+## Monthly fees
+
+- A month is due on the day of the month the shop was activated; the first one on the activation day. On short months: the last day.
+- The amount is the monthly fee of the plan that shop accepted. The site writes each month down by itself, once, on the first visit of a day.
+- Not paid after 7 days (`grace_days` in `shop.rules`): the shop's laptops are hidden. They come back with the payment.
+- No fee for a month that begins while the shop is blocked or after the agreement ended. What was already due stays due.
+- On "Sales and money" you write payments down, cancel the unpaid part of a fee, or charge it again.
+
+## The buyer's reward
+
+Point 6 of the agreement promises buyers a reward. The shop writes on its page what it gives; empty shows nothing. The text is copied into the
+reservation when the code is made, so a later change does not touch it. After both confirmed, the shop presses "I gave the reward".
 
 ## Protection
 
@@ -50,5 +63,5 @@ time somebody reserves.
 
 ## Where it is
 
-`business/reservations.py` (the rules), `data/reservation_queries.py`, `data/money_queries.py`, `presentation/routes_reservations.py`,
+`business/reservations.py` and `business/fees.py` (the rules), `data/reservation_queries.py`, `data/money_queries.py`, `presentation/routes_reservations.py`,
 `database/reservation_schema.sql` (settings and one view), pages `reservation.html` and `sales.html`, `tests/test_reservations.py`.

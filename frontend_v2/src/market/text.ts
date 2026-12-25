@@ -29,6 +29,9 @@ export const MARKET: Record<string, Pair> = {
   "la.badNumber": ["One number is missing or not possible. Look at the marked field.", "رقم ناقص أو غير ممكن. راجع الحقل المحدد."], "la.badPixels": ["Write the resolution like 1920x1080.", "اكتب الدقة مثل 1920x1080."],
   "la.badKind": ["Only JPEG, PNG or WebP photos.", "صور JPEG أو PNG أو WebP فقط."], "la.badSize": ["A photo can have at most 5 MB.", "حجم الصورة 5 MB كحد أقصى."], "la.badCount": ["At most 8 photos for one laptop.", "8 صور كحد أقصى للابتوب."],
 
+  "pm.t": ["From private sellers", "من بائعين أفراد"], "pm.p": ["EpicRig checked each seller’s number and looked at each listing, but not at the laptop itself.", "تحقق EpicRig من رقم كل بائع وراجع كل عرض، لكنه لم يفحص اللابتوب نفسه."], "pm.none": ["No private laptop right now.", "لا توجد لابتوبات من أفراد حالياً."], "pm.sell": ["Sell your laptop for free", "بع لابتوبك مجاناً"],
+  "pm.featured": ["Featured", "مميز"], "pm.pay": ["You pay the seller directly. Look at the laptop before you pay: EpicRig did not check it.", "تدفع للبائع مباشرة. افحص اللابتوب قبل الدفع: لم يفحصه EpicRig."], "pm.words": ["What the seller says", "كلام البائع"],
+  "rv.reward": ["Your reward", "مكافأتك"], "rv.rewardP": ["Confirm your purchase afterwards and the shop gives you: {r}", "أكّد الشراء بعد ذلك ويمنحك المتجر: {r}"], "rv.rewardNow": ["Show this page in the shop to get your reward.", "أظهر هذه الصفحة في المتجر لتستلم مكافأتك."], "rv.rewardGiven": ["The shop says you received your reward.", "يقول المتجر إنك استلمت مكافأتك."],
   "rv.t": ["Reserve with a code", "احجز برمز"],
   "rv.p": ["You get a code to show in the shop. You pay there, not here.", "تحصل على رمز تُظهره في المتجر. الدفع هناك وليس هنا."],
   "rv.phone": ["Your WhatsApp number", "رقم واتساب الخاص بك"], "rv.privacy": ["Only the shop and EpicRig see it. We remove it after 90 days.", "يراه المتجر وEpicRig فقط. نحذفه بعد 90 يوماً."],

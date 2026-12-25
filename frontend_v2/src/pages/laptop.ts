@@ -1,6 +1,7 @@
-// One laptop of a shop: photos, price, specs, strength and the FPS estimate of every game. The address says which one: laptop.html?id=5.
+// One laptop of a shop or a private seller: photos, price, specs, strength and the FPS estimate of every game. The address says which one: laptop.html?id=5.
 import { onSubmit, value } from "../account/form.js";
 import { ApiError, getGameArt, userMessage } from "../api.js";
+import { badge } from "../components/badge.js";
 import { gameCard } from "../components/gameCard.js";
 import { mountQuality } from "../components/machineFields.js";
 import { failure } from "../components/message.js";
@@ -38,6 +39,16 @@ function draw(): void {
     byId("mk-seller").replaceChildren(`${t("mk.shop")}: `, link, el("bdi", "", ` · ${shop.city}`));
     byId("mk-contact").replaceChildren(whatsapp(shop.whatsapp, `${t("mk.ask", { name: laptop.title, price: price(laptop.price_iqd) })} ${location.href}`, "mk.wa", false));
   }
+  const { seller } = laptop;
+  if (seller) {
+    byId("mk-seller").replaceChildren(`${t("mk.shop")}: `, el("bdi", "", [seller.name, seller.city].filter(Boolean).join(" · ")));
+    byId("mk-contact").replaceChildren(whatsapp(seller.whatsapp!, `${t("mk.ask", { name: laptop.title, price: price(laptop.price_iqd) })} ${location.href}`));
+    byId("mk-pay").textContent = t("pm.pay");
+    byId("mk-words-title").textContent = t("pm.words");
+    if (laptop.featured) byId("mk-price").append(badge(t("pm.featured"), "best"));
+  }
+  byId("rv-reward").hidden = !shop?.buyer_reward;
+  byId("rv-reward").textContent = shop?.buyer_reward ? t("rv.rewardP", { r: shop.buyer_reward }) : "";
   const mine = myReservation(laptop.listing_id);
   byId("rv-form").hidden = !!mine || !laptop.shop_slug;
   byId("rv-mine").hidden = !mine;

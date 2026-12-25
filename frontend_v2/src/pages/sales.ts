@@ -1,7 +1,9 @@
 // The admin's page of reservations, sales and money. Money moves outside the site: here it is only written down.
 import * as api from "../account/api.js";
-import { dinars, onSubmit, pressing } from "../account/form.js";
+import { feeRow } from "../account/fees.js";
+import { dinars, pressing } from "../account/form.js";
 import { date, iqd, row } from "../account/parts.js";
+import { field, paymentForm } from "../account/payment.js";
 import { ApiError, userMessage } from "../api.js";
 import { badge, label } from "../components/badge.js";
 import { failure } from "../components/message.js";
@@ -14,7 +16,7 @@ import { byId, el, fillSelect, ltr, named } from "../utils/dom.js";
 
 mountShell();
 const page = byId("sales-page"), message = byId("sales-message"), filter = byId<HTMLSelectElement>("filter");
-const STATES: ReservationState[] = ["open", "wait_buyer", "wait_shop", "sold", "not_sold", "dispute", "cancelled", "expired"], WAYS = ["cash", "transfer", "other"] as const;
+const STATES: ReservationState[] = ["open", "wait_buyer", "wait_shop", "sold", "not_sold", "dispute", "cancelled", "expired"];
 let all: api.Sales | null = null;
 const put = (next: api.Sales, done?: string): void => { all = next; draw(); if (done) notify("good", t(done)); };
 
@@ -46,46 +48,31 @@ function reservation(one: api.AdminReservation): HTMLElement {
   return item;
 }
 
-function field(key: string, input: HTMLInputElement | HTMLSelectElement, optional = false): HTMLElement {
-  const box = el("div", "field"), name = el("label", "", t(key));
-  input.className = "control";
-  input.id = name.htmlFor = `pay-${crypto.randomUUID()}`;
-  if (optional) name.append(" ", el("small", "", t("optional")));
-  box.append(name, input);
-  return box;
-}
-function paymentForm(shop: api.ShopBalance): HTMLElement {
-  const box = el("details", "ending"), form = el("form", "stack form"), amount = el("input"), how = el("select"), when = el("input"), receipt = el("input"), problem = el("p", "problem"), go = el("button", "btn btn--main");
-  const now = new Date(), today = new Date(now.getTime() - now.getTimezoneOffset() * 60_000).toISOString().slice(0, 10);
-  form.noValidate = true;
+function shopPayment(shop: api.ShopBalance): HTMLElement {
+  const amount = el("input");
   amount.inputMode = "numeric";
-  amount.dir = receipt.dir = "ltr";
-  amount.required = when.required = true;
-  when.type = "date";
-  when.value = when.max = today;
-  receipt.maxLength = 60;
-  problem.setAttribute("role", "alert");
-  problem.hidden = true;
-  go.type = "submit";
-  go.append(el("span", "", t("sa.save")));
-  const pairs = el("div", "pairs");
-  pairs.append(field("sa.amount", amount), field("sa.how", how), field("sa.day", when), field("sa.receipt", receipt, true));
-  fillSelect(how, WAYS.map((way) => [way, t(`sa.${way}`)]));
-  form.append(el("p", "fine", t("sa.oldest")), pairs, problem, go);
-  onSubmit(form, async () => put(await api.recordPayment(shop.shop_id, { amount_iqd: dinars(amount), method: how.value, received_on: when.value, ...(receipt.value.trim() ? { receipt_no: receipt.value.trim() } : {}) }), "sa.saved"));
-  box.append(el("summary", "", t("sa.record")), form);
-  return box;
+  amount.dir = "ltr";
+  amount.required = true;
+  return paymentForm(t("sa.record"), t("sa.oldest"), [field("sa.amount", amount)], async (how) => put(await api.recordPayment(shop.shop_id, { ...how, amount_iqd: dinars(amount) }), "sa.saved"));
 }
 function shopCard(shop: api.ShopBalance): HTMLElement {
   const item = el("li", "panel stack"), facts = el("dl", "facts"), money = (n: number): HTMLElement => ltr(price(n));
-  facts.append(row(t("pl.plan"), t(`pl.${shop.plan}`)), row(t("sa.open"), String(shop.open)), row(t("sa.sales"), String(shop.sales)), row(t("sa.charged"), money(shop.charged_iqd)), row(t("sa.paid"), money(shop.paid_iqd)), row(t("sa.owed"), money(shop.owed_iqd)));
-  item.append(named("h3", shop.name), facts, ...(shop.owed_iqd > 0 ? [paymentForm(shop)] : []));
+  facts.append(row(t("pl.plan"), t(`pl.${shop.plan}`)), ...(shop.monthly_fee_iqd ? [row(t("pl.fee"), money(shop.monthly_fee_iqd))] : []), row(t("sa.open"), String(shop.open)), row(t("sa.sales"), String(shop.sales)), row(t("sa.charged"), money(shop.charged_iqd)), row(t("sa.paid"), money(shop.paid_iqd)), row(t("sa.owed"), money(shop.owed_iqd)));
+  item.append(named("h3", shop.name), facts, ...(shop.owed_iqd > 0 ? [shopPayment(shop)] : []));
+  return item;
+}
+
+function fee(one: api.ShopFee): HTMLElement {
+  const item = feeRow(one, el("p", "fine", one.shop_name), ...(one.state === "due" ? [el("p", "fine", t("fe.lastDay", { date: day(one.last_day) }))] : one.state === "late" ? [el("p", "fine", t("fe.hiddenNow"))] : [])), buttons = el("div", "actions");
+  if (one.owed_iqd > 0) pressing(buttons, "fe.cancel", async () => put(await api.setFee(one.charge_id, false), "fe.done"));
+  if (one.state === "cancelled") pressing(buttons, "fe.again", async () => put(await api.setFee(one.charge_id, true), "fe.done"));
+  item.append(buttons);
   return item;
 }
 
 function payment(one: api.Payment): HTMLElement {
   const item = el("li", "panel invite"), text = el("div"), buttons = el("div", "actions");
-  text.append(ltr(price(one.amount_iqd), "strong", "own__price"), line([one.shop_name, day(one.received_on), t(`sa.${one.method}`), one.code && spoken(one.code), one.receipt_no]));
+  text.append(ltr(price(one.amount_iqd), "strong", "own__price"), line([one.payer, t(`ki.${one.kind}`), day(one.received_on), t(`sa.${one.method}`), one.code && spoken(one.code), one.period_start && t("fe.month", { date: day(one.period_start) }), one.receipt_no]));
   if (!one.is_undo && !one.undone) pressing(buttons, "sa.undo", async () => put(await api.undoPayment(one.payment_id), "sa.undoDone"));
   item.append(text, one.is_undo || one.undone ? label(t(one.is_undo ? "sa.isUndo" : "sa.undone")) : badge(t("sa.paid"), "best"), buttons);
   return item;
@@ -105,6 +92,7 @@ function draw(): void {
   byId("s-decide").hidden = !decide.length;
   byId("decide").replaceChildren(...decide.map(reservation));
   byId("money").replaceChildren(...some(all.shops.map(shopCard), "sa.noShops"));
+  byId("fees").replaceChildren(...some(all.fees.map(fee), "fe.none"));
   byId("payments").replaceChildren(...some(all.payments.map(payment), "sa.noPayments"));
   drawList();
 }

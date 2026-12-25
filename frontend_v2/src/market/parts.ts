@@ -35,6 +35,8 @@ export function laptopCard(laptop: Listing): HTMLLIElement {
   head.append(link);
   line.append(ltr(price(laptop.price_iqd), "strong", "game__n"), conditionBadge(laptop.condition));
   text.append(head, line, ltr(`${laptop.gpu_name} · ${laptop.cpu_name} · ${laptop.ram_gb} GB`, "span", "fine product__parts"), strengthBadge(laptop));
+  if (laptop.seller) text.append(el("p", "fine", [laptop.seller.name, laptop.seller.city].filter(Boolean).join(" · ")));
+  if (laptop.featured) line.append(badge(t("pm.featured"), "best"));
   card.append(cover(laptop.photos[0]), text);
   item.append(card);
   return item;
@@ -48,7 +50,7 @@ function fact(name: string, text: string | HTMLElement): HTMLElement {
 }
 
 /** Only what the shop filled in: nothing is guessed. */
-export function specs(l: Listing): HTMLElement[] {
+export function specs(l: Pick<Listing, "gpu_name" | "cpu_name" | "ram_gb" | "storage_gb" | "storage_type" | "screen_inches" | "screen_resolution" | "refresh_hz" | "condition" | "warranty_months">): HTMLElement[] {
   const screen = [l.screen_inches && `${l.screen_inches}″`, l.screen_resolution?.replace("x", " × "), l.refresh_hz && `${l.refresh_hz} Hz`].filter(Boolean).join(" · ");
   const disk = [l.storage_gb && `${l.storage_gb.toLocaleString("en")} GB`, l.storage_type && t(`mk.${l.storage_type}`)].filter(Boolean).join(" ");
   return [fact(t("part.gpu"), l.gpu_name), fact(t("part.cpu"), l.cpu_name), fact(t("part.ram"), `${l.ram_gb} GB`),

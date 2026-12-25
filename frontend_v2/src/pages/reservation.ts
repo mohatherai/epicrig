@@ -20,7 +20,7 @@ function draw(): void {
   page.hidden = false;
   byId("h1").hidden = !valid;
   byId("rv-code").replaceChildren(ltr(spoken(found.code), "strong", valid ? "code" : "code code--off"));
-  byId("rv-state").replaceChildren(stateBadge(state), el("p", "", t(`rv.b.${state}`)));
+  byId("rv-state").replaceChildren(stateBadge(state), el("p", "", t(`rv.b.${state}`)), ...(state === "sold" && found.buyer_reward ? [el("p", "callout", t(found.reward_given ? "rv.rewardGiven" : "rv.rewardNow"))] : []));
   const say = (bought: boolean) => async (): Promise<void> => { found = await answerReservation(link, bought); forget(); draw(); notify("good", t("rv.thanks")); };
   if (found.can_say_bought) pressing(answers, "rv.bought", say(true), state === "wait_buyer");
   if (state === "open" || state === "wait_buyer") pressing(answers, state === "open" ? "rv.cancel" : "rv.notBought", say(false));
@@ -31,7 +31,7 @@ function draw(): void {
   if (laptop instanceof HTMLAnchorElement) laptop.href = laptopPage(found.listing_id);
   laptop.append(el("bdi", "", found.title));
   byId("rv-facts").replaceChildren(row(t("rv.laptop"), laptop), row(t("mk.price"), ltr(price(found.price_iqd))), row(t("mk.shop"), shop),
-    row(t("rv.where"), [found.city, found.address].filter(Boolean).join(" · ")), row(t("rv.reserved"), date(found.created_at)), ...(state === "open" ? [row(t("rv.until"), date(found.expires_at))] : []));
+    row(t("rv.where"), [found.city, found.address].filter(Boolean).join(" · ")), row(t("rv.reserved"), date(found.created_at)), ...(state === "open" ? [row(t("rv.until"), date(found.expires_at))] : []), ...(found.buyer_reward ? [row(t("rv.reward"), found.buyer_reward)] : []));
   byId("rv-contact").replaceChildren(...(valid ? [whatsapp(found.whatsapp, t("rv.message", { name: found.title, price: price(found.price_iqd), code: spoken(found.code) }), "rv.wa", state === "open")] : []));
   byId("rv-keep").hidden = !valid;
 }

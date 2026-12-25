@@ -1,0 +1,26 @@
+<form class="panel part form" id="laptop-form" novalidate hidden>
+  <h2 id="laptop-form-title"></h2>
+  <div class="pairs">
+    <div class="field"><label for="title">{{la.title}}</label><input class="control" id="title" required dir="auto" maxlength="100" autocomplete="off"></div>
+    <div class="field"><label for="price">{{la.price}}</label><input class="control" id="price" required dir="ltr" inputmode="numeric" maxlength="15" autocomplete="off"></div>
+    <div class="field"><label for="gpu">{{form.gpu}}</label><div class="combo"><input class="control" id="gpu" dir="ltr" required maxlength="100" autocomplete="off" spellcheck="false" aria-describedby="hint"></div></div>
+    <div class="field"><label for="cpu">{{form.cpu}}</label><div class="combo"><input class="control" id="cpu" dir="ltr" required maxlength="100" autocomplete="off" spellcheck="false" aria-describedby="hint"></div></div>
+  </div>
+  <p class="hint" id="hint" role="status"></p>
+  <div class="pairs pairs--four">
+    <div class="field"><label for="condition">{{mk.state}}</label><select class="control" id="condition" required></select></div>
+    <div class="field"><label for="ram">{{la.ram}}</label><input class="control" id="ram" required dir="ltr" inputmode="numeric" maxlength="15" autocomplete="off"></div>
+    <div class="field"><label for="disk">{{la.disk}} <small>{{optional}}</small></label><input class="control" id="disk" dir="ltr" inputmode="numeric" maxlength="15" autocomplete="off"></div>
+    <div class="field"><label for="disk-type">{{la.diskType}}</label><select class="control" id="disk-type"></select></div>
+    <div class="field"><label for="inches">{{la.inches}} <small>{{optional}}</small></label><input class="control" id="inches" dir="ltr" inputmode="decimal" maxlength="5" autocomplete="off"></div>
+    <div class="field"><label for="pixels">{{la.pixels}} <small>{{optional}}</small></label><input class="control" id="pixels" dir="ltr" placeholder="1920x1080" maxlength="11" autocomplete="off"></div>
+    <div class="field"><label for="hz">{{la.hz}} <small>{{optional}}</small></label><input class="control" id="hz" dir="ltr" inputmode="numeric" maxlength="15" autocomplete="off"></div>
+    <div class="field"><label for="warranty">{{la.warranty}} <small>{{optional}}</small></label><input class="control" id="warranty" dir="ltr" inputmode="numeric" maxlength="15" autocomplete="off"></div>
+  </div>
+  <div class="field"><label for="words">{{la.words}} <small>{{optional}}</small></label><textarea class="control words-in" id="words" dir="auto" rows="4" maxlength="2000"></textarea></div>
+  <ul class="thumbs" id="photos-kept"></ul>
+  <div class="field"><label for="photos">{{la.photos}} <small>{{optional}}</small></label><input class="control control--file" type="file" id="photos" accept="image/jpeg,image/png,image/webp" multiple aria-describedby="photos-note"><p class="fine" id="photos-note">{{la.photosP}}</p><p class="fine" id="photos-step" role="status"></p></div>
+  <label class="tick"><input type="checkbox" id="live" checked><span>{{{live}}}</span></label>
+  <p class="problem" role="alert" hidden></p>
+  <div class="actions"><button type="submit" class="btn btn--main">{{la.save}}</button><button type="button" class="btn" id="laptop-close">{{la.close}}</button></div>
+</form>

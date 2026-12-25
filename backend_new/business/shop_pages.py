@@ -2,10 +2,10 @@
 from functools import lru_cache
 
 from ..data import shop_queries
-from . import fps_check, hardware_search
+from . import fees, fps_check, hardware_search
 
 NO_ESTIMATE = "No estimate for this device."
-PRIVATE_COLUMNS = ("gpu_id", "cpu_id")
+PRIVATE_COLUMNS = ("gpu_id", "cpu_id", "shop_id", "seller_name", "seller_city", "seller_whatsapp")
 SMOOTH_ENOUGH = 30
 STRENGTH_AT = (720, "low")
 
@@ -28,11 +28,12 @@ def _strength(gpu_name, cpu_name):
     return {"games_at_30": sum(r["fps_low"] >= SMOOTH_ENOUGH for r in given) if given else None, "games_estimated": len(given)}
 
 
-def _public(listing):
-    """strength: at 720p on Low, where the Check page starts too."""
+def _public(listing, with_number=False):
+    """strength: at 720p on Low, where the Check page starts too. The number of a private seller stands only on the laptop's own page."""
     parts = hardware_search.of_listing(listing)
     strength = _strength(parts[0].name, parts[1].name) if parts else {"games_at_30": None, "games_estimated": 0}
-    return {**{name: value for name, value in listing.items() if name not in PRIVATE_COLUMNS}, **strength}
+    seller = None if listing["shop_id"] else {"name": listing["seller_name"], "city": listing["seller_city"], "whatsapp": listing["seller_whatsapp"] if with_number else None}
+    return {**{name: value for name, value in listing.items() if name not in PRIVATE_COLUMNS}, **strength, "seller": seller}
 
 
 def shops():
@@ -40,12 +41,18 @@ def shops():
 
 
 def shop(slug):
+    fees.write_down()
     found = _found(shop_queries.shop(slug), "shop")
     return {**found, "listings": [_public(row) for row in shop_queries.listings_of(slug)]}
 
 
+def private_listings():
+    return [_public(row) for row in shop_queries.private_listings()]
+
+
 def listing(listing_id):
-    return _public(_found(shop_queries.listing(listing_id), "device"))
+    fees.write_down()
+    return _public(_found(shop_queries.listing(listing_id), "device"), with_number=True)
 
 
 def listing_fps(listing_id, resolution, setting):

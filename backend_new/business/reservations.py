@@ -5,7 +5,7 @@ import secrets
 from datetime import date
 
 from ..data import account_queries, money_queries, reservation_queries
-from . import accounts, passwords
+from . import accounts, fees, passwords
 from .problems import Problem
 
 LETTERS = "ABCDEFGHJKLMNPQRSTUVWXYZ23456789"        # no I, O, 0 or 1
@@ -73,6 +73,7 @@ def reserve(listing_id, phone, price_iqd, address):
     """The buyer's private link. Its code stands in no list: only the hash is stored."""
     phone = accounts.phone_number(phone)
     visits.check((address, visits.MOST))
+    fees.write_down()
     offer = reservation_queries.offer(listing_id)
     if offer is None or offer["price_iqd"] != price_iqd:
         raise Problem("price_changed" if offer else "not_yours")
@@ -124,7 +125,8 @@ def _my_shop(code):
 def shop_list(code):
     """Without the code itself: the buyer has to show it before the shop can confirm a sale."""
     _, shop = _my_shop(code)
-    return {"plan": shop["plan"], **money_queries.of_shop(shop["shop_id"]), "reservations": reservation_queries.of_shop(shop["shop_id"])}
+    fees.write_down()
+    return {"plan": shop["plan"], **money_queries.of_shop(shop["shop_id"]), "fees": money_queries.fees(shop["shop_id"]), "reservations": reservation_queries.of_shop(shop["shop_id"])}
 
 
 def shop_sold(session, code):
@@ -147,11 +149,29 @@ def shop_not_sold(session, row):
     return shop_list(session)
 
 
+def set_reward(session, text):
+    """The shop itself says what it gives a buyer who confirms (the agreement, point 6). None = nothing is shown."""
+    user_id, shop = _my_shop(session)
+    if shop["status"] != "active" or shop["ended"]:
+        raise Problem("shop_closed")
+    account_queries.set_reward(user_id, shop["shop_id"], text)
+
+
+def reward_given(session, row):
+    user_id, shop = _my_shop(session)
+    if reservation_queries.of_shop(shop["shop_id"], row) is None:
+        raise Problem("no_reservation")
+    if not reservation_queries.give_reward(shop["shop_id"], user_id, row):
+        raise Problem("nothing_changed")
+    return shop_list(session)
+
+
 # ---- the admin
 def overview():
+    fees.write_down(again=True)
     shops = money_queries.by_shop()
-    return {"shops": shops, "reservations": reservation_queries.newest(), "payments": money_queries.payments(),
-            "totals": {name: sum(shop[name] for shop in shops) for name in ("open", "sales", "charged_iqd", "paid_iqd", "owed_iqd")}}
+    return {"shops": shops, "reservations": reservation_queries.newest(), "payments": money_queries.payments(), "fees": money_queries.fees(),
+            "totals": {**{name: sum(shop[name] for shop in shops) for name in ("open", "sales")}, **money_queries.totals()}}
 
 
 def settle(admin_id, row, sold):

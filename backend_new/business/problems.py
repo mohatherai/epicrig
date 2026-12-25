@@ -29,6 +29,10 @@ SENTENCES = {
     "answered": "This reservation is already closed. Load the page again.",
     "too_much": "This is more than the shop owes.",
     "bad_date": "The date cannot be in the future.",
+    "phone_unchecked": "EpicRig has not checked your phone number yet.",
+    "private_limit": "This seller has no free place now: too many laptops are on the site or waiting.",
+    "too_many_laptops": "You can add at most 10 new laptops a day.",
+    "too_many_accounts": "Too many new accounts from here. Try again in an hour.",
     "nothing_changed": "Nothing was changed. Load the page again.",
 }
 
