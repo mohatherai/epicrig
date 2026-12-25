@@ -174,8 +174,8 @@ class Accounts(unittest.TestCase):
         self.publish()
         self.post(self.admin, "/admin/invites", {"shop_name": "x", "whatsapp": OWNER_PHONE, "plan": "commission"}, "no_commission")
         self.post(self.admin, "/admin/invites", {"shop_name": "x", "whatsapp": OWNER_PHONE, "plan": "subscription"}, "fee_needed")
-        for text in (terms_draft.ENGLISH, terms_draft.ARABIC):
-            self.post(self.admin, "/admin/settings/terms", {"text_en": text, "text_ar": text}, "open_points")
+        for english, arabic in (("[[ open ]]", terms_draft.ARABIC), (terms_draft.ENGLISH, "[[ open ]]")):
+            self.post(self.admin, "/admin/settings/terms", {"text_en": english, "text_ar": arabic}, "open_points")
 
     def test_commission_amounts_cover_every_price_once(self):
         def save(*bands, expect=None):
