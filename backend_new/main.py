@@ -14,7 +14,7 @@ from starlette.concurrency import run_in_threadpool
 from starlette.middleware.trustedhost import TrustedHostMiddleware
 
 from .business import startup
-from .presentation import errors, routes_accounts, routes_fps, routes_games, routes_hardware, routes_shops
+from .presentation import errors, routes_accounts, routes_fps, routes_games, routes_hardware, routes_laptops, routes_shops
 from .presentation.security import BodyLimit, RateLimit, SecurityHeaders, SlowLog
 from .presentation.static_files import GZipText, PagePolicy, Pages
 
@@ -33,7 +33,7 @@ app = FastAPI(title="EpicRig API", version="2", lifespan=lifespan,
               **({"docs_url": None, "redoc_url": None, "openapi_url": None} if config.PRODUCTION else {}))
 
 # The last one added is the outermost: headers go on every answer, also on refusals.
-app.add_middleware(BodyLimit, max_bytes=config.MAX_BODY_BYTES)
+app.add_middleware(BodyLimit, max_bytes=config.MAX_BODY_BYTES, photo_bytes=config.MAX_PHOTO_BYTES)
 app.add_middleware(RateLimit, limit=config.RATE_LIMIT)
 app.add_middleware(GZipText, minimum_size=500)
 app.add_middleware(CORSMiddleware, allow_origins=config.CORS_ORIGINS, allow_methods=["GET", "POST"], allow_headers=["Content-Type"],
@@ -44,6 +44,7 @@ app.add_middleware(SlowLog, limit_ms=config.SLOW_MS)
 app.add_middleware(SecurityHeaders, policy=PagePolicy(config.PAGES_FOLDER), production=config.PRODUCTION)
 
 errors.install(app)
-for routes in (routes_fps, routes_hardware, routes_games, routes_shops, routes_accounts):
+for routes in (routes_fps, routes_hardware, routes_games, routes_shops, routes_accounts, routes_laptops):
     app.include_router(routes.router)
+app.include_router(routes_laptops.pictures)
 app.mount("/", Pages(directory=config.PAGES_FOLDER, html=True), name="pages")      # last, so it never hides an API address

@@ -38,6 +38,8 @@ CORS_ORIGINS = [origin.rstrip("/") for origin in _list("EPICRIG_CORS_ORIGINS")]
 RATE_LIMIT = _number("EPICRIG_RATE_LIMIT", 300)    # API requests per minute from one address; 0 = no limit
 SLOW_MS = _number("EPICRIG_SLOW_MS", 1000)         # slower API answers are written to the log; 0 = off
 MAX_BODY_BYTES = 16_384
+MAX_PHOTO_BYTES = 5 * 1024 * 1024
+MEDIA_FOLDER = Path(_text("EPICRIG_MEDIA_FOLDER") or ROOT / "media")     # photos of the shops; back it up with the database
 MODEL_FOLDER = ROOT / "models" / "full"
 PAGES_FOLDER = ROOT / "frontend_v2" / "dist"        # written by "npm run build"
 

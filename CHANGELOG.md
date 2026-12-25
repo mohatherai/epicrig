@@ -1,5 +1,24 @@
 # Changelog
 
+## 2026-12-25 (laptops of shops, their public pages, the 15-day ending)
+
+Second part of phase 5, only on the new site (port 8002). How it works: [docs/ACCOUNTS.md](docs/ACCOUNTS.md).
+
+### Added
+- An active shop adds, edits, shows and hides its laptops: specs, new or used, price in dinars, up to 8 photos.
+- Photos are checked, drawn again and saved in `media/` (not in git); the database holds the paths.
+- Real pages for the market, one shop and one laptop, with specs, strength and the FPS estimate of every game.
+- Either side can end the agreement with 15 days' notice. After that the shop is hidden by itself; money owed stays owed.
+- `database/listing_schema.sql` (one table, two views), `tests/test_laptops.py`.
+
+### Changed
+- The preview cards, the closed filters and the empty templates of the market are gone.
+- `load_data.py --accounts` is now `--shops`.
+- The old note about `[[ ]]` is gone from the admin page and the guide.
+
+### Undo
+- `git revert` this commit, then `npm run build` in `frontend_v2`. Keep the new table and `media/`; they harm nothing.
+
 ## 2026-12-25 (accounts, shop invites, the agreement, activation)
 
 First part of phase 5, only on the new site (port 8002). How to use it: [docs/ACCOUNTS.md](docs/ACCOUNTS.md).

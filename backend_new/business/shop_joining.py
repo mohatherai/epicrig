@@ -1,7 +1,7 @@
 """How a shop joins: the admin makes an invite, the owner registers and accepts the agreement once, the admin activates the shop."""
 import re
 
-from ..data import account_queries, invite_queries
+from ..data import account_queries, ending_queries, invite_queries
 from ..data.database import Conflict
 from . import accounts, passwords, terms_draft
 from .problems import Problem
@@ -35,7 +35,7 @@ def publish_terms(admin_id, text_en, text_ar):
 
 # ---- the admin
 def overview():
-    return {"shops": invite_queries.shops(), "invites": invite_queries.invites()}
+    return {"shops": invite_queries.shops(), "invites": invite_queries.invites(), "notice_days": ending_queries.notice_days()}
 
 
 def invite(admin_id, shop_name, whatsapp, plan, monthly_fee_iqd):

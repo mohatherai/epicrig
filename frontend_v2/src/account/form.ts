@@ -10,16 +10,28 @@ export class Wrong extends Error {}
 
 export const value = (id: string): string => byId<HTMLInputElement>(id).value.trim();
 
+const latin = (text: string): string => text.replace(/[\u0660-\u0669]/g, (c) => String(c.charCodeAt(0) - 0x660));
+
+/** A field that may stay empty: null then. Outside the limits it is a problem. */
+export function optional(input: HTMLInputElement, least: number, most: number, decimals = false): number | null {
+  const plain = latin(input.value).trim().replace("\u066B", ".");
+  if (!plain) return null;
+  const ok = (decimals ? /^\d{1,3}(\.\d{1,2})?$/ : /^\d{1,6}$/).test(plain) && Number(plain) >= least && Number(plain) <= most;
+  mark(input, !ok);
+  if (!ok) throw new Wrong("la.badNumber");
+  return Number(plain);
+}
+
 /** "25,000" or Arabic digits -> 25000; anything unclear is a problem, never a guess. */
 export function dinars(input: HTMLInputElement): number {
-  const plain = input.value.replace(/[\u0660-\u0669]/g, (c) => String(c.charCodeAt(0) - 0x660)).replace(/[,\u060C\u066C\s]/g, "");
+  const plain = latin(input.value).replace(/[,\u060C\u066C\s]/g, "");
   const ok = /^[1-9]\d{0,9}$/.test(plain);
   mark(input, !ok);
   if (!ok) throw new Wrong("ac.number");
   return Number(plain);
 }
 
-function mark(input: HTMLElement, wrong: boolean): void {
+export function mark(input: HTMLElement, wrong: boolean): void {
   if (wrong) input.setAttribute("aria-invalid", "true"); else input.removeAttribute("aria-invalid");
 }
 

@@ -1,15 +1,10 @@
 """Invites, registration, activation and the settings behind them. Every change is one transaction and leaves a line in the audit log."""
 import json
 
+from .audit import log
 from .database import changes, query
 
 USABLE = "token_hash = %(token)s AND used_at IS NULL AND cancelled_at IS NULL AND expires_at > now()"
-
-
-def _log(run, user_id, action, table, row_id, new=None):
-    run("""INSERT INTO shop.audit_log (user_id, action, table_name, row_id, new_value)
-           VALUES (%(user)s, %(action)s, %(table)s, %(row)s, %(new)s::jsonb)""",
-        user=user_id, action=action, table=table, row=row_id, new=None if new is None else json.dumps(new))
 
 
 # ---- settings
@@ -24,7 +19,7 @@ def add_terms(admin_id, text_en, text_ar):
         version = run("""INSERT INTO shop.terms (version, text_en, text_ar, created_by)
                          SELECT coalesce(max(version), 0) + 1, %(en)s, %(ar)s, %(admin)s FROM shop.terms RETURNING version""",
                       en=text_en, ar=text_ar, admin=admin_id)[0]["version"]
-        _log(run, admin_id, "agreement published", "terms", version)
+        log(run, admin_id, "agreement published", "terms", version)
 
 
 def commission_bands():
@@ -39,7 +34,7 @@ def replace_commission_bands(admin_id, bands):
         for band in bands:
             run("""INSERT INTO shop.commission_bands (min_price_iqd, max_price_iqd, commission_iqd)
                    VALUES (%(min_price_iqd)s, %(max_price_iqd)s, %(commission_iqd)s)""", **band)
-        _log(run, admin_id, "commission amounts changed", "commission_bands", 0, bands)
+        log(run, admin_id, "commission amounts changed", "commission_bands", 0, bands)
 
 
 # ---- invites
@@ -53,7 +48,7 @@ def add_invite(admin_id, token_hash, shop_name, whatsapp, plan, monthly_fee_iqd,
                                now() + make_interval(days => invite_days) FROM shop.rules
                         RETURNING invite_id, expires_at""", token=token_hash, name=shop_name, whatsapp=whatsapp, plan=plan,
                      fee=monthly_fee_iqd, bands=None if bands is None else json.dumps(bands), admin=admin_id)[0]
-        _log(run, admin_id, "invite made", "invites", invite["invite_id"])
+        log(run, admin_id, "invite made", "invites", invite["invite_id"])
         return invite
 
 
@@ -62,7 +57,7 @@ def cancel_invite(admin_id, invite_id):
         found = run("""UPDATE shop.invites SET cancelled_at = now() WHERE invite_id = %(id)s AND used_at IS NULL AND cancelled_at IS NULL
                        RETURNING invite_id""", id=invite_id)
         if found:
-            _log(run, admin_id, "invite cancelled", "invites", invite_id)
+            log(run, admin_id, "invite cancelled", "invites", invite_id)
         return bool(found)
 
 
@@ -97,7 +92,7 @@ def register(token_hash, person, shop, slugs, password_hash, terms_version, lang
                FROM shop.invites WHERE invite_id = %(invite)s""",
             shop=shop_id, user=user_id, version=terms_version, language=language, invite=invite["invite_id"])
         run("UPDATE shop.invites SET used_at = now(), shop_id = %(shop)s WHERE invite_id = %(invite)s", shop=shop_id, invite=invite["invite_id"])
-        _log(run, user_id, "shop registered", "shops", shop_id)
+        log(run, user_id, "shop registered", "shops", shop_id)
         return user_id
 
 
@@ -111,10 +106,12 @@ def invites():
 
 def shops():
     return query("""SELECT s.shop_id, s.slug, s.name, s.owner_name, s.city, s.address, s.phone, s.whatsapp, s.status, s.created_at,
-                           i.shop_name AS invited_name, a.plan, a.monthly_fee_iqd, a.commission_bands, a.terms_version, a.accepted_at
+                           i.shop_name AS invited_name, e.ends_at, e.given_by AS ended_by, coalesce(e.ends_at <= now(), false) AS ended,
+                           (SELECT coalesce(sum(owed_iqd), 0)::bigint FROM shop.charge_balances b WHERE b.shop_id = s.shop_id) AS owed_iqd, a.plan, a.monthly_fee_iqd, a.commission_bands, a.terms_version, a.accepted_at
                     FROM shop.shops s
                     JOIN shop.invites i USING (shop_id)
                     JOIN LATERAL (SELECT * FROM shop.agreements WHERE shop_id = s.shop_id ORDER BY agreement_id DESC LIMIT 1) a ON true
+                    LEFT JOIN shop.endings e ON e.shop_id = s.shop_id
                     ORDER BY s.shop_id DESC""")
 
 
@@ -130,8 +127,9 @@ def activate(admin_id, shop_id):
         run("""INSERT INTO shop.shop_plans (shop_id, plan, monthly_fee_iqd, starts_on)
                SELECT shop_id, plan, monthly_fee_iqd, current_date FROM shop.agreements a
                WHERE shop_id = %(shop)s AND NOT EXISTS (SELECT 1 FROM shop.shop_plans p WHERE p.shop_id = a.shop_id AND p.ends_on IS NULL)
+                     AND NOT EXISTS (SELECT 1 FROM shop.endings e WHERE e.shop_id = a.shop_id)
                ORDER BY agreement_id DESC LIMIT 1""", shop=shop_id)
-        _log(run, admin_id, "shop activated", "shops", shop_id)
+        log(run, admin_id, "shop activated", "shops", shop_id)
         return True
 
 
@@ -139,5 +137,5 @@ def block(admin_id, shop_id):
     with changes() as run:
         found = run("UPDATE shop.shops SET status = 'blocked' WHERE shop_id = %(shop)s AND status <> 'blocked' RETURNING shop_id", shop=shop_id)
         if found:
-            _log(run, admin_id, "shop blocked", "shops", shop_id)
+            log(run, admin_id, "shop blocked", "shops", shop_id)
         return bool(found)

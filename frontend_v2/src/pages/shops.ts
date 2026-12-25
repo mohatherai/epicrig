@@ -1,21 +1,37 @@
-// Market and shop page: the same grid. While the market is closed it shows empty cards, marked as a preview.
+// The market: every shop with a public page.
+import { userMessage } from "../api.js";
+import { failure } from "../components/message.js";
 import { mountShell } from "../components/shell.js";
-import { onLang } from "../i18n.js";
-import { filterBar, productCard, whatsapp } from "../market/parts.js";
-import { source } from "../market/source.js";
-import type { Laptop } from "../market/types.js";
+import { onLang, t } from "../i18n.js";
+import { getShops, shopPage, type ShopCard } from "../market/api.js";
 import { reveal } from "../motion/move.js";
-import { byId } from "../utils/dom.js";
+import { byId, el } from "../utils/dom.js";
 
 mountShell();
-const cards = byId("mk-cards"), filter = document.getElementById("mk-filter"), contact = document.getElementById("mk-contact");
-let items: (Laptop | null)[] = Array.from({ length: 4 }, () => null);
-const draw = (): void => {
-  if (filter) filterBar(filter, source.open);
-  contact?.replaceChildren(whatsapp(null));
-  cards.replaceChildren(...items.map(productCard));
-};
-draw();
-reveal(cards.children);
+const list = byId("mk-shops"), message = byId("mk-message");
+let shops: ShopCard[] | null = null;
+
+function card(shop: ShopCard): HTMLElement {
+  const item = el("li", "panel"), link = el("a"), city = el("p", "muted");
+  item.dataset.tilt = "";
+  link.href = shopPage(shop.slug);
+  link.append(el("bdi", "", shop.name));
+  city.append(el("bdi", "", shop.city));
+  item.append(link, city);
+  return item;
+}
+const draw = (): void => { if (shops && !shops.length) message.replaceChildren(el("p", "callout", t("mk.none"))); };
 onLang(draw);
-void source.laptops({}).then((page) => { if (page.items.length > 0) { items = page.items; draw(); } });
+
+async function load(): Promise<void> {
+  message.replaceChildren();
+  try {
+    shops = await getShops();
+    list.replaceChildren(...shops.map(card));
+    draw();
+    reveal(list.children);
+  } catch (err) {
+    message.replaceChildren(failure(userMessage(err), () => void load()));
+  }
+}
+void load();

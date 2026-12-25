@@ -22,7 +22,7 @@ from fastapi.testclient import TestClient  # noqa: E402
 from backend_new.business import accounts, passwords, problems, shop_joining, terms_draft  # noqa: E402
 from backend_new.config import database_settings  # noqa: E402
 from backend_new.data import database, invite_queries  # noqa: E402
-from backend_new.presentation import errors, routes_accounts  # noqa: E402
+from backend_new.presentation import errors, routes_accounts, routes_laptops, routes_shops  # noqa: E402
 
 SITE = "http://127.0.0.1"
 PASSWORD, OWNER_PASSWORD = "test admin password", "test owner password"
@@ -31,7 +31,8 @@ FORM = {"shop_name": "Test Laptops", "owner_name": "Test Owner", "city": "Test C
 
 app = FastAPI()                                      # only these addresses: the FPS model is not needed
 errors.install(app)
-app.include_router(routes_accounts.router)
+for router in (routes_accounts.router, routes_laptops.router, routes_laptops.pictures, routes_shops.router):
+    app.include_router(router)
 
 
 class Kept:
@@ -48,7 +49,8 @@ class Kept:
         pass
 
 
-class Accounts(unittest.TestCase):
+class Shared(unittest.TestCase):
+    """One admin, signed in; an owner and a stranger. Also used by test_laptops.py."""
     def setUp(self):
         self.db = psycopg.connect(**database_settings(), row_factory=dict_row)
         self.addCleanup(self.db.close)
@@ -58,6 +60,7 @@ class Accounts(unittest.TestCase):
             patch.start()
             self.addCleanup(patch.stop)
         accounts.tries.wrong.clear()
+        self.db.execute("SELECT pg_advisory_xact_lock(20261225)")      # test files run side by side take turns
         self.db.execute("UPDATE shop.commission_bands SET is_active = false")
         accounts.create_admin("Test Admin", ADMIN_PHONE, PASSWORD)
         self.admin, self.owner, self.stranger = (TestClient(app, base_url=SITE, headers={"Origin": SITE}) for _ in range(3))
@@ -90,6 +93,8 @@ class Accounts(unittest.TestCase):
     def shop_row(self):
         return next(s for s in self.admin.get("/api/v2/admin/overview").json()["shops"] if s["whatsapp"] == "9647700000002")
 
+
+class Accounts(Shared):
     # ---- passwords and sign-in
     def test_password_and_codes_are_stored_only_as_hashes(self):
         self.join()
@@ -154,7 +159,7 @@ class Accounts(unittest.TestCase):
         paths = [(m, r.path.replace("{row}", "1")) for r in routes_accounts.router.routes if "/admin/" in r.path for m in r.methods]
         self.assertGreaterEqual(len(paths), 8)
         bodies = {"invites": {"shop_name": "x", "whatsapp": "07700000004", "plan": "subscription", "monthly_fee_iqd": 1},
-                  "commission": {"bands": [{"max_price_iqd": None, "commission_iqd": 1}]}, "terms": {"text_en": "x", "text_ar": "x"}}
+                  "commission": {"bands": [{"max_price_iqd": None, "commission_iqd": 1}]}, "terms": {"text_en": "x", "text_ar": "x"}, "end-agreement": {"sure": True}}
         for method, path in paths:
             for client, code in ((self.stranger, "signed_out"), (self.owner, "not_allowed")):
                 answer = client.request(method, path, **({"json": bodies.get(path.split("/")[-1], {})} if method == "POST" else {}))

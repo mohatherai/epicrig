@@ -16,7 +16,7 @@ from connection import connect  # noqa: E402
 from load_data import add_extra_names, manifest, run_checks  # noqa: E402
 
 SHOP_TABLES = {"rules", "users", "shops", "shop_members", "shop_plans", "commission_bands", "listings", "listing_photos", "featured_periods",
-               "reservations", "consignments", "charges", "payments", "reports", "audit_log", "sessions", "invites", "terms", "agreements"}
+               "reservations", "consignments", "charges", "payments", "reports", "audit_log", "sessions", "invites", "terms", "agreements", "endings"}
 
 
 class DatabaseTest(unittest.TestCase):

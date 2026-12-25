@@ -45,6 +45,7 @@ export function writeLink(choice: Shown, other: Machine | null = null): void {
 export function carryChoice(): void {
   document.querySelectorAll<HTMLAnchorElement>("a[href^='./'], a[href*='.html']").forEach((link) => {
     const path = (link.getAttribute("href") ?? "").split("?")[0] ?? "", q = new URLSearchParams(location.search);
+    ["id", "shop"].forEach((name) => q.delete(name));                 // the page of one shop or laptop, not a choice
     if (path !== "compare.html") ["gpu2", "cpu2", "ram2"].forEach((name) => q.delete(name));
     link.setAttribute("href", q.size ? `${path}?${q}` : path);
   });

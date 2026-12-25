@@ -6,17 +6,9 @@
 <body class="p-shops">
   {{>header}}
   <main id="main" tabindex="-1">
-    <section class="section top" id="list" data-section="sec.list" aria-labelledby="h1">
-      <div class="wrap">
-        <header class="head"><p class="kicker">{{mk.k}}</p><h1 id="h1">{{mk.t}}</h1><p class="lead">{{mk.p}}</p></header>
-        <form class="panel finder" id="mk-filter" aria-describedby="mk-filter-note"></form>
-        <p class="stamp" id="mk-filter-note">{{mk.preview}} {{mk.filter}}</p>
-        <h2 class="sr">{{mk.list}}</h2><ul class="cards" id="mk-cards"></ul>
-      </div>
-    </section>
-    <section class="section" id="templates" data-section="sec.detail" aria-labelledby="tpl"><div class="wrap">
-      <header class="head"><h2 id="tpl">{{mk.templates}}</h2></header>
-      <ul class="steps links"><li class="panel" data-tilt><a href="shop.html">{{mk.tshop}}</a></li><li class="panel" data-tilt><a href="laptop.html">{{mk.tlaptop}}</a></li><li class="panel" data-tilt><a href="dashboard.html">{{mk.tdash}}</a></li></ul>
+    <section class="section top" id="list" aria-labelledby="h1"><div class="wrap">
+      <header class="head"><p class="kicker">{{mk.k}}</p><h1 id="h1">{{mk.t}}</h1><p class="lead">{{mk.p}}</p></header>
+      <div id="mk-message"></div><ul class="steps links shoplist" id="mk-shops"></ul>
     </div></section>
   </main>
   {{>footer}}

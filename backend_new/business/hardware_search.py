@@ -54,6 +54,13 @@ def by_id(kind):
     return {item.id: item for item in (graphics_cards() if kind == "gpu" else processors()).values() if item.id is not None}
 
 
+def of_listing(row):
+    """(card, processor) of a device in a shop, or None when one of them gets no estimate."""
+    card = by_id("gpu").get(row["gpu_id"]) or graphics_cards().get(row["gpu_name"])
+    processor = by_id("cpu").get(row["cpu_id"]) or processors().get(row["cpu_name"])
+    return (card, processor) if card and processor else None
+
+
 def search(menu, q, limit):
     """(how many, names containing every word). The names starting with the text come first."""
     words, start = q.lower().split(), q.lower().strip()

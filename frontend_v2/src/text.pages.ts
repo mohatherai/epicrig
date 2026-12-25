@@ -43,17 +43,6 @@ export const PAGES: Record<string, Pair> = {
 
   "guide.k": ["Measuring guide", "دليل القياس"], "guide.on": ["On this page", "في هذه الصفحة"],
 
-  "mk.k": ["Coming soon", "قريباً"], "mk.t": ["Laptops from real shops, with the FPS next to the price", "لابتوبات من متاجر حقيقية، والإطارات بجانب السعر"],
-  "mk.p": ["No shop has joined yet. This page shows how the market will look; it holds no real shop, laptop or price.", "لم ينضم أي متجر بعد. تعرض هذه الصفحة شكل السوق لاحقاً؛ وليس فيها متجر أو لابتوب أو سعر حقيقي."],
-  "mk.preview": ["Layout preview: nothing here is for sale.", "معاينة للتصميم: لا شيء هنا للبيع."],
-  "mk.list": ["Laptops", "اللابتوبات"], "mk.filter": ["Filters open when the market opens.", "تُفتح المرشحات عند افتتاح السوق."],
-  "mk.price": ["Price", "السعر"], "mk.game": ["Runs this game", "يشغّل هذه اللعبة"], "mk.city": ["City", "المدينة"], "mk.sort": ["Order", "الترتيب"], "mk.any": ["Any", "الكل"], "mk.best": ["Best FPS for the price", "أفضل إطارات مقابل السعر"],
-  "mk.templates": ["See the templates", "شاهد القوالب"], "mk.tshop": ["Shop page", "صفحة المتجر"], "mk.tlaptop": ["Laptop page", "صفحة اللابتوب"], "mk.tdash": ["Shop dashboard", "لوحة المتجر"],
-  "mk.shopname": ["Shop name", "اسم المتجر"], "mk.shopabout": ["The shop’s own words, city and opening hours will stand here.", "هنا نبذة المتجر ومدينته وساعات عمله."],
-  "mk.fps": ["What it can play", "ماذا يشغّل"], "mk.fpsp": ["This part already works. Pick a pair of parts: the estimate is real, the laptop is not for sale.", "هذا القسم يعمل الآن. اختر قطعتين: التقدير حقيقي، لكن اللابتوب ليس معروضاً للبيع."],
-  "mk.code": ["Sale code", "رمز البيع"], "mk.codep": ["Show this code in the shop. The shop writes it down, so both sides know where the sale came from.", "أظهر هذا الرمز في المتجر. يسجّله المتجر ليعرف الطرفان مصدر البيع."],
-  "mk.specs": ["Parts", "القطع"], "mk.screen": ["Screen", "الشاشة"], "mk.disk": ["Storage", "التخزين"], "mk.state": ["Condition", "الحالة"],
-
   "foot.shops": ["Shop sign-in", "دخول المتاجر"],
   "foot.t": ["Estimates, not measurements.", "تقديرات وليست قياسات."],
 };

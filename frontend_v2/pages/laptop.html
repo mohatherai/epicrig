@@ -6,12 +6,25 @@
 <body class="p-laptop">
   {{>header}}
   <main id="main" tabindex="-1">
-    <section class="section top" id="detail" data-section="sec.detail" aria-labelledby="h1"><div class="wrap">
-      <p class="stamp">{{mk.preview}}</p><div class="detail" id="mk-detail"></div>
-    </div></section>
-    <section class="section" id="fps" data-section="sec.fps" aria-labelledby="fps-title"><div class="wrap">
-      <header class="head"><h2 id="fps-title">{{mk.fps}}</h2><p class="muted">{{mk.fpsp}}</p></header>
-      <div class="chips" id="mk-parts"></div><div id="mk-fps-message"></div><ul class="cards" id="mk-fps"></ul>
+    <section class="section top" id="detail"><div class="wrap">
+      <div id="mk-message"></div>
+      <div id="mk-page" hidden>
+        <div class="detail">
+          <div class="stack"><div id="mk-photos"></div><h1 id="h1"></h1><h2 class="sr">{{mk.specs}}</h2><dl class="facts" id="mk-specs"></dl>
+            <div class="stack" id="mk-words-box"><h2>{{mk.words}}</h2><p class="words" id="mk-words" dir="auto"></p></div></div>
+          <aside class="panel stack">
+            <p class="fine">{{mk.price}}</p><div class="game__line" id="mk-price"></div><p class="fine" id="mk-updated"></p>
+            <div class="stack buy"><h2>{{mk.strength}}</h2><div id="mk-strength" role="status"></div></div>
+            <div class="stack buy"><p id="mk-seller"></p><div id="mk-contact"></div><p class="fine">{{mk.pay}}</p></div>
+          </aside>
+        </div>
+        <section class="block" id="fps" data-section="sec.fps" aria-labelledby="fps-title">
+          <header class="head"><h2 id="fps-title">{{mk.fps}}</h2><p class="muted">{{mk.fpsp}}</p></header>
+          <div class="pairs quality" id="mk-quality">{{>quality}}</div>
+          <div id="mk-fps-message"></div><ul class="cards" id="mk-fps"></ul>
+          <p class="center"><button type="button" class="btn" id="mk-more" hidden><span></span></button></p>
+        </section>
+      </div>
     </div></section>
   </main>
   {{>footer}}

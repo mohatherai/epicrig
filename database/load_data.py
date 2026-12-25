@@ -2,7 +2,7 @@
 
 Run: python -I database/load_data.py        (about a minute; the database must exist and be empty, see docs/DATABASE.md)
      python -I database/load_data.py --names      (only adds the names of extra_names.sql to a loaded database)
-     python -I database/load_data.py --accounts   (only adds the tables of account_schema.sql to a loaded database)
+     python -I database/load_data.py --shops      (only adds account_schema.sql and listing_schema.sql to a loaded database)
 """
 import csv
 import gzip
@@ -54,15 +54,16 @@ def add_extra_names(cursor):
     cursor.execute((HERE / "extra_names.sql").read_text(encoding="utf-8"))
 
 
-def add_accounts(cursor):
-    cursor.execute((HERE / "account_schema.sql").read_text(encoding="utf-8"))
+def add_shop_parts(cursor):
+    for name in ("account_schema.sql", "listing_schema.sql"):
+        cursor.execute((HERE / name).read_text(encoding="utf-8"))
 
 
-def only_accounts():
+def only_shop_parts():
     with connect() as connection, connection.cursor() as cursor:
-        add_accounts(cursor)
+        add_shop_parts(cursor)
         stop_if_broken(cursor)
-    print("The tables for accounts, invites and agreements are there")
+    print("The tables for accounts, agreements and laptops are up to date")
 
 
 def stop_if_broken(cursor):
@@ -93,14 +94,14 @@ def main():
             print(f"{rows:>9,}  {table}")
         add_extra_names(cursor)
         cursor.execute((HERE / "shop_schema.sql").read_text(encoding="utf-8"))
-        add_accounts(cursor)
+        add_shop_parts(cursor)
         cursor.execute("ANALYZE")
         stop_if_broken(cursor)
     print(f"Loaded and checked in {time.time() - started:.0f} seconds")
 
 
 if __name__ == "__main__":
-    jobs = {(): main, ("--names",): only_names, ("--accounts",): only_accounts}
+    jobs = {(): main, ("--names",): only_names, ("--shops",): only_shop_parts}
     if tuple(sys.argv[1:]) not in jobs:
         raise SystemExit(__doc__)
     jobs[tuple(sys.argv[1:])]()

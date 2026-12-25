@@ -1,7 +1,8 @@
 // The admin's page: activate shops, send invites, and the settings (commission amounts, agreement).
 import * as api from "../account/api.js";
+import { endingForm, endingNotice, stateOf, stateTone } from "../account/ending.js";
 import { attempt, button, dinars, mountPassword, onSubmit, value } from "../account/form.js";
-import { date, planRows, row, TONE } from "../account/parts.js";
+import { date, planRows, row } from "../account/parts.js";
 import { ApiError, userMessage } from "../api.js";
 import { badge } from "../components/badge.js";
 import { failure } from "../components/message.js";
@@ -31,14 +32,16 @@ function action(box: HTMLElement, key: string, act: () => Promise<void>, done: s
 
 function shopCard(shop: api.ShopRow): HTMLElement {
   const item = el("li", "panel stack"), facts = el("dl", "facts"), agreed = el("dl", "facts"), buttons = el("div", "actions");
-  item.append(badge(t(`sh.${shop.status}`), TONE[shop.status]), named("h3", shop.name));
+  item.append(badge(t(`sh.${stateOf(shop)}`), stateTone(shop)), named("h3", shop.name));
   if (shop.status === "waiting") item.append(el("p", "callout callout--warn", t("ad.check", { name: shop.invited_name })));
   facts.append(row(t("ad.owner"), shop.owner_name), row(t("jo.city"), shop.city), ...(shop.address ? [row(t("jo.address"), shop.address)] : []),
     row(t("ac.phone"), ltr(`+${shop.whatsapp}`)), row(t("ad.registered"), date(shop.created_at)));
   agreed.append(...planRows(shop), row(t("sh.accepted"), date(shop.accepted_at)), row(t("jo.3"), t("pl.version", { n: shop.terms_version })));
-  if (shop.status !== "active") action(buttons, shop.status === "waiting" ? "ad.activate" : "ad.unblock", () => api.activate(shop.shop_id), "ad.activated", true);
+  if (!shop.ended && shop.status !== "active") action(buttons, shop.status === "waiting" ? "ad.activate" : "ad.unblock", () => api.activate(shop.shop_id), "ad.activated", true);
   if (shop.status !== "blocked") action(buttons, "ad.block", () => api.block(shop.shop_id), "ad.blockedDone");
-  item.append(facts, agreed, buttons);
+  const notice = endingNotice(shop);
+  item.append(facts, agreed, ...(notice ? [notice] : []), buttons);
+  if (!notice && shop.status !== "waiting") item.append(endingForm(lists!.notice_days, async () => { await api.endShopAgreement(shop.shop_id); await refresh(); notify("good", t("en.done")); }));
   return item;
 }
 

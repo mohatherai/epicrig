@@ -19,6 +19,7 @@ export const SERVER: Pair[] = [
   ["Graphics card, processor and RAM all reach the recommended level.", "كرت الشاشة والمعالج والذاكرة كلها تحقق الموصى به."],
   ["Reaches the minimum. The recommended level could not be compared in full.", "يحقق الحد الأدنى. لم تكتمل مقارنة الموصى به."],
   ["Add your RAM to get an answer.", "أضف حجم الذاكرة (RAM) لتحصل على إجابة."],
+  ["Could not load this page.", "تعذّر تحميل هذه الصفحة."],
   ["Could not load the games list.", "تعذّر تحميل قائمة الألعاب."],
 ];
 export const PATTERNS: [RegExp, string][] = [

@@ -15,6 +15,9 @@ venv/
 _archive/
 backup_*/
 
+# photos of the shops: they belong to the shops, never in git
+/media/
+
 # big data, not needed to run the site
 data/raw/
 data/processed/*dedup*

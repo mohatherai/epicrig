@@ -1,82 +1,97 @@
-// Marketplace pieces. Each one takes real data or null; null draws an empty form of itself, never invented values.
-import { t } from "../i18n.js";
-import { notify } from "../state.js";
-import { el, fillSelect, ltr } from "../utils/dom.js";
-import { routes } from "./source.js";
-import type { Laptop } from "./types.js";
+// Pieces of the market pages: a laptop's card, its photos, its specs and the WhatsApp button.
+import { getLang, t } from "../i18n.js";
+import type { Tone } from "../types.js";
+import { badge, label } from "../components/badge.js";
+import { el, ltr, named } from "../utils/dom.js";
+import { laptopPage, photoUrl, type Listing, type Strength } from "./api.js";
 
-const DASH = "–";
-const price = (iqd: number): string => `${iqd.toLocaleString("en")} IQD`;
-function picture(laptop: Laptop | null): HTMLElement {
+export const price = (iqd: number): string => `${iqd.toLocaleString("en")} IQD`;
+export const day = (iso: string): string => new Date(iso).toLocaleDateString(getLang() === "ar" ? "ar-IQ-u-nu-latn" : "en-GB", { dateStyle: "medium" });
+export const conditionBadge = (condition: "new" | "used"): HTMLElement => label(t(`mk.${condition}`));
+
+/** The first photo, or a drawn laptop when there is none. */
+export function cover(path: string | undefined): HTMLElement {
   const box = el("span", "cover cover--laptop");
   box.setAttribute("aria-hidden", "true");
-  if (laptop?.image) { const image = el("img"); image.alt = ""; image.loading = "lazy"; image.src = laptop.image; box.append(image); }
+  if (path) { const image = el("img"); image.alt = ""; image.loading = "lazy"; image.src = photoUrl(path); box.append(image); }
   return box;
 }
 
-export function productCard(laptop: Laptop | null): HTMLLIElement {
-  const item = el("li"), card = el("article", `panel game product${laptop ? "" : " is-empty"}`), text = el("div", "game__text"), head = el("h3"), line = el("p", "game__line");
+const strengthTone = (share: number): Tone => (share >= 0.66 ? "best" : share >= 0.33 ? "good" : "warn");
+export function strengthBadge({ games_at_30: n, games_estimated: all }: Strength): HTMLElement {
+  return n === null ? badge(t("mk.noEstimate"), "neutral") : badge(t("mk.runs", { n, all }), strengthTone(n / all));
+}
+
+export function laptopCard(laptop: Listing): HTMLLIElement {
+  const item = el("li"), card = el("article", "panel game product"), text = el("div", "game__text"), head = el("h3"), link = el("a", "game__open"), line = el("p", "game__line");
   card.dataset.tilt = "";
-  if (laptop) { const link = el("a", "game__open", laptop.name); link.href = routes.laptop(laptop.id); head.append(link); }
-  else head.textContent = t("mk.laptop");
-  line.append(ltr(laptop ? price(laptop.price_iqd) : `${DASH} IQD`, "strong", "game__n"));
-  text.append(head, line, el("p", "fine", laptop ? `${laptop.gpu} · ${laptop.cpu} · ${laptop.ram_gb} GB` : `${t("mk.nofps")}: ${DASH} FPS`));
-  card.append(picture(laptop), text);
-  if (!laptop) card.append(el("span", "stamp stamp--card", t("mk.example")));
+  link.href = laptopPage(laptop.listing_id);
+  link.append(el("bdi", "", laptop.title));
+  head.append(link);
+  line.append(ltr(price(laptop.price_iqd), "strong", "game__n"), conditionBadge(laptop.condition));
+  text.append(head, line, ltr(`${laptop.gpu_name} · ${laptop.cpu_name} · ${laptop.ram_gb} GB`, "span", "fine product__parts"), strengthBadge(laptop));
+  card.append(cover(laptop.photos[0]), text);
   item.append(card);
   return item;
 }
 
-export function filterBar(form: HTMLElement, open: boolean): void {
-  const fields: [string, string][] = [["price", "mk.any"], ["game", "mk.any"], ["city", "mk.any"], ["sort", "mk.best"]];
-  form.replaceChildren(...fields.map(([name, first]) => {
-    const field = el("div", "field"), label = el("label", "", t(`mk.${name}`)), select = el("select", "control");
-    select.id = `mk-${name}`;
-    label.htmlFor = select.id;
-    select.disabled = !open;
-    fillSelect(select, [["", t(first)]]);
-    field.append(label, select);
-    return field;
-  }));
+function fact(name: string, text: string | HTMLElement): HTMLElement {
+  const row = el("div"), dd = el("dd");
+  dd.append(typeof text === "string" ? ltr(text) : text);
+  row.append(el("dt", "", name), dd);
+  return row;
 }
 
-/** phone: digits with the country code. Without one the button is off and says why. */
-export function whatsapp(phone: string | null, message = ""): HTMLElement {
-  const box = el("div", "stack"), label = el("span", "", t("mk.wa"));
-  if (phone) {
-    const link = el("a", "btn");
-    link.href = `https://wa.me/${phone.replace(/\D/g, "")}?text=${encodeURIComponent(message)}`;
-    link.rel = "noopener noreferrer";
-    link.target = "_blank";
-    link.append(label);
-    box.append(link);
-  } else {
-    const button = el("button", "btn");
+/** Only what the shop filled in: nothing is guessed. */
+export function specs(l: Listing): HTMLElement[] {
+  const screen = [l.screen_inches && `${l.screen_inches}″`, l.screen_resolution?.replace("x", " × "), l.refresh_hz && `${l.refresh_hz} Hz`].filter(Boolean).join(" · ");
+  const disk = [l.storage_gb && `${l.storage_gb.toLocaleString("en")} GB`, l.storage_type && t(`mk.${l.storage_type}`)].filter(Boolean).join(" ");
+  return [fact(t("part.gpu"), l.gpu_name), fact(t("part.cpu"), l.cpu_name), fact(t("part.ram"), `${l.ram_gb} GB`),
+    ...(disk ? [fact(t("mk.disk"), disk)] : []), ...(screen ? [fact(t("mk.screen"), screen)] : []), fact(t("mk.state"), el("span", "", t(`mk.${l.condition}`))),
+    ...(l.warranty_months !== null ? [fact(t("mk.warranty"), el("span", "", l.warranty_months ? t("mk.months", { n: l.warranty_months }) : t("mk.noWarranty")))] : [])];
+}
+
+/** One large photo; the small ones below change it. */
+export function gallery(laptop: Listing): HTMLElement {
+  const box = el("div", "gallery"), main = el("img");
+  if (!laptop.photos.length) { box.append(cover(undefined)); return box; }
+  const buttons = laptop.photos.map((path, i) => {
+    const button = el("button", "gallery__pick"), small = el("img");
     button.type = "button";
-    button.disabled = true;
-    button.append(label);
-    box.append(button, el("p", "fine", t("mk.waSoon")));
-  }
+    button.setAttribute("aria-label", t("mk.photo", { name: laptop.title, n: i + 1 }));
+    small.alt = "";
+    small.src = photoUrl(path);
+    button.append(small);
+    button.addEventListener("click", () => pick(i));
+    return button;
+  });
+  const pick = (chosen: number): void => {
+    main.src = photoUrl(laptop.photos[chosen]!);
+    main.alt = t("mk.photo", { name: laptop.title, n: chosen + 1 });
+    buttons.forEach((button, i) => button.setAttribute("aria-pressed", String(i === chosen)));
+  };
+  pick(0);
+  const frame = el("div", "gallery__main"), strip = el("div", "gallery__strip");
+  frame.append(main);
+  strip.append(...buttons);
+  box.append(frame, ...(buttons.length > 1 ? [strip] : []));
   return box;
 }
 
-export function saleCode(code: string | null): HTMLElement {
-  const box = el("div", "code stack"), value = ltr(code ?? "– – – –", "strong", "code__n"), copy = el("button", "btn");
-  copy.type = "button";
-  copy.disabled = code === null;
-  copy.append(el("span", "", t("mk.codeCopy")));
-  copy.addEventListener("click", () => { if (code) void navigator.clipboard.writeText(code).then(() => notify("neutral", t("share.done"))); });
-  box.append(el("h2", "", t("mk.code")), value, copy, el("p", "fine", t("mk.codep")));
-  return box;
+/** phone: digits with the country code. */
+export function whatsapp(phone: string, message = ""): HTMLElement {
+  const link = el("a", "btn btn--main");
+  link.href = `https://wa.me/${phone}${message ? `?text=${encodeURIComponent(message)}` : ""}`;
+  link.rel = "noopener noreferrer";
+  link.target = "_blank";
+  link.append(el("span", "", t("mk.wa")));
+  return link;
 }
 
-export function laptopDetail(laptop: Laptop | null, code: string | null): HTMLElement[] {
-  const main = el("div", "stack"), title = el("h1", "", laptop?.name ?? t("mk.laptop")), specs = el("dl", "facts"), buy = el("aside", "panel stack");
-  title.id = "h1";
-  const rows: [string, string | null][] = [["part.gpu", laptop?.gpu ?? null], ["part.cpu", laptop?.cpu ?? null], ["part.ram", laptop ? `${laptop.ram_gb} GB` : null],
-    ["mk.disk", laptop ? `${laptop.storage_gb} GB` : null], ["mk.screen", laptop?.screen ?? null], ["mk.state", laptop?.condition ?? null]];
-  specs.append(...rows.map(([name, value]) => { const row = el("div"), text = el("dd"); text.append(ltr(value ?? DASH)); row.append(el("dt", "", t(name)), text); return row; }));
-  main.append(picture(laptop), title, specs);
-  buy.append(el("p", "fine", t("mk.price")), ltr(laptop ? price(laptop.price_iqd) : `${DASH} IQD`, "strong", "game__n"), whatsapp(laptop?.shop.whatsapp ?? null, laptop?.name), saleCode(code));
-  return [main, buy];
+/** In place of a shop or laptop that is not there. */
+export function gone(): HTMLElement {
+  const box = el("div", "panel stack"), back = el("a", "btn", t("mk.back"));
+  back.href = "shops.html";
+  box.append(named("h2", t("mk.gone")), back);
+  return box;
 }

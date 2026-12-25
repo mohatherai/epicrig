@@ -15,9 +15,9 @@ anything of the old database appears.
 
 | Folder | Job | Files |
 |---|---|---|
-| `presentation/` | Addresses, JSON shapes, errors, protection | `routes_fps`, `routes_hardware`, `routes_games`, `routes_shops`, `routes_accounts`, `schemas`, `errors`, `security`, `static_files` (the pages) |
-| `business/` | The rules | `fps_check` (names in, answers out), `fps_estimator`, `fps_features`, `hardware_search`, `game_list`, `requirements_check`, `shop_pages`, `accounts`, `passwords`, `shop_joining`, `terms_draft`, `problems`, `startup` |
-| `data/` | SQL and files; writing only through `database.changes()` | `database`, `hardware_queries`, `game_queries`, `requirement_queries`, `shop_queries`, `account_queries`, `invite_queries`, `model_file` |
+| `presentation/` | Addresses, JSON shapes, errors, protection | `routes_fps`, `routes_hardware`, `routes_games`, `routes_shops`, `routes_accounts`, `routes_laptops`, `schemas`, `errors`, `security`, `static_files` (the pages) |
+| `business/` | The rules | `fps_check` (names in, answers out), `fps_estimator`, `fps_features`, `hardware_search`, `game_list`, `requirements_check`, `shop_pages`, `accounts`, `passwords`, `shop_joining`, `shop_laptops`, `shop_ending`, `photos`, `terms_draft`, `problems`, `startup` |
+| `data/` | SQL and files; writing only through `database.changes()` | `database`, `hardware_queries`, `game_queries`, `requirement_queries`, `shop_queries`, `account_queries`, `invite_queries`, `laptop_queries`, `ending_queries`, `audit`, `photo_files`, `model_file` |
 
 `config.py` reads the settings, `main.py` puts the parts together. A future settings optimizer goes into `business/settings_advisor.py`.
 
@@ -33,7 +33,7 @@ anything of the old database appears.
 | `GET /shops`, `/shops/{slug}` | Active shops; one shop with its devices |
 | `GET /listings/{id}`, `/listings/{id}/fps` | One device; its FPS in every game |
 
-Sign-in, invites and the admin: [ACCOUNTS.md](ACCOUNTS.md).
+Sign-in, invites, a shop's own laptops and the admin: [ACCOUNTS.md](ACCOUNTS.md).
 
 Errors have the same shape as in [API.md](API.md).
 

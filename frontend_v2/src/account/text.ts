@@ -30,11 +30,17 @@ export const ACCOUNT: Record<string, Pair> = {
 
   "sh.t": ["My shop", "متجري"], "sh.waiting": ["Waiting for activation", "بانتظار التفعيل"], "sh.active": ["Active", "مفعّل"], "sh.blocked": ["Blocked", "موقوف"],
   "sh.waitingP": ["You are registered. EpicRig checks your details, then activates the shop. Nothing is visible to visitors yet.", "تم تسجيلك. يراجع EpicRig بياناتك ثم يفعّل المتجر. لا شيء ظاهر للزوار بعد."],
-  "sh.activeP": ["Your shop is active. Adding laptops comes in the next version.", "متجرك مفعّل. إضافة اللابتوبات تأتي في النسخة القادمة."],
+  "sh.activeP": ["Your shop is active. Visitors see the laptops you show.", "متجرك مفعّل. يرى الزوار اللابتوبات التي تظهرها."],
   "sh.blockedP": ["Your shop is hidden from visitors. Ask EpicRig on WhatsApp.", "متجرك مخفي عن الزوار. تواصل مع EpicRig عبر واتساب."],
   "sh.details": ["Shop details", "بيانات المتجر"], "sh.agreement": ["What you accepted", "ما وافقت عليه"], "sh.accepted": ["Accepted on", "تاريخ الموافقة"], "sh.read": ["Read the agreement", "اقرأ الاتفاق"],
   "sh.change": ["Change the password", "غيّر كلمة المرور"], "sh.current": ["Present password", "كلمة المرور الحالية"], "sh.new": ["New password", "كلمة المرور الجديدة"],
   "sh.save": ["Save the new password", "احفظ كلمة المرور الجديدة"], "sh.changed": ["Password changed. Other devices are signed out.", "تغيّرت كلمة المرور. خرجت الأجهزة الأخرى من الحساب."],
+
+  "sh.ended": ["Ended", "منتهٍ"], "sh.endedP": ["The agreement has ended. Your shop and its laptops are hidden from visitors.", "انتهى الاتفاق. متجرك ولابتوباته مخفية عن الزوار."],
+  "en.t": ["End the agreement", "إنهاء الاتفاق"], "en.p": ["The agreement ends {n} days from now. Until then nothing changes. After that the shop and its laptops are hidden from visitors.", "ينتهي الاتفاق بعد {n} يوماً من الآن. حتى ذلك الحين لا يتغيّر شيء. بعدها يُخفى المتجر ولابتوباته عن الزوار."],
+  "en.final": ["Money already owed is still due. This cannot be taken back here.", "يبقى أي مبلغ مستحق سابقاً واجب الدفع. لا يمكن التراجع عن هذا هنا."], "en.go": ["Give {n} days’ notice", "أعطِ إشعاراً قبل {n} يوماً"], "en.done": ["Notice given.", "أُعطي الإشعار."],
+  "en.coming": ["The agreement ends on {date}. Notice was given by {who}.", "ينتهي الاتفاق في {date}. أعطى الإشعار {who}."], "en.over": ["The agreement ended on {date}. Notice was given by {who}.", "انتهى الاتفاق في {date}. أعطى الإشعار {who}."],
+  "en.by.shop": ["the shop", "المتجر"], "en.by.epicrig": ["EpicRig", "EpicRig"], "en.due": ["Any money already owed is still due.", "يبقى أي مبلغ مستحق سابقاً واجب الدفع."], "en.owes": ["Still owed to EpicRig: {n} IQD.", "ما زال مستحقاً لـ EpicRig: {n} دينار."],
 
   "ad.k": ["Only for you", "لك وحدك"], "ad.t": ["Admin", "الإدارة"], "ad.nav": ["Admin sections", "أقسام الإدارة"], "ad.shops": ["Shops", "المتاجر"], "ad.invites": ["Invites", "الدعوات"], "ad.settings": ["Settings", "الإعدادات"], "ad.account": ["My account", "حسابي"],
   "ad.noShops": ["No shop has registered yet.", "لم يسجّل أي متجر بعد."], "ad.noInvites": ["No invite yet.", "لا توجد دعوات بعد."],
@@ -53,7 +59,7 @@ export const ACCOUNT: Record<string, Pair> = {
   "ad.comNone": ["Not decided yet. Commission invites stay closed until you save amounts here.", "لم تُحدَّد بعد. تبقى دعوات العمولة مغلقة حتى تحفظ المبالغ هنا."],
   "ad.upTo": ["Price under (IQD)", "السعر أقل من (دينار)"], "ad.higher": ["Any higher price", "أي سعر أعلى"], "ad.amount": ["Commission (IQD)", "العمولة (دينار)"], "ad.add": ["Add a price range", "أضف نطاق سعر"], "ad.remove": ["Remove", "احذف"], "ad.save": ["Save the amounts", "احفظ المبالغ"], "ad.saved": ["Amounts saved.", "حُفظت المبالغ."],
   "ad.termsT": ["The agreement", "الاتفاق"], "ad.termsP": ["Shops read and accept this text. Publishing makes a new version; shops that accepted an old one keep it.", "تقرأ المتاجر هذا النص وتوافق عليه. النشر ينشئ نسخة جديدة؛ ومن وافق على نسخة قديمة يبقى عليها."],
-  "ad.draft": ["Draft, not published. A local lawyer should read it. Decide the point between [[ and ]] first.", "مسودة غير منشورة. ينبغي أن يقرأها محامٍ محلي. حدّد أولاً النقطة بين [[ و ]]."], "ad.inForce": ["Version {n} is in force since {date}.", "النسخة {n} سارية منذ {date}."],
+  "ad.draft": ["Draft, not published. A local lawyer should read it.", "مسودة غير منشورة. ينبغي أن يقرأها محامٍ محلي."], "ad.inForce": ["Version {n} is in force since {date}.", "النسخة {n} سارية منذ {date}."],
   "ad.en": ["English text", "النص الإنجليزي"], "ad.ar": ["Arabic text", "النص العربي"], "ad.publish": ["Publish", "انشر"], "ad.published": ["Agreement published.", "نُشر الاتفاق."],
 };
 
@@ -74,6 +80,11 @@ export const PROBLEMS: Pair[] = [
   ["Write the monthly fee.", "اكتب الاشتراك الشهري."],
   ["Each price must be higher than the one before, and the last row must have no upper price.", "يجب أن يكون كل سعر أعلى من الذي قبله، وألا يكون للصف الأخير سعر أعلى."],
   ["The agreement still has an open point between [[ and ]].", "ما زالت في الاتفاق نقطة مفتوحة بين [[ و ]]."],
+  ["Only an active shop can change its laptops.", "المتجر المفعّل فقط يستطيع تغيير لابتوباته."],
+  ["This laptop was not found.", "لم يُعثر على هذا اللابتوب."],
+  ["This file is not a photo we can use. Send a JPEG, PNG or WebP.", "هذا الملف ليس صورة يمكننا استخدامها. أرسل JPEG أو PNG أو WebP."],
+  ["A photo can have at most 5 MB and 25 megapixels.", "حجم الصورة 5 MB و25 ميغابكسل كحد أقصى."],
+  ["A laptop can have at most 8 photos.", "8 صور كحد أقصى للابتوب."],
   ["Nothing was changed. Load the page again.", "لم يتغيّر شيء. حمّل الصفحة من جديد."],
 ];
 Object.assign(TEXT, ACCOUNT);

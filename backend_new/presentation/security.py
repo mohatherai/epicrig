@@ -3,6 +3,7 @@
 Plain ASGI classes: they cover every answer and cost almost nothing.
 """
 import logging
+import re
 import time
 
 from starlette.datastructures import Headers, MutableHeaders
@@ -61,26 +62,28 @@ class SlowLog:
 
 
 class BodyLimit:
-    """413 for a request body over max_bytes, whether or not it states its size."""
+    """413 for a request body over max_bytes, whether or not it states its size. Only a photo may be as large as photo_bytes."""
+    PHOTO = re.compile(r"/api/v2/account/laptops/\d+/photos")
 
-    def __init__(self, app, max_bytes):
-        self.app, self.max_bytes = app, max_bytes
+    def __init__(self, app, max_bytes, photo_bytes):
+        self.app, self.max_bytes, self.photo_bytes = app, max_bytes, photo_bytes
 
     async def __call__(self, scope, receive, send):
         if scope["type"] != "http" or scope["method"] in ("GET", "HEAD", "OPTIONS"):
             return await self.app(scope, receive, send)
+        most = self.photo_bytes if self.PHOTO.fullmatch(scope["path"]) else self.max_bytes
         stated = Headers(scope=scope).get("content-length", "0")
         chunks, size, more = [], int(stated) if stated.isdigit() else 0, True
-        if size <= self.max_bytes:
+        if size <= most:
             size = 0
-            while more and size <= self.max_bytes:
+            while more and size <= most:
                 message = await receive()
                 if message["type"] == "http.disconnect":
                     return
                 chunks.append(message.get("body", b""))
                 size += len(chunks[-1])
                 more = message.get("more_body", False)
-        if size > self.max_bytes:
+        if size > most:
             return await error_response(413, "payload_too_large", "The request is too large.")(scope, receive, send)
         body = {"type": "http.request", "body": b"".join(chunks), "more_body": False}
 

@@ -139,6 +139,8 @@ class Listing(BaseModel):
     price_iqd: int
     price_updated_at: datetime
     quantity: int
+    games_at_30: int | None          # games whose low end reaches 30 FPS at 720p Low; null = no estimate
+    games_estimated: int
     shop_slug: str | None            # null = a private seller
     shop_name: str | None
     photos: list[str]
@@ -183,6 +185,10 @@ class NewPassword(Strict):
     new: Password
 
 
+class Sure(Strict):
+    sure: Literal[True]              # a second, deliberate step
+
+
 class Band(BaseModel):
     min_price_iqd: int
     max_price_iqd: int | None        # null = every higher price
@@ -195,7 +201,14 @@ class PlanAmounts(BaseModel):
     commission_bands: list[Band] | None
 
 
-class MyShop(PlanAmounts):
+class Ending(BaseModel):
+    ends_at: datetime | None         # null = no notice was given
+    ended_by: Literal["shop", "epicrig"] | None
+    ended: bool
+    owed_iqd: int                    # stays owed after the end
+
+
+class MyShop(PlanAmounts, Ending):
     slug: str
     name: str
     owner_name: str
@@ -215,6 +228,7 @@ class Me(BaseModel):
     phone: str
     is_admin: bool
     shop: MyShop | None
+    notice_days: int
 
 
 class InviteCode(Strict):
@@ -270,7 +284,7 @@ class InviteRow(PlanAmounts):
     status: Literal["open", "used", "cancelled", "expired"]
 
 
-class ShopRow(PlanAmounts):
+class ShopRow(PlanAmounts, Ending):
     shop_id: int
     slug: str
     name: str
@@ -289,6 +303,7 @@ class ShopRow(PlanAmounts):
 class Overview(BaseModel):
     shops: list[ShopRow]
     invites: list[InviteRow]
+    notice_days: int
 
 
 class BandInput(Strict):
@@ -309,3 +324,48 @@ class Settings(BaseModel):
     commission_bands: list[Band]     # empty = not decided yet
     terms: Terms | None              # null = not published yet
     draft: TermsText | None
+
+
+# ---- a shop's own laptops
+Text = Annotated[str, StringConstraints(strip_whitespace=True, min_length=1, max_length=2000)]
+
+
+class LaptopInput(Strict):
+    title: Name
+    condition: Literal["new", "used"]
+    gpu_name: Name                   # a name from /gpus and /cpus gets an estimate; any other name is allowed without one
+    cpu_name: Name
+    ram_gb: Annotated[int, Field(ge=1, le=256)]
+    storage_gb: Annotated[int, Field(ge=1, le=100_000)] | None = None
+    storage_type: Literal["ssd", "hdd", "both"] | None = None
+    screen_inches: Annotated[float, Field(ge=5, le=30)] | None = None
+    screen_resolution: Annotated[str, StringConstraints(pattern=r"^[0-9]{3,4}x[0-9]{3,4}$")] | None = None
+    refresh_hz: Annotated[int, Field(ge=24, le=1000)] | None = None
+    warranty_months: Annotated[int, Field(ge=0, le=120)] | None = None
+    description: Text | None = None
+    price_iqd: Money
+
+
+class Photo(BaseModel):
+    photo_id: int
+    file_path: str                   # shown at /media/<file_path>
+
+
+class OwnLaptop(BaseModel):
+    listing_id: int
+    title: str
+    condition: Literal["new", "used"]
+    gpu_name: str
+    cpu_name: str
+    ram_gb: int
+    storage_gb: int | None
+    storage_type: str | None
+    screen_inches: float | None
+    screen_resolution: str | None
+    refresh_hz: int | None
+    warranty_months: int | None
+    description: str | None
+    price_iqd: int
+    status: str
+    has_estimate: bool
+    photos: list[Photo]

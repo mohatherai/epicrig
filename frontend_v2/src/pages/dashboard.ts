@@ -1,12 +1,16 @@
 // The shop's own page: its state, its details and the agreement it accepted.
-import { isSignedOut, me, signOut, type Me } from "../account/api.js";
+import { endAgreement, isSignedOut, me, signOut, type Me } from "../account/api.js";
+import { endingForm, endingNotice, stateOf, stateTone } from "../account/ending.js";
 import { attempt, mountPassword } from "../account/form.js";
-import { date, planRows, row, termsText, TONE } from "../account/parts.js";
+import { mountLaptops } from "../account/laptops.js";
+import { date, planRows, row, termsText } from "../account/parts.js";
 import { userMessage } from "../api.js";
 import { badge } from "../components/badge.js";
 import { failure } from "../components/message.js";
 import { mountShell } from "../components/shell.js";
 import { onLang, t } from "../i18n.js";
+import { shopPage } from "../market/api.js";
+import { notify } from "../state.js";
 import { byId, el, ltr } from "../utils/dom.js";
 
 mountShell();
@@ -18,8 +22,13 @@ function draw(): void {
   const shop = who?.shop;
   if (!shop) return;
   byId("h1").replaceChildren(el("bdi", "", shop.name));
-  byId("shop-status").replaceChildren(badge(t(`sh.${shop.status}`), TONE[shop.status]));
-  byId("shop-status-text").textContent = t(`sh.${shop.status}P`);
+  byId("shop-status").replaceChildren(badge(t(`sh.${stateOf(shop)}`), stateTone(shop)));
+  byId("shop-status-text").textContent = t(`sh.${stateOf(shop)}P`);
+  const link = byId<HTMLAnchorElement>("shop-link");
+  link.hidden = stateOf(shop) !== "active";
+  link.href = shopPage(shop.slug);
+  const notice = endingNotice(shop);
+  byId("shop-ending").replaceChildren(...(notice ? [notice] : shop.status === "waiting" ? [] : [endingForm(who!.notice_days, async () => { await endAgreement(); notify("good", t("en.done")); await load(); })]));
   byId("shop-details").replaceChildren(row(t("ad.owner"), shop.owner_name), row(t("jo.city"), shop.city),
     ...(shop.address ? [row(t("jo.address"), shop.address)] : []), row(t("ac.phone"), ltr(`+${shop.whatsapp}`)));
   byId("shop-plan").replaceChildren(...planRows(shop), row(t("sh.accepted"), date(shop.accepted_at)));
@@ -33,8 +42,10 @@ async function load(): Promise<void> {
   try {
     who = await me();
     if (!who.shop) { location.replace("admin.html"); return; }
+    const first = page.hidden;
     page.hidden = false;
     draw();
+    if (first) mountLaptops(stateOf(who.shop) === "active");
   } catch (err) {
     if (isSignedOut(err)) location.replace("login.html");
     else message.replaceChildren(failure(userMessage(err), () => void load()));

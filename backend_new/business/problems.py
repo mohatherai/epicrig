@@ -15,6 +15,11 @@ SENTENCES = {
     "fee_needed": "Write the monthly fee.",
     "bad_bands": "Each price must be higher than the one before, and the last row must have no upper price.",
     "open_points": "The agreement still has an open point between [[ and ]].",
+    "shop_closed": "Only an active shop can change its laptops.",
+    "not_yours": "This laptop was not found.",
+    "photo_kind": "This file is not a photo we can use. Send a JPEG, PNG or WebP.",
+    "photo_size": "A photo can have at most 5 MB and 25 megapixels.",
+    "photo_count": "A laptop can have at most 8 photos.",
     "nothing_changed": "Nothing was changed. Load the page again.",
 }
 

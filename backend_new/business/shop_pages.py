@@ -1,10 +1,13 @@
 """What a visitor sees of a shop. The FPS of a device is never stored: it comes from the same estimator as the Check page."""
+from functools import lru_cache
+
 from ..data import shop_queries
 from . import fps_check, hardware_search
 
 NO_ESTIMATE = "No estimate for this device."
 PRIVATE_COLUMNS = ("gpu_id", "cpu_id")
 SMOOTH_ENOUGH = 30
+STRENGTH_AT = (720, "low")
 
 
 class NotFound(LookupError):
@@ -17,8 +20,19 @@ def _found(row, what):
     return row
 
 
+@lru_cache(maxsize=1000)
+def _strength(gpu_name, cpu_name):
+    """The same two parts always get the same answer, so a shop's page does not calculate it again for every visitor."""
+    results = fps_check.results(hardware_search.graphics_cards()[gpu_name], hardware_search.processors()[cpu_name], *STRENGTH_AT)
+    given = [r for r in results if r["fps_low"] is not None]
+    return {"games_at_30": sum(r["fps_low"] >= SMOOTH_ENOUGH for r in given) if given else None, "games_estimated": len(given)}
+
+
 def _public(listing):
-    return {name: value for name, value in listing.items() if name not in PRIVATE_COLUMNS}
+    """strength: at 720p on Low, where the Check page starts too."""
+    parts = hardware_search.of_listing(listing)
+    strength = _strength(parts[0].name, parts[1].name) if parts else {"games_at_30": None, "games_estimated": 0}
+    return {**{name: value for name, value in listing.items() if name not in PRIVATE_COLUMNS}, **strength}
 
 
 def shops():
@@ -37,10 +51,10 @@ def listing(listing_id):
 def listing_fps(listing_id, resolution, setting):
     """How strong the device is (games whose low end reaches 30 FPS) and the answer for every game."""
     row = _found(shop_queries.listing(listing_id), "device")
-    card, processor = hardware_search.by_id("gpu").get(row["gpu_id"]), hardware_search.by_id("cpu").get(row["cpu_id"])
-    if card is None or processor is None:
+    parts = hardware_search.of_listing(row)
+    if parts is None:
         return {"label": fps_check.LABEL, "note": NO_ESTIMATE, "games_at_30": None, "games_estimated": 0, "results": []}
-    results = fps_check.results(card, processor, resolution, setting, ram_gb=row["ram_gb"])
+    results = fps_check.results(*parts, resolution, setting, ram_gb=row["ram_gb"])
     given = [r for r in results if r["fps_low"] is not None]
     return {"label": fps_check.LABEL, "note": None if given else NO_ESTIMATE, "games_estimated": len(given),
             "games_at_30": sum(r["fps_low"] >= SMOOTH_ENOUGH for r in given) if given else None, "results": results}

@@ -44,11 +44,14 @@ def add_admin(name, phone, password_hash):
 
 def shop_of(user_id):
     """The shop this person belongs to, with the agreement in force and its text."""
-    rows = query("""SELECT s.shop_id, s.slug, s.name, s.owner_name, s.city, s.address, s.phone, s.whatsapp, s.status, a.plan, a.monthly_fee_iqd,
+    rows = query("""SELECT s.shop_id, s.slug, s.name, s.owner_name, s.city, s.address, s.phone, s.whatsapp, s.status, e.ends_at, e.given_by AS ended_by,
+                           coalesce(e.ends_at <= now(), false) AS ended,
+                           (SELECT coalesce(sum(owed_iqd), 0)::bigint FROM shop.charge_balances b WHERE b.shop_id = s.shop_id) AS owed_iqd, a.plan, a.monthly_fee_iqd,
                            a.commission_bands, a.terms_version, a.accepted_at, a.language, t.text_en, t.text_ar
                     FROM shop.shop_members m
                     JOIN shop.shops s USING (shop_id)
                     JOIN LATERAL (SELECT * FROM shop.agreements WHERE shop_id = s.shop_id ORDER BY agreement_id DESC LIMIT 1) a ON true
+                    LEFT JOIN shop.endings e ON e.shop_id = s.shop_id
                     JOIN shop.terms t ON t.version = a.terms_version
                     WHERE m.user_id = %(user)s""", user=user_id)
     return rows[0] if rows else None

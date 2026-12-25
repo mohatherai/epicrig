@@ -11,9 +11,9 @@ const root = join(import.meta.dirname, ".."), dist = join(root, "dist"), at = (.
 const read = (...p) => readFileSync(at(...p), "utf8");
 
 // the words, taken from the TypeScript sources
-const words = await build({ stdin: { contents: `export { TEXT } from "./text.ts"; export { PAGES } from "./text.pages.ts"; export { ACCOUNT } from "./account/text.ts"; export { PRESETS } from "./components/presets.ts";`, resolveDir: at("src"), loader: "ts" }, bundle: true, format: "esm", write: false });
-const { TEXT, PAGES, ACCOUNT, PRESETS } = await import("data:text/javascript;base64," + Buffer.from(words.outputFiles[0].text).toString("base64"));
-const text = (key) => { const pair = PAGES[key] ?? ACCOUNT[key] ?? TEXT[key]; if (!pair) throw new Error(`No text "${key}"`); return pair; };
+const words = await build({ stdin: { contents: `export { TEXT } from "./text.ts"; export { PAGES } from "./text.pages.ts"; export { ACCOUNT } from "./account/text.ts"; export { MARKET } from "./market/text.ts"; export { PRESETS } from "./components/presets.ts";`, resolveDir: at("src"), loader: "ts" }, bundle: true, format: "esm", write: false });
+const { TEXT, PAGES, ACCOUNT, MARKET, PRESETS } = await import("data:text/javascript;base64," + Buffer.from(words.outputFiles[0].text).toString("base64"));
+const text = (key) => { const pair = PAGES[key] ?? ACCOUNT[key] ?? MARKET[key] ?? TEXT[key]; if (!pair) throw new Error(`No text "${key}"`); return pair; };
 const esc = (s) => s.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/"/g, "&quot;");
 
 rmSync(dist, { recursive: true, force: true });

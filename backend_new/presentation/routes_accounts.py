@@ -6,7 +6,7 @@ from urllib.parse import urlsplit
 
 from fastapi import APIRouter, Depends, Path, Request, Response
 
-from ..business import accounts, shop_joining
+from ..business import accounts, shop_ending, shop_joining
 from ..business.problems import Problem
 from ..config import PRODUCTION
 from . import schemas
@@ -65,6 +65,11 @@ def change_password(body: schemas.NewPassword, code: Code):
     accounts.change_password(code, body.current, body.new)
 
 
+@router.post("/account/end-agreement", status_code=204)
+def end_agreement(_body: schemas.Sure, code: Code):
+    shop_ending.by_shop(code)
+
+
 # ---- the invite link. Its code is sent in the body, never in an address, so it stands in no log.
 @router.post("/invites/open", response_model=schemas.OpenInvite)
 def open_invite(body: schemas.InviteCode, where: Address):
@@ -103,6 +108,11 @@ def activate(row: RowId, admin: Admin):
 @router.post("/admin/shops/{row}/block", status_code=204)
 def block(row: RowId, admin: Admin):
     shop_joining.block(admin, row)
+
+
+@router.post("/admin/shops/{row}/end-agreement", status_code=204)
+def end_shop_agreement(row: RowId, _body: schemas.Sure, admin: Admin):
+    shop_ending.by_admin(admin, row)
 
 
 @router.get("/admin/settings", response_model=schemas.Settings)

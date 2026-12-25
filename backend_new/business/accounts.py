@@ -3,7 +3,7 @@ import re
 import threading
 import time
 
-from ..data import account_queries
+from ..data import account_queries, ending_queries
 from ..data.database import Conflict
 from . import passwords
 from .problems import Problem
@@ -98,7 +98,8 @@ def admin(code):
 
 def me(code):
     user = signed_in(code)
-    return {"name": user["name"], "phone": user["phone"], "is_admin": user["is_admin"], "shop": account_queries.shop_of(user["user_id"])}
+    return {"name": user["name"], "phone": user["phone"], "is_admin": user["is_admin"], "shop": account_queries.shop_of(user["user_id"]),
+            "notice_days": ending_queries.notice_days()}
 
 
 def change_password(code, current, new):

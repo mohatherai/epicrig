@@ -1,56 +1,90 @@
-// Laptop page: an empty listing, and an FPS section that already asks the real API for a pair of parts.
-import { getCatalog, getGameArt, userMessage } from "../api.js";
+// One laptop of a shop: photos, price, specs, strength and the FPS estimate of every game. The address says which one: laptop.html?id=5.
+import { ApiError, getGameArt, userMessage } from "../api.js";
 import { gameCard } from "../components/gameCard.js";
+import { mountQuality } from "../components/machineFields.js";
 import { failure } from "../components/message.js";
-import { PRESETS } from "../components/presets.js";
+import { firstPart } from "../components/more.js";
 import { mountShell } from "../components/shell.js";
 import { skeletons } from "../components/skeleton.js";
-import { onLang } from "../i18n.js";
-import { laptopDetail } from "../market/parts.js";
-import { source } from "../market/source.js";
-import type { Laptop } from "../market/types.js";
+import { onLang, t } from "../i18n.js";
+import { getListing, getListingFps, getQuality, getShop, shopPage, type Listing, type Shop } from "../market/api.js";
+import { conditionBadge, day, gallery, gone, price, specs, strengthBadge, whatsapp } from "../market/parts.js";
 import { reveal } from "../motion/move.js";
-import { isGiven, type CatalogResponse, type GameArt } from "../types.js";
-import { byId, el } from "../utils/dom.js";
+import type { CatalogResponse, GameArt } from "../types.js";
+import { byId, el, ltr } from "../utils/dom.js";
 import { scaleMax } from "../utils/format.js";
 
 mountShell();
-const detail = byId("mk-detail"), chips = byId("mk-parts"), list = byId("mk-fps"), message = byId("mk-fps-message");
-let laptop: Laptop | null = null, code: string | null = null, art: GameArt = {}, games: CatalogResponse = [], chosen = 3, turn = 0;
+const page = byId("mk-page"), message = byId("mk-message"), list = byId("mk-fps"), fpsMessage = byId("mk-fps-message"), more = byId<HTMLButtonElement>("mk-more"), quality = mountQuality();
+let laptop: Listing | null = null, shop: Shop | null = null, missing = false;
+let art: GameArt = {}, games: CatalogResponse = [], strength: { n: number | null; all: number; res: number; set: string } | null = null, all = false, turn = 0;
 
-const draw = (): void => {
-  detail.replaceChildren(...laptopDetail(laptop, code));
+function draw(): void {
+  if (missing) message.replaceChildren(gone());
+  if (!laptop) return;
+  page.hidden = false;
+  byId("mk-photos").replaceChildren(gallery(laptop));
+  byId("h1").replaceChildren(el("bdi", "", laptop.title));
+  byId("mk-specs").replaceChildren(...specs(laptop));
+  byId("mk-words-box").hidden = !laptop.description;
+  byId("mk-words").textContent = laptop.description ?? "";
+  byId("mk-price").replaceChildren(ltr(price(laptop.price_iqd), "strong", "game__n"), conditionBadge(laptop.condition));
+  byId("mk-updated").textContent = t("mk.updated", { date: day(laptop.price_updated_at) });
+  if (shop) {
+    const link = el("a");
+    link.href = shopPage(shop.slug);
+    link.append(el("bdi", "", shop.name));
+    byId("mk-seller").replaceChildren(`${t("mk.shop")}: `, link, el("bdi", "", ` · ${shop.city}`));
+    byId("mk-contact").replaceChildren(whatsapp(shop.whatsapp, `${t("mk.ask", { name: laptop.title, price: price(laptop.price_iqd) })} ${location.href}`));
+  }
+  drawFps();
+}
+function drawFps(): void {
+  byId("mk-strength").replaceChildren(...(strength ? [strengthBadge({ games_at_30: strength.n, games_estimated: strength.all }),
+    ...(strength.n === null ? [] : [el("p", "fine", t("mk.runsAt", { res: strength.res, set: t(`level.${strength.set}`) }))])] : []));
   const max = scaleMax(Math.max(0, ...games.map((g) => g.fps_high ?? 0)));
-  if (games.length) list.replaceChildren(...games.slice(0, 8).map((game) => gameCard({ game, art: art[game.game_key], needs: undefined, notes: game.details }, max)));
-};
-async function load(): Promise<void> {
-  const mine = ++turn, { gpu, cpu, ram_gb } = laptop ?? PRESETS[chosen]!;
-  Array.from(chips.children).forEach((chip, i) => chip.setAttribute("aria-pressed", String(i === chosen)));
-  message.replaceChildren();
+  if (games.length) list.replaceChildren(...firstPart(games, all, more).map((game) => gameCard({ game, art: art[game.game_key], needs: undefined, notes: game.details }, max)));
+}
+onLang(draw);
+more.addEventListener("click", () => { all = true; drawFps(); });
+
+async function loadFps(): Promise<void> {
+  if (!laptop) return;
+  const mine = ++turn, { resolution, setting } = quality.read();
+  fpsMessage.replaceChildren();
   games = [];
+  more.hidden = true;
   list.replaceChildren(...skeletons(8, "card"));
   try {
-    const answer = await getCatalog({ gpu, cpu, resolution: 720, setting: "low", ...(ram_gb ? { ram_gb } : {}) });
+    const answer = await getListingFps(laptop.listing_id, resolution, setting);
     if (mine !== turn) return;
-    games = answer.filter(isGiven);
-    draw();
+    games = answer.games;
+    strength = { n: answer.games_at_30, all: answer.games_estimated, res: resolution, set: setting };
+    if (!games.length) { list.replaceChildren(); byId("mk-quality").hidden = true; }
+    drawFps();
     reveal(list.children);
   } catch (err) {
     if (mine !== turn) return;
     list.replaceChildren();
-    message.replaceChildren(failure(userMessage(err), () => void load()));
+    fpsMessage.replaceChildren(failure(userMessage(err), () => void loadFps()));
   }
 }
-chips.replaceChildren(...PRESETS.map((preset, i) => {
-  const chip = el("button", "chip", preset.short);
-  chip.type = "button";
-  chip.dir = "ltr";
-  chip.addEventListener("click", () => { chosen = i; void load(); });
-  return chip;
-}));
-draw();
-onLang(draw);
-void getGameArt().then((found) => { art = found; draw(); });
-const id = new URLSearchParams(location.search).get("id");
-if (id) void Promise.all([source.laptop(id), source.saleCode(id)]).then(([found, itsCode]) => { if (found) { laptop = found; code = itsCode; chips.hidden = true; draw(); void load(); } });
+
+async function load(): Promise<void> {
+  message.replaceChildren();
+  try {
+    const [found, options] = await Promise.all([getListing(new URLSearchParams(location.search).get("id") ?? ""), getQuality()]);
+    laptop = found;
+    document.title = `${found.title} | EpicRig`;
+    quality.fill({ ...options, gpus: [], cpus: [], games: [] });
+    draw();
+    void loadFps();
+    if (found.shop_slug) { shop = await getShop(found.shop_slug); draw(); }
+  } catch (err) {
+    missing = err instanceof ApiError && (err.code === "not_found" || err.code === "validation_error");
+    if (missing) draw(); else message.replaceChildren(failure(userMessage(err), () => void load()));
+  }
+}
+for (const id of ["resolution", "setting"]) byId(id).addEventListener("change", () => void loadFps());
+void getGameArt().then((found) => { art = found; drawFps(); });
 void load();

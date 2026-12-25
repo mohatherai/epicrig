@@ -1,5 +1,5 @@
 """Shops and the devices they sell. Only what a visitor may see: shop.visible_listings leaves out hidden, sold, expired and
-unapproved listings and shops that are late with their subscription. Serial numbers are never read here."""
+unapproved listings and those of shops that ended or are late with their subscription. Serial numbers are never read here."""
 from .database import query
 
 LISTING = """
@@ -15,12 +15,12 @@ LISTING = """
 
 
 def active_shops():
-    return query("SELECT slug, name, city, logo_path FROM shop.shops WHERE status = 'active' ORDER BY name")
+    return query("SELECT slug, name, city, logo_path FROM shop.open_shops ORDER BY name")
 
 
 def shop(slug):
     rows = query("""SELECT slug, name, owner_name, city, address, phone, whatsapp, logo_path
-                    FROM shop.shops WHERE slug = %(slug)s AND status = 'active'""", slug=slug)
+                    FROM shop.open_shops WHERE slug = %(slug)s""", slug=slug)
     return rows[0] if rows else None
 
 

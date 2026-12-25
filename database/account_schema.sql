@@ -1,5 +1,5 @@
 -- Sign-in, shop invites and agreements (docs/ACCOUNTS.md). Can be run again without harm.
--- Run by load_data.py after shop_schema.sql. Alone, on a loaded database: python -I database/load_data.py --accounts
+-- Run by load_data.py after shop_schema.sql. Alone, on a loaded database: python -I database/load_data.py --shops
 
 ALTER TABLE shop.rules ADD COLUMN IF NOT EXISTS invite_days integer NOT NULL DEFAULT 7 CHECK (invite_days > 0);
 

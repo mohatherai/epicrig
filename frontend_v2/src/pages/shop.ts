@@ -1,21 +1,43 @@
-// Market and shop page: the same grid. While the market is closed it shows empty cards, marked as a preview.
+// One shop: who it is, how to reach it, and its visible laptops. The address says which one: shop.html?shop=name.
+import { ApiError, userMessage } from "../api.js";
+import { failure } from "../components/message.js";
 import { mountShell } from "../components/shell.js";
-import { onLang } from "../i18n.js";
-import { filterBar, productCard, whatsapp } from "../market/parts.js";
-import { source } from "../market/source.js";
-import type { Laptop } from "../market/types.js";
+import { skeletons } from "../components/skeleton.js";
+import { onLang, t } from "../i18n.js";
+import { getShop, type Shop } from "../market/api.js";
+import { gone, laptopCard, whatsapp } from "../market/parts.js";
 import { reveal } from "../motion/move.js";
-import { byId } from "../utils/dom.js";
+import { byId, el } from "../utils/dom.js";
 
 mountShell();
-const cards = byId("mk-cards"), filter = document.getElementById("mk-filter"), contact = document.getElementById("mk-contact");
-let items: (Laptop | null)[] = Array.from({ length: 4 }, () => null);
-const draw = (): void => {
-  if (filter) filterBar(filter, source.open);
-  contact?.replaceChildren(whatsapp(null));
-  cards.replaceChildren(...items.map(productCard));
-};
-draw();
-reveal(cards.children);
+const slug = new URLSearchParams(location.search).get("shop") ?? "", cards = byId("mk-cards"), message = byId("mk-message"), head = byId("mk-head");
+let shop: Shop | null = null, missing = false;
+
+function draw(): void {
+  if (missing) message.replaceChildren(gone());
+  if (!shop) return;
+  head.hidden = false;
+  byId("h1").replaceChildren(el("bdi", "", shop.name));
+  byId("mk-place").replaceChildren(el("bdi", "", [shop.city, shop.address].filter(Boolean).join(" · ")));
+  byId("mk-contact").replaceChildren(whatsapp(shop.whatsapp));
+  cards.replaceChildren(...shop.listings.map(laptopCard));
+  byId("mk-at").textContent = shop.listings.length ? `${t("mk.strength")}: ${t("mk.runsAt", { res: 720, set: t("level.low") })}` : "";
+  message.replaceChildren(...(shop.listings.length ? [] : [el("p", "callout", t("mk.noLaptops"))]));
+}
 onLang(draw);
-void source.laptops({}).then((page) => { if (page.items.length > 0) { items = page.items; draw(); } });
+
+async function load(): Promise<void> {
+  message.replaceChildren();
+  cards.replaceChildren(...skeletons(4, "card"));
+  try {
+    shop = await getShop(slug);
+    document.title = `${shop.name} | EpicRig`;
+    draw();
+    reveal(cards.children);
+  } catch (err) {
+    cards.replaceChildren();
+    missing = err instanceof ApiError && (err.code === "not_found" || err.code === "validation_error");
+    if (missing) draw(); else message.replaceChildren(failure(userMessage(err), () => void load()));
+  }
+}
+void load();

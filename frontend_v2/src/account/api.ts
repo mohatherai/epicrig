@@ -1,25 +1,34 @@
 // The account part of the API (docs/ACCOUNTS.md). The browser holds the sign-in as a cookie that no script can read.
 import { API, ApiError, post, request } from "../api.js";
 import "./text.js";
+import "../market/text.js";
 
 export interface Band { min_price_iqd: number; max_price_iqd: number | null; commission_iqd: number }
 export interface PlanAmounts { plan: "subscription" | "commission"; monthly_fee_iqd: number | null; commission_bands: Band[] | null }
 export type ShopStatus = "waiting" | "active" | "blocked";
-export interface MyShop extends PlanAmounts {
+/** ends_at: null while nobody gave notice. */
+export interface Ending { ends_at: string | null; ended_by: "shop" | "epicrig" | null; ended: boolean; owed_iqd: number }
+export interface MyShop extends PlanAmounts, Ending {
   slug: string; name: string; owner_name: string; city: string; address: string | null; whatsapp: string; status: ShopStatus;
   terms_version: number; accepted_at: string; text_en: string; text_ar: string;
 }
-export interface Me { name: string; phone: string; is_admin: boolean; shop: MyShop | null }
+export interface Me { name: string; phone: string; is_admin: boolean; shop: MyShop | null; notice_days: number }
 export interface Terms { version: number; text_en: string; text_ar: string; valid_from: string }
 export interface OpenInvite extends PlanAmounts { shop_name: string; whatsapp: string; expires_at: string; terms: Terms }
 export interface Registration {
   code: string; shop_name: string; owner_name: string; city: string; address?: string; password: string; terms_version: number; language: string; accepted: boolean;
 }
 export interface InviteRow extends PlanAmounts { invite_id: number; shop_name: string; whatsapp: string; created_at: string; expires_at: string; status: "open" | "used" | "cancelled" | "expired" }
-export interface ShopRow extends PlanAmounts {
+export interface ShopRow extends PlanAmounts, Ending {
   shop_id: number; name: string; invited_name: string; owner_name: string; city: string; address: string | null; whatsapp: string; status: ShopStatus;
   created_at: string; terms_version: number; accepted_at: string;
 }
+export interface OwnLaptop {
+  listing_id: number; title: string; condition: "new" | "used"; gpu_name: string; cpu_name: string; ram_gb: number; storage_gb: number | null; storage_type: string | null;
+  screen_inches: number | null; screen_resolution: string | null; refresh_hz: number | null; warranty_months: number | null; description: string | null; price_iqd: number;
+  status: string; has_estimate: boolean; photos: { photo_id: number; file_path: string }[];
+}
+export type LaptopInput = Omit<OwnLaptop, "listing_id" | "status" | "has_estimate" | "photos">;
 export interface NewInvite { code: string; whatsapp: string; expires_at: string }
 export interface Settings { commission_bands: Band[]; terms: Terms | null; draft: { text_en: string; text_ar: string } | null }
 
@@ -33,7 +42,18 @@ export const signOut = (): Promise<void> => send("/account/sign-out");
 export const changePassword = (current: string, next: string): Promise<void> => send("/account/password", { current, new: next });
 export const openInvite = (code: string): Promise<OpenInvite> => send("/invites/open", { code });
 export const register = (form: Registration): Promise<Me> => send("/invites/accept", form);
-export const overview = (): Promise<{ shops: ShopRow[]; invites: InviteRow[] }> => get("/admin/overview");
+export const overview = (): Promise<{ shops: ShopRow[]; invites: InviteRow[]; notice_days: number }> => get("/admin/overview");
+export const endAgreement = (): Promise<void> => send("/account/end-agreement", { sure: true });
+export const endShopAgreement = (id: number): Promise<void> => send(`/admin/shops/${id}/end-agreement`, { sure: true });
+
+const LAPTOPS = "/account/laptops";
+export const laptops = (): Promise<OwnLaptop[]> => get(LAPTOPS);
+export const saveLaptop = (id: number | null, form: LaptopInput): Promise<OwnLaptop> => send(id === null ? LAPTOPS : `${LAPTOPS}/${id}`, form);
+export const showLaptop = (id: number, visible: boolean): Promise<OwnLaptop> => send(`${LAPTOPS}/${id}/${visible ? "show" : "hide"}`);
+/** The file itself is the request; the server draws the photo again and gives it a new name. */
+export const addPhoto = (id: number, file: File): Promise<OwnLaptop> =>
+  request(`${API}${LAPTOPS}/${id}/photos`, { method: "POST", headers: { "Content-Type": "application/octet-stream" }, body: file }, FAILED);
+export const photo = (id: number, photoId: number, what: "remove" | "first"): Promise<OwnLaptop> => send(`${LAPTOPS}/${id}/photos/${photoId}/${what}`);
 export const invite = (form: { shop_name: string; whatsapp: string; plan: string; monthly_fee_iqd?: number }): Promise<NewInvite> => send("/admin/invites", form);
 export const cancelInvite = (id: number): Promise<void> => send(`/admin/invites/${id}/cancel`);
 export const activate = (id: number): Promise<void> => send(`/admin/shops/${id}/activate`);

@@ -60,16 +60,21 @@ function getGames(): Promise<Game[]> {
   return gameList;
 }
 
+const OPTIONS_FAILED = "Could not load options from the server.";
+
+export async function getHardware(): Promise<{ gpus: string[]; cpus: string[] }> {
+  const [gpus, cpus] = await Promise.all([request<Named>(`${API}/gpus?limit=5000`, undefined, OPTIONS_FAILED), request<Named>(`${API}/cpus?limit=5000`, undefined, OPTIONS_FAILED)]);
+  return { gpus: gpus.items.sort(), cpus: cpus.items.sort() };
+}
+
 export async function getOptions(): Promise<Options> {
-  const failed = "Could not load options from the server.";
-  const [gpus, cpus, menu, games] = await Promise.all([
-    request<Named>(`${API}/gpus?limit=5000`, undefined, failed),
-    request<Named>(`${API}/cpus?limit=5000`, undefined, failed),
-    request<{ resolutions: number[]; settings: string[] }>(`${API}/options`, undefined, failed),
+  const [hardware, menu, games] = await Promise.all([
+    getHardware(),
+    request<{ resolutions: number[]; settings: string[] }>(`${API}/options`, undefined, OPTIONS_FAILED),
     getGames(),
   ]);
   return {
-    gpus: gpus.items.sort(), cpus: cpus.items.sort(), resolutions: menu.resolutions, settings: menu.settings,
+    ...hardware, resolutions: menu.resolutions, settings: menu.settings,
     games: games.map(({ key, name }) => ({ key, name })).sort((a, b) => a.name.localeCompare(b.name)),
   };
 }
@@ -85,8 +90,13 @@ export async function predict(req: PredictRequest): Promise<Estimate> {
 
 /** Every game on one laptop, best first; games without an estimate come last. */
 export async function getCatalog(req: CatalogRequest): Promise<CatalogResponse> {
-  const [answers, list] = await Promise.all([ask(req), getGames()]);
-  const info = new Map(list.map((g) => [g.key, g]));
+  const [answers] = await Promise.all([ask(req), getGames()]);
+  return addGameInfo(answers);
+}
+
+/** The year and the Steam number of each game, for its card. */
+export async function addGameInfo(answers: Estimate[]): Promise<CatalogResponse> {
+  const info = new Map((await getGames()).map((g) => [g.key, g]));
   return answers.map((r) => ({ ...r, year: info.get(r.game_key)?.year ?? null, steam_appid: info.get(r.game_key)?.steam_appid ?? null }));
 }
 

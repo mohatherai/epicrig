@@ -292,17 +292,3 @@ FROM shop.charges c
 LEFT JOIN LATERAL (SELECT sum(amount_iqd) AS amount FROM shop.charges f WHERE f.corrects_charge_id = c.charge_id) fix ON true
 LEFT JOIN LATERAL (SELECT sum(amount_iqd) AS amount FROM shop.payments p WHERE p.charge_id = c.charge_id) paid ON true
 WHERE c.corrects_charge_id IS NULL;
-
--- Listings visitors may see. A shop whose subscription is unpaid after the grace days is hidden, never deleted.
-CREATE VIEW shop.visible_listings AS
-SELECT l.*
-FROM shop.listings l
-JOIN shop.users u USING (user_id)
-LEFT JOIN shop.shops s USING (shop_id)
-CROSS JOIN shop.rules r
-WHERE l.status = 'active' AND l.quantity > 0 AND u.status = 'active'
-  AND (l.expires_on IS NULL OR l.expires_on >= current_date)
-  AND (l.shop_id IS NULL OR s.status = 'active')
-  AND NOT EXISTS (SELECT 1 FROM shop.charge_balances b
-                  WHERE b.shop_id = l.shop_id AND b.kind = 'subscription' AND b.owed_iqd > 0
-                    AND b.due_on + r.late_grace_days < current_date);

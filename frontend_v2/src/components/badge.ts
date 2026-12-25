@@ -15,6 +15,13 @@ export function badge(label: string, tone: Tone): HTMLSpanElement {
   return node;
 }
 
+/** A plain word in a frame: a fact, not a judgement, so without an icon. */
+export function label(text: string): HTMLSpanElement {
+  const node = el("span", "badge", text);
+  node.dataset.tone = "neutral";
+  return node;
+}
+
 /** short: one or two words, for lists. The full sentence is on the result and on the About page. */
 export const verdictBadge = (verdict: Verdict, short = false): HTMLSpanElement =>
   badge(t(`${short ? "legend" : "verdict"}.${verdict}`), VERDICT_TONE[verdict]);
