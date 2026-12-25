@@ -6,6 +6,8 @@ import type {
 
 const NETWORK_MESSAGE = "Could not reach the server. Is it running?";
 const SERVER_MESSAGE = "The server had a problem. Your choices are fine: try again in a moment.";
+/** Codes with a general sentence of our own. Any other code comes with a sentence written for the visitor. */
+const GENERAL = new Set(["validation_error", "unknown_value", "not_found", "method_not_allowed", "request_error", "rate_limited", "payload_too_large"]);
 const BUSY_MESSAGE = "Too many requests. Wait a minute, then try again.";
 
 export class ApiError extends Error {
@@ -14,12 +16,13 @@ export class ApiError extends Error {
     message: string,
     // The sentence the server sent for a choice it rejected (HTTP 422), if any.
     readonly detail?: string,
+    readonly code?: string,
   ) {
     super(message);
   }
 }
 
-async function request<T>(path: string, init: RequestInit | undefined, fallback: string): Promise<T> {
+export async function request<T>(path: string, init: RequestInit | undefined, fallback: string): Promise<T> {
   let res: Response;
   try {
     res = await fetch(path, init);
@@ -29,20 +32,21 @@ async function request<T>(path: string, init: RequestInit | undefined, fallback:
   if (!res.ok) {
     const body = (await res.json().catch(() => null)) as { error?: { code?: string; message?: unknown } } | null;
     const { code, message } = body?.error ?? {};
-    throw new ApiError("http", res.status === 429 ? BUSY_MESSAGE : res.status >= 500 ? SERVER_MESSAGE : fallback,
-      code === "unknown_value" && typeof message === "string" ? message : undefined);
+    const spoken = res.status < 500 && code && !GENERAL.has(code) && typeof message === "string" ? message : null;
+    throw new ApiError("http", spoken ?? (res.status === 429 ? BUSY_MESSAGE : res.status >= 500 ? SERVER_MESSAGE : fallback),
+      code === "unknown_value" && typeof message === "string" ? message : undefined, code);
   }
-  return (await res.json()) as T;
+  return (res.status === 204 ? undefined : await res.json()) as T;
 }
 
-const post = (body: object): RequestInit => ({
+export const post = (body: object): RequestInit => ({
   method: "POST",
   headers: { "Content-Type": "application/json" },
   body: JSON.stringify(body),
 });
 
 // ---- the new backend (docs/NEW_BACKEND.md) ----
-const API = "/api/v2";
+export const API = "/api/v2";
 
 interface Named { items: string[] }
 

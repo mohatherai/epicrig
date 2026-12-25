@@ -1,0 +1,42 @@
+<!doctype html>
+<html lang="en" dir="ltr">
+<head>
+  {{>head title=t.join}}
+  <meta name="robots" content="noindex">
+</head>
+<body class="p-account">
+  {{>header}}
+  <main id="main" tabindex="-1">
+    <section class="section top" aria-labelledby="h1"><div class="wrap medium">
+      <div id="join-message"></div>
+      <div class="panel stack" id="join-bad" role="alert" hidden><h1>{{jo.badT}}</h1><p class="muted">{{jo.badP}}</p></div>
+      <form id="join-form" class="stack form" novalidate hidden>
+        <header class="head"><p class="kicker">{{jo.k}}</p><h1 id="h1">{{jo.t}}</h1><p class="muted">{{jo.p}}</p><p class="fine" id="join-until"></p></header>
+        <fieldset class="panel part"><legend class="sr">{{jo.1}}</legend><h2 aria-hidden="true"><b>1</b> {{jo.1}}</h2>
+          <div class="pairs">
+            <div class="field"><label for="shop">{{jo.shop}}</label><input class="control" id="shop" required maxlength="100" dir="auto" autocomplete="organization"></div>
+            <div class="field"><label for="owner">{{jo.owner}}</label><input class="control" id="owner" required maxlength="100" dir="auto" autocomplete="name"></div>
+            <div class="field"><label for="city">{{jo.city}}</label><input class="control" id="city" required maxlength="100" dir="auto" autocomplete="address-level2"></div>
+            <div class="field"><label for="address">{{jo.address}} <small>{{optional}}</small></label><input class="control" id="address" maxlength="200" dir="auto" autocomplete="street-address"></div>
+            <div class="field"><label for="phone">{{ac.phone}}</label><input class="control" id="phone" aria-describedby="phone-note" type="tel" dir="ltr" readonly autocomplete="username"><p class="fine" id="phone-note">{{jo.phoneP}}</p></div>
+            <div></div>
+            <div class="field"><label for="new">{{jo.new}}</label><input class="control" id="new" aria-describedby="new-note" type="password" dir="ltr" required maxlength="128" autocomplete="new-password"><p class="fine" id="new-note">{{jo.newP}}</p></div>
+            <div class="field"><label for="again">{{jo.again}}</label><input class="control" id="again" type="password" dir="ltr" required maxlength="128" autocomplete="new-password"></div>
+          </div>
+          <label class="tick"><input type="checkbox" id="show"><span>{{ac.show}}</span></label>
+        </fieldset>
+        <section class="panel part" aria-labelledby="join-2"><h2 id="join-2"><b>2</b> {{jo.2}}</h2><dl class="facts" id="join-plan"></dl></section>
+        <section class="panel part" aria-labelledby="join-3"><h2 id="join-3"><b>3</b> {{jo.3}}</h2>
+          <p class="fine" id="join-version"></p>
+          <div class="terms" id="join-terms" tabindex="0" role="region" aria-labelledby="join-3"></div>
+          <label class="tick"><input type="checkbox" id="accept" required><span>{{jo.accept}}</span></label>
+          <p class="fine">{{jo.saved}}</p>
+          <p class="problem" role="alert" hidden></p>
+          <button type="submit" class="btn btn--go">{{jo.go}}</button>
+        </section>
+      </form>
+    </div></section>
+  </main>
+  {{>footer}}
+</body>
+</html>

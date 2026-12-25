@@ -4,11 +4,14 @@ from fastapi.responses import JSONResponse
 from starlette.exceptions import HTTPException
 
 from ..business.fps_check import UnknownName
+from ..business.problems import Problem
 from ..business.shop_pages import NotFound
 from ..business.startup import DatabaseUnavailable
 from ..config import log
 
 HTTP_CODES = {404: "not_found", 405: "method_not_allowed"}
+PROBLEMS = {"signed_out": 401, "wrong_login": 401, "blocked": 403, "not_allowed": 403, "link_invalid": 404, "phone_used": 409,
+            "terms_changed": 409, "no_terms": 409, "no_commission": 409, "nothing_changed": 409, "too_many_tries": 429}       # the others: 422
 
 
 def error_response(status, code, message, fields=None, headers=None):
@@ -22,6 +25,10 @@ def install(app):
     @app.exception_handler(UnknownName)
     async def unknown_name(_request, e):
         return error_response(422, "unknown_value", str(e))
+
+    @app.exception_handler(Problem)
+    async def problem(_request, e):
+        return error_response(PROBLEMS.get(e.code, 422), e.code, str(e))
 
     @app.exception_handler(NotFound)
     async def not_found(_request, e):

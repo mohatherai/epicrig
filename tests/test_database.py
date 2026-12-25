@@ -16,7 +16,7 @@ from connection import connect  # noqa: E402
 from load_data import add_extra_names, manifest, run_checks  # noqa: E402
 
 SHOP_TABLES = {"rules", "users", "shops", "shop_members", "shop_plans", "commission_bands", "listings", "listing_photos", "featured_periods",
-               "reservations", "consignments", "charges", "payments", "reports", "audit_log"}
+               "reservations", "consignments", "charges", "payments", "reports", "audit_log", "sessions", "invites", "terms", "agreements"}
 
 
 class DatabaseTest(unittest.TestCase):
@@ -98,12 +98,9 @@ class Shops(DatabaseTest):
     def visible(self, listing):
         return self.one("SELECT count(*) FROM shop.visible_listings WHERE listing_id = %s", listing) == 1
 
-    def test_tables_exist_and_are_empty(self):
-        self.connection.rollback()
+    def test_tables_exist(self):
         names = {r[0] for r in self.db.execute("SELECT tablename FROM pg_tables WHERE schemaname = 'shop'")}
         self.assertEqual(names, SHOP_TABLES)
-        for name in names - {"rules"}:
-            self.assertEqual(self.one(f"SELECT count(*) FROM shop.{name}"), 0, name)
         self.assertEqual(self.db.execute("SELECT late_grace_days, private_listing_limit, private_listing_days FROM shop.rules").fetchall(), [(7, 3, 30)])
 
     def test_accounts_need_a_checked_phone(self):
@@ -122,6 +119,7 @@ class Shops(DatabaseTest):
 
     def test_commission_bands_do_not_overlap(self):
         add = "INSERT INTO shop.commission_bands (min_price_iqd, max_price_iqd, commission_iqd) VALUES (%s, %s, 1)"
+        self.db.execute("UPDATE shop.commission_bands SET is_active = false")        # the owner's own amounts, only inside this test
         self.db.execute(add, (0, 100))
         self.db.execute(add, (100, None))
         self.refused(add, 50, 150)

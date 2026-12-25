@@ -14,7 +14,7 @@ from starlette.concurrency import run_in_threadpool
 from starlette.middleware.trustedhost import TrustedHostMiddleware
 
 from .business import startup
-from .presentation import errors, routes_fps, routes_games, routes_hardware, routes_shops
+from .presentation import errors, routes_accounts, routes_fps, routes_games, routes_hardware, routes_shops
 from .presentation.security import BodyLimit, RateLimit, SecurityHeaders, SlowLog
 from .presentation.static_files import GZipText, PagePolicy, Pages
 
@@ -44,6 +44,6 @@ app.add_middleware(SlowLog, limit_ms=config.SLOW_MS)
 app.add_middleware(SecurityHeaders, policy=PagePolicy(config.PAGES_FOLDER), production=config.PRODUCTION)
 
 errors.install(app)
-for routes in (routes_fps, routes_hardware, routes_games, routes_shops):
+for routes in (routes_fps, routes_hardware, routes_games, routes_shops, routes_accounts):
     app.include_router(routes.router)
 app.mount("/", Pages(directory=config.PAGES_FOLDER, html=True), name="pages")      # last, so it never hides an API address

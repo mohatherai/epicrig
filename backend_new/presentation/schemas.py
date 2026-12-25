@@ -158,3 +158,154 @@ class ListingFps(BaseModel):
     games_at_30: int | None          # games whose low end reaches 30 FPS
     games_estimated: int
     results: list[FpsResult]
+
+
+# ---- accounts, invites and the admin
+class Strict(BaseModel):
+    model_config = ConfigDict(extra="forbid")
+
+
+Phone = Annotated[str, StringConstraints(strip_whitespace=True, min_length=1, max_length=30)]
+Password = Annotated[str, StringConstraints(min_length=1, max_length=128)]           # the least length is a rule of business/passwords.py
+SecretCode = Annotated[str, StringConstraints(min_length=20, max_length=100)]
+Money = Annotated[int, Field(gt=0, le=1_000_000_000)]
+LongText = Annotated[str, StringConstraints(strip_whitespace=True, min_length=1, max_length=20_000)]
+Plan = Literal["subscription", "commission"]
+
+
+class SignIn(Strict):
+    phone: Phone
+    password: Password
+
+
+class NewPassword(Strict):
+    current: Password
+    new: Password
+
+
+class Band(BaseModel):
+    min_price_iqd: int
+    max_price_iqd: int | None        # null = every higher price
+    commission_iqd: int
+
+
+class PlanAmounts(BaseModel):
+    plan: Plan
+    monthly_fee_iqd: int | None      # only for a subscription
+    commission_bands: list[Band] | None
+
+
+class MyShop(PlanAmounts):
+    slug: str
+    name: str
+    owner_name: str
+    city: str
+    address: str | None
+    phone: str | None
+    whatsapp: str
+    status: Literal["waiting", "active", "blocked"]
+    terms_version: int
+    accepted_at: datetime
+    text_en: str
+    text_ar: str
+
+
+class Me(BaseModel):
+    name: str
+    phone: str
+    is_admin: bool
+    shop: MyShop | None
+
+
+class InviteCode(Strict):
+    code: SecretCode
+
+
+class Terms(BaseModel):
+    version: int
+    text_en: str
+    text_ar: str
+    valid_from: datetime
+
+
+class OpenInvite(PlanAmounts):
+    shop_name: str
+    whatsapp: str
+    expires_at: datetime
+    terms: Terms
+
+
+class Registration(Strict):
+    code: SecretCode
+    shop_name: Name
+    owner_name: Name
+    city: Name
+    address: Annotated[str, StringConstraints(strip_whitespace=True, min_length=1, max_length=200)] | None = None
+    password: Password
+    terms_version: int
+    language: Literal["en", "ar"]
+    accepted: Literal[True]          # the box must be ticked
+
+
+class InviteRequest(Strict):
+    shop_name: Name
+    whatsapp: Phone
+    plan: Plan
+    monthly_fee_iqd: Money | None = None
+
+
+class NewInvite(BaseModel):
+    invite_id: int
+    code: str                        # shown once: only its hash is stored
+    whatsapp: str
+    expires_at: datetime
+
+
+class InviteRow(PlanAmounts):
+    invite_id: int
+    shop_name: str
+    whatsapp: str
+    created_at: datetime
+    expires_at: datetime
+    status: Literal["open", "used", "cancelled", "expired"]
+
+
+class ShopRow(PlanAmounts):
+    shop_id: int
+    slug: str
+    name: str
+    invited_name: str                # what the admin wrote on the invite, to compare
+    owner_name: str
+    city: str
+    address: str | None
+    phone: str | None
+    whatsapp: str
+    status: Literal["waiting", "active", "blocked"]
+    created_at: datetime
+    terms_version: int
+    accepted_at: datetime
+
+
+class Overview(BaseModel):
+    shops: list[ShopRow]
+    invites: list[InviteRow]
+
+
+class BandInput(Strict):
+    max_price_iqd: Money | None      # null only in the last row
+    commission_iqd: Money
+
+
+class CommissionSettings(Strict):
+    bands: Annotated[list[BandInput], Field(min_length=1, max_length=30)]
+
+
+class TermsText(Strict):
+    text_en: LongText
+    text_ar: LongText
+
+
+class Settings(BaseModel):
+    commission_bands: list[Band]     # empty = not decided yet
+    terms: Terms | None              # null = not published yet
+    draft: TermsText | None

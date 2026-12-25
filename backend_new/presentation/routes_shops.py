@@ -1,4 +1,4 @@
-"""Shops and their devices, as a visitor sees them. Accounts, invites, reservations and money come in phase 5."""
+"""Shops and their devices, as a visitor sees them. Accounts and invites are in routes_accounts.py; reservations and money come later."""
 from typing import Annotated
 
 from fastapi import APIRouter, Path

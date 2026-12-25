@@ -204,6 +204,7 @@ class Protection(Api):
         answer = client.get("/api/v2/options")
         self.assertIn("default-src 'self'", answer.headers["content-security-policy"])
         self.assertEqual(answer.headers["x-content-type-options"], "nosniff")
+        self.assertEqual(client.get("/api/v2/account/me").headers["cache-control"], "no-store")
         self.assertEqual(client.post("/api/v2/fps", content=b"a" * 20000).status_code, 413)
         self.assertEqual(client.get("/api/v2/none").json()["error"]["code"], "not_found")
         self.assertEqual(client.post("/api/v2/fps", content=b"{", headers={"Content-Type": "application/json"}).status_code, 422)
@@ -212,7 +213,7 @@ class Protection(Api):
 class Pages(unittest.TestCase):
     """The built pages (npm run build in frontend_v2)."""
     def test_pages_and_their_files_arrive(self):
-        for name in ("", "compare.html", "games.html", "about.html"):
+        for name in ("", "compare.html", "games.html", "about.html", "login.html", "join.html", "dashboard.html", "admin.html"):
             page = client.get(f"/{name}")
             self.assertEqual(page.status_code, 200, name)
             for path in re.findall(r'(?:src|href)="((?:js|assets)/[^"]+)"', page.text):

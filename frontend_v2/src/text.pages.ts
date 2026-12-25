@@ -10,7 +10,8 @@ export const PAGES: Record<string, Pair> = {
   "t.shops": ["Market, coming soon | EpicRig", "السوق، قريباً | EpicRig"],
   "t.shop": ["Shop page template | EpicRig", "قالب صفحة المتجر | EpicRig"],
   "t.laptop": ["Laptop page template | EpicRig", "قالب صفحة اللابتوب | EpicRig"],
-  "t.dashboard": ["Shop dashboard template | EpicRig", "قالب لوحة المتجر | EpicRig"],
+  "t.dashboard": ["My shop | EpicRig", "متجري | EpicRig"],
+  "t.login": ["Sign in | EpicRig", "تسجيل الدخول | EpicRig"], "t.join": ["Join EpicRig | EpicRig", "انضم إلى EpicRig | EpicRig"], "t.admin": ["Admin | EpicRig", "الإدارة | EpicRig"],
 
   "nav.market": ["Market", "السوق"], "soon": ["Soon", "قريباً"], "nav.menu": ["Menu", "القائمة"], "nav.close": ["Close", "إغلاق"],
   "nav.motion": ["Motion", "الحركة"], "motion.full": ["Full", "كاملة"], "motion.light": ["Light", "خفيفة"],
@@ -37,7 +38,6 @@ export const PAGES: Record<string, Pair> = {
 
   "band.t": ["Your game is not here?", "لعبتك ليست هنا؟"], "band.p": ["Search the Steam games and compare what each one asks for with your laptop.", "ابحث في ألعاب Steam وقارن ما تطلبه كل لعبة بلابتوبك."],
 
-
   "about.k": ["The method", "الطريقة"], "about.h": ["Honest by design", "الصدق أولاً"], "about.p": ["We would rather say “we don’t know” than show a nice number.", "نفضّل أن نقول «لا نعرف» على أن نعرض رقماً جميلاً."],
   "limits.t": ["What the data can’t tell you", "ما لا تقوله البيانات"],
 
@@ -53,10 +53,7 @@ export const PAGES: Record<string, Pair> = {
   "mk.fps": ["What it can play", "ماذا يشغّل"], "mk.fpsp": ["This part already works. Pick a pair of parts: the estimate is real, the laptop is not for sale.", "هذا القسم يعمل الآن. اختر قطعتين: التقدير حقيقي، لكن اللابتوب ليس معروضاً للبيع."],
   "mk.code": ["Sale code", "رمز البيع"], "mk.codep": ["Show this code in the shop. The shop writes it down, so both sides know where the sale came from.", "أظهر هذا الرمز في المتجر. يسجّله المتجر ليعرف الطرفان مصدر البيع."],
   "mk.specs": ["Parts", "القطع"], "mk.screen": ["Screen", "الشاشة"], "mk.disk": ["Storage", "التخزين"], "mk.state": ["Condition", "الحالة"],
-  "mk.dash": ["Shop dashboard", "لوحة المتجر"], "mk.dashp": ["A shell only. Shops will sign in here to manage their laptops and sale codes.", "هيكل فقط. سيدخل أصحاب المتاجر هنا لإدارة لابتوباتهم ورموز البيع."],
-  "mk.d1": ["Laptops listed", "لابتوبات معروضة"], "mk.d2": ["Codes given", "رموز صادرة"], "mk.d3": ["Codes used", "رموز مستخدمة"], "mk.d4": ["WhatsApp taps", "نقرات واتساب"],
-  "mk.nav1": ["Overview", "نظرة عامة"], "mk.nav2": ["My laptops", "لابتوباتي"], "mk.nav3": ["Sale codes", "رموز البيع"], "mk.nav4": ["Settings", "الإعدادات"],
-  "mk.empty": ["No data yet", "لا توجد بيانات بعد"], "mk.emptyp": ["Laptops, codes and a log of changes will fill this table.", "ستملأ هذا الجدول اللابتوبات والرموز وسجل التغييرات."],
 
+  "foot.shops": ["Shop sign-in", "دخول المتاجر"],
   "foot.t": ["Estimates, not measurements.", "تقديرات وليست قياسات."],
 };

@@ -10,6 +10,7 @@ from starlette.datastructures import Headers, MutableHeaders
 from .errors import error_response
 
 DOCS = ("/docs", "/redoc")
+PERSONAL = ("/api/v2/account", "/api/v2/invites", "/api/v2/admin")
 
 
 class SecurityHeaders:
@@ -32,6 +33,8 @@ class SecurityHeaders:
                 headers["Cross-Origin-Opener-Policy"] = "same-origin"
                 if not scope["path"].startswith(DOCS):         # the API explorer loads its code from a CDN; off in production
                     headers["Content-Security-Policy"] = self.policy()
+                if scope["path"].startswith(PERSONAL):         # no browser or proxy may keep a copy
+                    headers["Cache-Control"] = "no-store"
                 if self.production:
                     headers["Strict-Transport-Security"] = "max-age=31536000"
             await send(message)

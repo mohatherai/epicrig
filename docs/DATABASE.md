@@ -31,6 +31,7 @@ computer, and then puts `pg_hba.conf` back. A backup stays beside it as `pg_hba.
 | `database/shop_schema.sql` | Shops, listings, reservations and money, in the schema `shop` (15 tables, empty) |
 | `database/setup_postgres.ps1` | Does all of the above setup in one go |
 | `database/load_data.py` | Creates and fills the tables from `data/import/`, after checking each file's checksum |
+| `database/account_schema.sql` | Sign-in, invites and agreements ([ACCOUNTS.md](ACCOUNTS.md)); `python -I database/load_data.py --accounts` adds them to a loaded database |
 | `database/extra_names.sql` | Approved extra names for graphics cards; `python -I database/load_data.py --names` adds them to a loaded database |
 | `database/checks.sql` | Rules that must hold; each query counts the rows that break one |
 | `database/connection.py` | Connection settings: `EPICRIG_PG_PASSWORD`, and optionally `_HOST`, `_PORT`, `_DATABASE`, `_USER` |

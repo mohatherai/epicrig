@@ -25,9 +25,9 @@ The panel is made for a phone: the first thing on it is one large field for the 
 
 ## How a shop registers
 
-Decided 2026-12-25; not built yet. A shop never needs to visit: everything happens through one link. There is no public sign-up page.
+Decided and built 2026-12-25; how to use it: [ACCOUNTS.md](ACCOUNTS.md). A shop never needs to visit: everything happens through one link. There is no public sign-up page.
 
-1. **EpicRig prepares the invite.** On `/panel/admin`: shop name, owner's WhatsApp number, and the plan with its amounts
+1. **EpicRig prepares the invite.** On `admin.html`: shop name, owner's WhatsApp number, and the plan with its amounts
    (monthly fee, or the commission bands).
 2. **EpicRig sends the link** to that WhatsApp number by hand. Reaching the owner there is also how the number is checked: no SMS.
 3. **The owner opens the link** and fills in the shop's name, owner's name, city, contacts and a password.
@@ -40,7 +40,7 @@ Decided 2026-12-25; not built yet. A shop never needs to visit: everything happe
 | Rule | Why |
 |---|---|
 | Works once; using it closes it in the same database step that makes the account | Two people cannot use one link |
-| Expires after 7 days (recommended; one number in `shop.rules`) | A forgotten link is useless later |
+| Expires after 7 days (one number in `shop.rules`) | A forgotten link is useless later |
 | A long random code; only its hash is stored | Reading the database does not give anyone a link |
 | Opening the link does not use it up; only sending the finished form does | WhatsApp opens links by itself to show a preview |
 | Made for one shop and one plan, which the form cannot change | The owner cannot pick another price |
@@ -60,7 +60,7 @@ The link reaches whoever holds the phone. "Activate" is the second check: EpicRi
   confirmed, the reward the shop gives buyers, honest listings and own photos, how either side ends it, and what data is kept.
 - A local lawyer should check the text before the first shop accepts it.
 
-### Tables this needs (when registration is built)
+### Its tables
 
 | Table | Main columns |
 |---|---|
@@ -68,7 +68,7 @@ The link reaches whoever holds the phone. "Activate" is the second check: EpicRi
 | `shop.terms` | version, full text, valid_from. Never changed; new terms are a new version |
 | `shop.agreements` | shop_id, user_id, terms version, plan and amounts as shown, accepted_at. Rows are only added |
 
-They are not in `database/shop_schema.sql` yet.
+They are in `database/account_schema.sql`, with `shop.sessions` for sign-in. Not built yet: accepting a new agreement or plan.
 
 ## Where it fits
 

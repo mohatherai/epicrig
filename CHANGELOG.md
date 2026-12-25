@@ -1,5 +1,22 @@
 # Changelog
 
+## 2026-12-25 (accounts, shop invites, the agreement, activation)
+
+First part of phase 5, only on the new site (port 8002). How to use it: [docs/ACCOUNTS.md](docs/ACCOUNTS.md).
+
+### Added
+- Sign-in, a page for each shop, and an admin page: activate or block shops, make invites, settings.
+- Invite links that work once and end after 7 days. The owner must accept the agreement; it is saved with the date and amounts.
+- Commission amounts and the agreement text are settings. Both start open: nothing was decided for you.
+- Passwords are stored only as argon2id hashes. `scripts/account.py` makes the admin account.
+- `database/account_schema.sql` (4 tables), `tests/test_accounts.py`, `argon2-cffi` in `requirements.txt`.
+
+### Changed
+- `dashboard.html` was an empty template; it is now the shop's own page. The footer has a "Shop sign-in" link.
+
+### Undo
+- `git revert` this commit, then `npm run build` in `frontend_v2`. The new tables harm nothing and may hold signed agreements: keep them.
+
 ## 2026-12-25 (four card names, a new button, no winner on low confidence)
 
 Only the new site on port 8002 changes.

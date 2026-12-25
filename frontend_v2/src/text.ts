@@ -2,7 +2,7 @@
 export type Pair = [string, string];
 
 export const TEXT: Record<string, Pair> = {
-  "toc.label": ["On this page", "في هذه الصفحة"], "mk.dashLabel": ["Shop dashboard", "لوحة المتجر"],
+  "toc.label": ["On this page", "في هذه الصفحة"],
   "motion.full": ["full", "كاملة"], "motion.light": ["light", "خفيفة"], "motion.none": ["off, as your system asks", "متوقفة كما يطلب نظامك"],"num.thin": ["The low end, and unsure: we have too little data", "الحد الأدنى، وبلا يقين: بياناتنا قليلة جداً"], "num.alt": ["{n} FPS, {what}", "{n} إطاراً، {what}"],
   "num.go": ["See the full result", "شاهد النتيجة كاملة"], "idle.t": ["30 FPS", "30 إطاراً"], "idle.p": ["The line we call playable. Yours goes here.", "الحد الذي نعدّه قابلاً للعب. رقمك يظهر هنا."],
   "game.open": ["Show the evidence", "اعرض الأدلة"], "close": ["Close", "إغلاق"],
@@ -13,7 +13,7 @@ export const TEXT: Record<string, Pair> = {
   "sec.answer": ["Your result", "نتيجتك"], "sec.games": ["Every game", "كل الألعاب"], "sec.story": ["How to read it", "كيف تقرؤها"], "sec.more": ["More games", "ألعاب أخرى"],
   "sec.result": ["Game by game", "لعبة بلعبة"],
   "sec.how": ["How it works", "كيف يعمل"], "sec.verdicts": ["Verdicts", "الأحكام"], "sec.limits": ["Limits", "الحدود"], "sec.give": ["Help us", "ساعدنا"],
-  "sec.list": ["Listings", "العروض"], "sec.detail": ["Details", "التفاصيل"], "sec.fps": ["FPS", "الإطارات"], "sec.overview": ["Overview", "نظرة عامة"],
+  "sec.list": ["Listings", "العروض"], "sec.detail": ["Details", "التفاصيل"], "sec.fps": ["FPS", "الإطارات"],
   "page.home": ["EpicRig: will your laptop run it?", "EpicRig: هل يشغّل لابتوبك اللعبة؟"],
   "page.compare": ["Compare two laptops — EpicRig", "قارن بين لابتوبين — EpicRig"],
   "page.about": ["How it works — EpicRig", "كيف يعمل — EpicRig"],

@@ -33,7 +33,7 @@ button, input, select { font: inherit; color: inherit; }
 .wrap { width: 100%; max-width: calc(var(--wide) + 2 * var(--gutter)); margin-inline: auto; padding-inline: var(--gutter); }
 .stack { display: grid; gap: var(--s2); align-content: start; justify-items: start; }
 .stack > * { max-width: 100%; }
-.stack > :is(.facts, .notes, .callout, .needs, .range, .skeleton, .panel, .tiles, header, details) { width: 100%; }
+.stack > :is(.facts, .notes, .callout, .needs, .range, .skeleton, .panel, header, details) { width: 100%; }
 .center { justify-items: center; text-align: center; }
 .lead { font-size: var(--f3); color: var(--muted); max-width: 44rem; }
 .muted { color: var(--muted); max-width: 48rem; }

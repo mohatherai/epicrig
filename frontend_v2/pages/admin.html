@@ -1,0 +1,62 @@
+<!doctype html>
+<html lang="en" dir="ltr">
+<head>
+  {{>head title=t.admin}}
+  <meta name="robots" content="noindex">
+</head>
+<body class="p-account">
+  {{>header}}
+  <main id="main" tabindex="-1">
+    <section class="section top" aria-labelledby="h1"><div class="wrap">
+      <div id="admin-message"></div>
+      <div id="admin-page" hidden>
+        <header class="head account-head"><div><p class="kicker">{{ad.k}}</p><h1 id="h1">{{ad.t}}</h1></div><button type="button" class="btn" id="sign-out"><span>{{ac.signout}}</span></button><p class="problem" id="out-problem" role="alert" hidden></p></header>
+        <nav class="chips" aria-label="{{en:ad.nav}}" data-label="ad.nav"><a class="chip" href="#a-shops">{{ad.shops}}</a><a class="chip" href="#a-invites">{{ad.invites}}</a><a class="chip" href="#a-settings">{{ad.settings}}</a><a class="chip" href="#a-account">{{ad.account}}</a></nav>
+        <section class="block" id="a-shops" data-section="ad.shops"><h2>{{ad.shops}}</h2><ul class="columns" id="shops"></ul></section>
+        <section class="block" id="a-invites" data-section="ad.invites"><h2>{{ad.invites}}</h2>
+          <div class="columns">
+            <form class="panel stack form" id="invite-form" novalidate><h3>{{ad.make}}</h3><p class="muted">{{ad.makeP}}</p>
+              <div class="field"><label for="shop">{{jo.shop}}</label><input class="control" id="shop" required maxlength="100" dir="auto" autocomplete="off"></div>
+              <div class="field"><label for="phone">{{ac.phone}}</label><input class="control" id="phone" type="tel" dir="ltr" required maxlength="30" placeholder="07701234567" autocomplete="off"></div>
+              <div class="field"><label for="plan">{{pl.plan}}</label><select class="control" id="plan"><option value="subscription" data-text="pl.subscription"></option><option value="commission" data-text="pl.commission"></option></select></div>
+              <div class="field" id="fee-field"><label for="fee">{{ad.fee}}</label><input class="control" id="fee" dir="ltr" inputmode="numeric" required maxlength="15" autocomplete="off"></div>
+              <p class="problem" role="alert" hidden></p>
+              <button type="submit" class="btn btn--go">{{ad.makeGo}}</button>
+            </form>
+            <div class="stack">
+              <div class="panel panel--hot stack" id="made" role="status" hidden><h3>{{ad.ready}}</h3><p class="fine">{{ad.once}}</p><code class="link" id="made-link" dir="ltr"></code>
+                <p class="callout callout--warn" id="made-local">{{ad.local}}</p>
+                <div class="actions"><button type="button" class="btn" id="made-copy">{{ad.copy}}</button><a class="btn" id="made-send" href="#" target="_blank" rel="noopener noreferrer">{{ad.send}}</a></div></div>
+              <ul class="stack rows" id="invites"></ul>
+            </div>
+          </div>
+        </section>
+        <section class="block" id="a-settings" data-section="ad.settings"><h2>{{ad.settings}}</h2>
+          <div class="columns">
+            <form class="panel stack form" id="commission-form" novalidate><h3>{{ad.comT}}</h3><p class="muted">{{ad.comP}}</p>
+              <p class="callout callout--warn" id="commission-none">{{ad.comNone}}</p>
+              <ul class="stack rows" id="bands"></ul>
+              <button type="button" class="btn" id="band-add">{{ad.add}}</button>
+              <p class="problem" role="alert" hidden></p>
+              <button type="submit" class="btn btn--main">{{ad.save}}</button>
+            </form>
+            <form class="panel stack form" id="terms-form" novalidate><h3>{{ad.termsT}}</h3><p class="muted">{{ad.termsP}}</p>
+              <p id="terms-state"></p>
+              <div class="field"><label for="terms-en">{{ad.en}}</label><textarea class="control" id="terms-en" lang="en" dir="ltr" rows="9" required maxlength="20000"></textarea></div>
+              <div class="field"><label for="terms-ar">{{ad.ar}}</label><textarea class="control" id="terms-ar" lang="ar" dir="rtl" rows="9" required maxlength="20000"></textarea></div>
+              <p class="problem" role="alert" hidden></p>
+              <button type="submit" class="btn btn--main">{{ad.publish}}</button>
+            </form>
+          </div>
+        </section>
+        <section class="block" id="a-account" data-section="ad.account"><h2>{{ad.account}}</h2>
+          <details class="panel"><summary>{{sh.change}}</summary>
+            {{>password}}
+          </details>
+        </section>
+      </div>
+    </div></section>
+  </main>
+  {{>footer}}
+</body>
+</html>

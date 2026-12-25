@@ -2,15 +2,25 @@
 <html lang="en" dir="ltr">
 <head>
   {{>head title=t.dashboard}}
+  <meta name="robots" content="noindex">
 </head>
-<body class="p-dash">
+<body class="p-account">
   {{>header}}
   <main id="main" tabindex="-1">
-    <section class="section top" id="overview" data-section="sec.overview" aria-labelledby="h1"><div class="wrap split dash">
-      <nav class="dash__nav" aria-label="{{en:mk.dash}}" data-label="mk.dashLabel"><ul><li><span aria-current="true">{{mk.nav1}}</span></li><li><span>{{mk.nav2}}</span></li><li><span>{{mk.nav3}}</span></li><li><span>{{mk.nav4}}</span></li></ul></nav>
-      <div class="stack"><header class="head"><p class="stamp">{{mk.preview}}</p><h1 id="h1">{{mk.dash}}</h1><p class="muted">{{mk.dashp}}</p></header>
-        <dl class="tiles"><div class="panel"><dt>{{mk.d1}}</dt><dd>–</dd></div><div class="panel"><dt>{{mk.d2}}</dt><dd>–</dd></div><div class="panel"><dt>{{mk.d3}}</dt><dd>–</dd></div><div class="panel"><dt>{{mk.d4}}</dt><dd>–</dd></div></dl>
-        <div class="panel empty"><h2>{{mk.empty}}</h2><p class="muted">{{mk.emptyp}}</p></div></div>
+    <section class="section top" aria-labelledby="h1"><div class="wrap medium">
+      <div id="shop-message"></div>
+      <div id="shop-page" class="stack" hidden>
+        <header class="head account-head"><div><p class="kicker">{{sh.t}}</p><h1 id="h1"></h1></div><button type="button" class="btn" id="sign-out"><span>{{ac.signout}}</span></button><p class="problem" id="out-problem" role="alert" hidden></p></header>
+        <div class="panel panel--hot stack"><div id="shop-status"></div><p id="shop-status-text"></p></div>
+        <div class="columns">
+          <section class="panel stack"><h2>{{sh.details}}</h2><dl class="facts" id="shop-details"></dl></section>
+          <section class="panel stack"><h2>{{sh.agreement}}</h2><dl class="facts" id="shop-plan"></dl>
+            <details><summary>{{sh.read}}</summary><p class="fine" id="shop-version"></p><div class="terms" id="shop-terms" tabindex="0" role="region" aria-label="{{en:jo.3}}" data-label="jo.3"></div></details></section>
+        </div>
+        <details class="panel"><summary>{{sh.change}}</summary>
+          {{>password}}
+        </details>
+      </div>
     </div></section>
   </main>
   {{>footer}}
