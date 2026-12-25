@@ -7,6 +7,7 @@ joblib==1.5.3
 fastapi==0.139.2
 uvicorn==0.51.0
 pyodbc==5.5.0
+psycopg[binary]==3.3.11    # PostgreSQL, the new database (docs/DATABASE.md)
 python-dotenv==1.2.2
 matplotlib==3.10.8          # PSO files and notebooks only
 # Pulled in by the packages above; older versions have known security problems (osv.dev, 2026-12-23).

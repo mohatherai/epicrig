@@ -1,5 +1,15 @@
 # Changelog
 
+## 2026-12-25 (PostgreSQL database)
+
+The site does not use it yet, so nothing changes for visitors.
+
+### Added
+- `database/`: 10 tables for hardware, games, store requirements and all 83,325 FPS rows, and 15 empty tables for shops. How to create it: [docs/DATABASE.md](docs/DATABASE.md).
+- `tests/test_database.py`, and the package `psycopg`.
+
+The older 71,964 FPS rows are not in it. They stay in the old database, its backup and the exported files.
+
 ## 2026-12-25 (best settings removed)
 
 The state before this is the git tag `restore-point-before-restructure`.

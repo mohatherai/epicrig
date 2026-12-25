@@ -44,3 +44,6 @@ models/full/
 
 # your original raw data (33 MB): kept on this computer and in C:\EpicRig_archive, never in git
 new_data/
+
+# tables exported once from SQL Server, loaded into PostgreSQL by database/load_data.py. They contain PassMark scores (do not publish)
+data/import/

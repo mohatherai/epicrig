@@ -11,6 +11,7 @@ Estimates game FPS on cheap laptops. Estimates only.
 | `frontend_v2/` | The proposed new site, on its own port: `python -I scripts/serve_v2.py`. Switch with `EPICRIG_FRONTEND` ([how](frontend_v2/README.md)) |
 | `src/` | `features.py`, `features_v2.py`: shared by the server, training scripts and notebooks |
 | `models/` | Saved models and small lists. Do not edit |
+| `database/` | The new PostgreSQL database, not used by the site yet ([how to create it](docs/DATABASE.md)) |
 | `sql/`, `scripts/` | Database definition and checks; loading, training and testing |
 | `tests/` | Quick tests without database or server |
 | `data/` | Raw (never edited), cleaned and own measurements |
