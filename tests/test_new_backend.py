@@ -213,7 +213,7 @@ class Protection(Api):
 class Pages(unittest.TestCase):
     """The built pages (npm run build in frontend_v2)."""
     def test_pages_and_their_files_arrive(self):
-        for name in ("", "compare.html", "games.html", "about.html", "login.html", "join.html", "dashboard.html", "admin.html", "shops.html", "shop.html", "laptop.html"):
+        for name in ("", "compare.html", "games.html", "about.html", "login.html", "join.html", "dashboard.html", "admin.html", "shops.html", "shop.html", "laptop.html", "reservation.html", "sales.html"):
             page = client.get(f"/{name}")
             self.assertEqual(page.status_code, 200, name)
             for path in re.findall(r'(?:src|href)="((?:js|assets)/[^"]+)"', page.text):

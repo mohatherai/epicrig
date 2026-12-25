@@ -18,7 +18,7 @@ export const MARKET: Record<string, Pair> = {
   "mk.photo": ["{name}, photo {n}", "{name}، صورة {n}"], "mk.photos": ["Photos", "الصور"],
 
   "la.t": ["My laptops", "لابتوباتي"], "la.none": ["No laptop yet.", "لا يوجد لابتوب بعد."], "la.add": ["Add a laptop", "أضف لابتوباً"], "la.edit": ["Edit", "عدّل"], "la.editT": ["Edit the laptop", "عدّل اللابتوب"],
-  "la.show": ["Show", "أظهر"], "la.hide": ["Hide", "أخفِ"], "la.visible": ["Visible", "ظاهر"], "la.hidden": ["Hidden", "مخفي"], "la.see": ["See its page", "شاهد صفحته"], "la.seeShop": ["See my public page", "شاهد صفحتي العامة"],
+  "la.show": ["Show", "أظهر"], "la.hide": ["Hide", "أخفِ"], "la.visible": ["Visible", "ظاهر"], "la.hidden": ["Hidden", "مخفي"], "la.sold": ["Sold", "مُباع"], "la.again": ["I have another one", "لدي واحد آخر"], "la.see": ["See its page", "شاهد صفحته"], "la.seeShop": ["See my public page", "شاهد صفحتي العامة"],
   "la.shown": ["Visitors see it now.", "يراه الزوار الآن."], "la.gone": ["Hidden from visitors.", "أُخفي عن الزوار."], "la.saved": ["Laptop saved.", "حُفظ اللابتوب."],
   "la.title": ["Name", "الاسم"], "la.price": ["Price (IQD)", "السعر (دينار)"], "la.disk": ["Storage (GB)", "التخزين (GB)"], "la.diskType": ["Storage type", "نوع التخزين"], "la.inches": ["Screen size (inches)", "حجم الشاشة (بوصة)"],
   "la.pixels": ["Screen resolution", "دقة الشاشة"], "la.hz": ["Refresh rate (Hz)", "معدل التحديث (Hz)"], "la.warranty": ["Warranty (months)", "الضمان (أشهر)"], "la.ram": ["RAM (GB)", "الذاكرة RAM (GB)"], "la.words": ["Description", "الوصف"], "la.unset": ["Not said", "غير محدد"],
@@ -28,5 +28,20 @@ export const MARKET: Record<string, Pair> = {
   "la.live": ["Show it to visitors", "أظهره للزوار"], "la.save": ["Save the laptop", "احفظ اللابتوب"], "la.close": ["Close", "أغلق"],
   "la.badNumber": ["One number is missing or not possible. Look at the marked field.", "رقم ناقص أو غير ممكن. راجع الحقل المحدد."], "la.badPixels": ["Write the resolution like 1920x1080.", "اكتب الدقة مثل 1920x1080."],
   "la.badKind": ["Only JPEG, PNG or WebP photos.", "صور JPEG أو PNG أو WebP فقط."], "la.badSize": ["A photo can have at most 5 MB.", "حجم الصورة 5 MB كحد أقصى."], "la.badCount": ["At most 8 photos for one laptop.", "8 صور كحد أقصى للابتوب."],
+
+  "rv.t": ["Reserve with a code", "احجز برمز"],
+  "rv.p": ["You get a code to show in the shop. You pay there, not here.", "تحصل على رمز تُظهره في المتجر. الدفع هناك وليس هنا."],
+  "rv.phone": ["Your WhatsApp number", "رقم واتساب الخاص بك"], "rv.privacy": ["Only the shop and EpicRig see it. We remove it after 90 days.", "يراه المتجر وEpicRig فقط. نحذفه بعد 90 يوماً."],
+  "rv.go": ["Get my code", "احصل على الرمز"], "rv.mine": ["Open my reservation", "افتح حجزي"],
+  "rv.k": ["Your reservation", "حجزك"], "rv.h": ["Show this code in the shop", "أظهر هذا الرمز في المتجر"], "rv.laptop": ["Laptop", "اللابتوب"], "rv.until": ["Valid until", "صالح حتى"], "rv.reserved": ["Reserved on", "تاريخ الحجز"],
+  "rv.where": ["Address", "العنوان"], "rv.keep": ["Keep this page: its link is your only way back to the code.", "احتفظ بهذه الصفحة: رابطها هو طريقك الوحيد للعودة إلى الرمز."], "rv.copy": ["Copy the link", "انسخ الرابط"],
+  "rv.wa": ["Send the code on WhatsApp", "أرسل الرمز عبر واتساب"], "rv.message": ["Hello, I reserved this laptop on EpicRig: {name}, {price}. My code is {code}. Can you keep it for me?", "مرحباً، حجزت هذا اللابتوب عبر EpicRig: {name}، {price}. رمزي هو {code}. هل يمكنكم الاحتفاظ به لي؟"],
+  "rv.bad": ["This reservation was not found", "لم يُعثر على هذا الحجز"], "rv.badP": ["Open the full link you got when you reserved.", "افتح الرابط الكامل الذي حصلت عليه عند الحجز."],
+  "rv.bought": ["I bought it", "اشتريته"], "rv.notBought": ["I did not buy it", "لم أشتره"], "rv.cancel": ["Cancel my reservation", "ألغِ حجزي"], "rv.thanks": ["Thank you. Your answer is saved.", "شكراً لك. حُفظ جوابك."],
+  "rv.open": ["Open", "مفتوح"], "rv.wait_buyer": ["Waiting for the buyer", "بانتظار المشتري"], "rv.wait_shop": ["Waiting for the shop", "بانتظار المتجر"], "rv.sold": ["Sold", "تم البيع"], "rv.not_sold": ["Not sold", "لم يُبع"], "rv.dispute": ["EpicRig decides", "القرار لـ EpicRig"], "rv.cancelled": ["Cancelled", "ملغى"], "rv.expired": ["Expired", "منتهي"],
+  "rv.b.open": ["Bought it? Press “I bought it” after you paid in the shop.", "اشتريته؟ اضغط «اشتريته» بعد أن تدفع في المتجر."], "rv.b.wait_buyer": ["The shop says you bought this laptop. Is that right?", "يقول المتجر إنك اشتريت هذا اللابتوب. هل هذا صحيح؟"],
+  "rv.b.wait_shop": ["Thank you. Now the shop confirms it too.", "شكراً لك. الآن يؤكد المتجر أيضاً."], "rv.b.sold": ["You and the shop confirmed the sale. Enjoy your laptop.", "أكدت أنت والمتجر عملية البيع. نتمنى لك تجربة ممتعة."],
+  "rv.b.not_sold": ["This is closed as not sold. If you did buy the laptop, tell us.", "أُغلق هذا الحجز بلا بيع. إن كنت قد اشتريت اللابتوب فأخبرنا."], "rv.b.dispute": ["EpicRig checks this sale. You need to do nothing.", "يراجع EpicRig عملية البيع هذه. لا يلزمك فعل شيء."],
+  "rv.b.cancelled": ["This code is no longer valid. You cancelled it, or the laptop was sold.", "لم يعد هذا الرمز صالحاً. ألغيته أنت أو بيع اللابتوب."], "rv.b.expired": ["The days are over. You can reserve again if the laptop is still there.", "انتهت المدة. يمكنك الحجز من جديد إذا كان اللابتوب ما زال متوفراً."],
 };
 Object.assign(TEXT, MARKET);

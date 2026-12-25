@@ -15,6 +15,10 @@
           <aside class="panel stack">
             <p class="fine">{{mk.price}}</p><div class="game__line" id="mk-price"></div><p class="fine" id="mk-updated"></p>
             <div class="stack buy"><h2>{{mk.strength}}</h2><div id="mk-strength" role="status"></div></div>
+            <form class="stack form buy" id="rv-form" novalidate><h2>{{rv.t}}</h2><p class="fine">{{rv.p}}</p>
+              <div class="field"><label for="rv-phone">{{rv.phone}}</label><input class="control" id="rv-phone" type="tel" dir="ltr" required maxlength="30" placeholder="07701234567" autocomplete="tel" aria-describedby="rv-privacy"><p class="fine" id="rv-privacy">{{rv.privacy}}</p></div>
+              <p class="problem" role="alert" hidden></p><button type="submit" class="btn btn--main">{{rv.go}}</button></form>
+            <div class="buy" id="rv-mine" hidden><a class="btn btn--main">{{rv.mine}}</a></div>
             <div class="stack buy"><p id="mk-seller"></p><div id="mk-contact"></div><p class="fine">{{mk.pay}}</p></div>
           </aside>
         </div>

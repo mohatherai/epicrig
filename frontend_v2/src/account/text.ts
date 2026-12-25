@@ -61,6 +61,20 @@ export const ACCOUNT: Record<string, Pair> = {
   "ad.termsT": ["The agreement", "الاتفاق"], "ad.termsP": ["Shops read and accept this text. Publishing makes a new version; shops that accepted an old one keep it.", "تقرأ المتاجر هذا النص وتوافق عليه. النشر ينشئ نسخة جديدة؛ ومن وافق على نسخة قديمة يبقى عليها."],
   "ad.draft": ["Draft, not published. A local lawyer should read it.", "مسودة غير منشورة. ينبغي أن يقرأها محامٍ محلي."], "ad.inForce": ["Version {n} is in force since {date}.", "النسخة {n} سارية منذ {date}."],
   "ad.en": ["English text", "النص الإنجليزي"], "ad.ar": ["Arabic text", "النص العربي"], "ad.publish": ["Publish", "انشر"], "ad.published": ["Agreement published.", "نُشر الاتفاق."],
+
+  "rs.t": ["Reservations", "الحجوزات"], "rs.p": ["The buyer shows you a code. Type it here after they paid you.", "يُظهر لك المشتري رمزاً. اكتبه هنا بعد أن يدفع لك."], "rs.code": ["The buyer’s code", "رمز المشتري"], "rs.go": ["Confirm the sale", "أكّد البيع"],
+  "rs.confirmed": ["Sale saved. The buyer can confirm it too.", "حُفظ البيع. يمكن للمشتري أن يؤكده أيضاً."], "rs.none": ["No reservation yet.", "لا توجد حجوزات بعد."], "rs.not": ["Not sold", "لم يُبع"], "rs.closed": ["Reservation closed.", "أُغلق الحجز."],
+  "rs.write": ["WhatsApp the buyer", "راسل المشتري عبر واتساب"], "rs.check": ["Is it a real buyer? The code should come from this number.", "هل المشتري حقيقي؟ ينبغي أن يأتي الرمز من هذا الرقم."], "rs.until": ["Until {date}", "حتى {date}"], "rs.commission": ["Commission: {n} IQD", "العمولة: {n} دينار"],
+  "rs.money": ["Commission from confirmed sales: {all} IQD. Paid: {paid} IQD. You owe EpicRig: {owed} IQD.", "عمولة المبيعات المؤكدة: {all} دينار. المدفوع: {paid} دينار. المستحق لـ EpicRig: {owed} دينار."],
+
+  "sa.t": ["Sales and money", "المبيعات والمال"], "sa.p": ["Money is paid outside the site. Here you only write down what you received.", "يُدفع المال خارج الموقع. هنا تسجّل فقط ما استلمته."], "sa.back": ["Shops and settings", "المتاجر والإعدادات"], "sa.nav": ["Sections", "الأقسام"],
+  "sa.open": ["Open reservations", "حجوزات مفتوحة"], "sa.sales": ["Sales", "المبيعات"], "sa.charged": ["Commission in all", "مجموع العمولة"], "sa.paid": ["Paid", "المدفوع"], "sa.owed": ["Still owed", "المتبقي"],
+  "sa.decide": ["You decide", "القرار لك"], "sa.decideP": ["The two sides differ, or one stayed silent until the last day.", "اختلف الطرفان، أو بقي أحدهما صامتاً حتى آخر يوم."],
+  "sa.money": ["Money by shop", "المال حسب المتجر"], "sa.noShops": ["No shop with a commission plan yet.", "لا يوجد متجر بخطة عمولة بعد."], "sa.list": ["Reservations", "الحجوزات"], "sa.all": ["All", "الكل"], "sa.show": ["Show", "اعرض"], "sa.nothing": ["Nothing here.", "لا شيء هنا."],
+  "sa.shopSays": ["Shop", "المتجر"], "sa.buyerSays": ["Buyer", "المشتري"], "sa.sold": ["sold", "بيع"], "sa.not_sold": ["not sold", "لم يُبع"], "sa.bought": ["bought", "اشترى"], "sa.not_bought": ["not bought", "لم يشترِ"], "sa.silent": ["no answer yet", "لا جواب بعد"], "sa.byYou": ["You decided this.", "أنت من قرّر هذا."],
+  "sa.count": ["Count as sold", "احسبها بيعاً"], "sa.no": ["Not a sale", "ليست بيعاً"], "sa.undoSale": ["Cancel this sale", "ألغِ هذا البيع"], "sa.decided": ["Decision saved.", "حُفظ القرار."],
+  "sa.record": ["Write down a payment", "سجّل دفعة"], "sa.amount": ["Amount (IQD)", "المبلغ (دينار)"], "sa.how": ["How", "الطريقة"], "sa.cash": ["Cash", "نقداً"], "sa.transfer": ["Transfer", "تحويل"], "sa.other": ["Other", "أخرى"], "sa.day": ["Received on", "تاريخ الاستلام"], "sa.receipt": ["Receipt number", "رقم الوصل"], "sa.save": ["Save the payment", "احفظ الدفعة"], "sa.saved": ["Payment saved.", "حُفظت الدفعة."],
+  "sa.payments": ["Payments", "الدفعات"], "sa.noPayments": ["No payment yet.", "لا توجد دفعات بعد."], "sa.undo": ["Take back", "تراجع"], "sa.undone": ["Taken back", "تم التراجع"], "sa.isUndo": ["Correction", "تصحيح"], "sa.undoDone": ["Payment taken back.", "تم التراجع عن الدفعة."], "sa.oldest": ["The oldest sales are paid first.", "تُسدَّد أقدم المبيعات أولاً."],
 };
 
 // Every "no" of the server (backend_new/business/problems.py).
@@ -85,6 +99,15 @@ export const PROBLEMS: Pair[] = [
   ["This file is not a photo we can use. Send a JPEG, PNG or WebP.", "هذا الملف ليس صورة يمكننا استخدامها. أرسل JPEG أو PNG أو WebP."],
   ["A photo can have at most 5 MB and 25 megapixels.", "حجم الصورة 5 MB و25 ميغابكسل كحد أقصى."],
   ["A laptop can have at most 8 photos.", "8 صور كحد أقصى للابتوب."],
+  ["A shop cannot reserve its own laptop.", "لا يستطيع المتجر حجز لابتوبه."],
+  ["The price has changed. Load the page again.", "تغيّر السعر. حمّل الصفحة من جديد."],
+  ["This number already has an open code for this laptop.", "لهذا الرقم رمز مفتوح لهذا اللابتوب."],
+  ["Too many reservations. Use the codes you have, or try again tomorrow.", "حجوزات كثيرة. استخدم الرموز التي لديك أو حاول غداً."],
+  ["No open reservation of your shop has this code.", "لا يوجد حجز مفتوح في متجرك بهذا الرمز."],
+  ["This reservation was not found.", "لم يُعثر على هذا الحجز."],
+  ["This reservation is already closed. Load the page again.", "هذا الحجز مغلق. حمّل الصفحة من جديد."],
+  ["This is more than the shop owes.", "هذا أكثر مما على المتجر."],
+  ["The date cannot be in the future.", "لا يمكن أن يكون التاريخ في المستقبل."],
   ["Nothing was changed. Load the page again.", "لم يتغيّر شيء. حمّل الصفحة من جديد."],
 ];
 Object.assign(TEXT, ACCOUNT);

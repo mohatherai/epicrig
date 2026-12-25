@@ -42,14 +42,14 @@ export function mountLaptops(open: boolean): void {
     drawList();
   };
   function row(laptop: OwnLaptop): HTMLElement {
-    const item = el("li", "panel own"), text = el("div", "stack"), marks = el("div", "actions"), buttons = el("div", "actions"), problem = el("p", "problem"), visible = laptop.status === "active";
+    const item = el("li", "panel own"), text = el("div", "stack"), marks = el("div", "actions"), buttons = el("div", "actions"), problem = el("p", "problem"), visible = laptop.status === "active", sold = laptop.status === "sold";
     problem.setAttribute("role", "alert");
     problem.hidden = true;
-    marks.append(visible ? badge(t("la.visible"), "best") : label(t("la.hidden")), conditionBadge(laptop.condition));
+    marks.append(visible ? badge(t("la.visible"), "best") : label(t(sold ? "la.sold" : "la.hidden")), conditionBadge(laptop.condition));
     text.append(marks, named("h3", laptop.title), ltr(price(laptop.price_iqd), "strong", "own__price"), ltr(`${laptop.gpu_name} · ${laptop.cpu_name} · ${laptop.ram_gb} GB`, "span", "fine"));
     if (!laptop.has_estimate) text.append(el("p", "fine", t("mk.noEstimate")));
     if (open) {
-      const change: HTMLButtonElement = button(visible ? "la.hide" : "la.show", () => void attempt(change, problem, async () => {
+      const change: HTMLButtonElement = button(visible ? "la.hide" : sold ? "la.again" : "la.show", () => void attempt(change, problem, async () => {
         put(await showLaptop(laptop.listing_id, !visible));
         notify("good", t(visible ? "la.gone" : "la.shown"));
       }));
@@ -136,7 +136,7 @@ export function mountLaptops(open: boolean): void {
       waiting.shift();
       drawPhotos();
     }
-    if (live !== (editing.status === "active")) put(await showLaptop(editing.listing_id, live));
+    if (editing.status !== "sold" && live !== (editing.status === "active")) put(await showLaptop(editing.listing_id, live));
     close();
     notify("good", t("la.saved"));
     list.scrollIntoView({ block: "nearest" });

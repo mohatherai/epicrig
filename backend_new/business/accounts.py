@@ -14,6 +14,7 @@ SESSION_HOURS = 12
 class Tries:
     """Counts wrong tries. Kept in this process, like the limit on requests; a restart forgets them."""
     WINDOW = 15 * 60
+    PROBLEM = "too_many_tries"
     MAX_KEYS = 10_000
 
     def __init__(self, clock=time.monotonic):
@@ -26,7 +27,7 @@ class Tries:
             for key, limit in limits:
                 times = [t for t in self.wrong.get(key, ()) if now - t < self.WINDOW]
                 if len(times) >= limit:
-                    raise Problem("too_many_tries")
+                    raise Problem(self.PROBLEM)
 
     def failed(self, *keys):
         now = self.clock()

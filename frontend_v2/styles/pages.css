@@ -225,3 +225,9 @@ details.panel form { margin-top: var(--s2); max-width: 30rem; }
 .hint[data-tone="warn"] { color: var(--warn); } .ending { display: block; width: 100%; } .ending > p { margin-top: 0.75rem; } .ending > .btn { margin-top: var(--s2); } #shop-ending:empty { display: none; }
 @media (max-width: 40rem) { .own { grid-template-columns: minmax(0, 1fr); } }
 :is(.own, .product) .cover--laptop { background-size: 74% 3px, 48% 40%, 52% 48%, auto; } #mk-at:not(:empty) { margin-bottom: var(--s2); }
+
+/* ==== Reservations, sales and money ==== */
+.code { font: 700 clamp(2.5rem, 1.5rem + 5vw, 4.5rem)/1.1 var(--hud); letter-spacing: 0.04em; white-space: nowrap; } .code--off { opacity: 0.45; text-decoration: line-through; }
+.codebox { display: grid; grid-template-columns: minmax(0, 22rem) auto; gap: 0.75rem var(--s2); align-items: end; justify-content: start; } .codebox > p { grid-column: 1 / -1; } .codebox .control { font: 700 var(--f3)/1 var(--hud); text-transform: uppercase; }
+.tally { grid-template-columns: repeat(auto-fit, minmax(min(100%, 13rem), 1fr)); margin-block: var(--s3) 0; min-height: 0; } .tally strong { font-size: var(--f4); white-space: nowrap; } .tally__pick { max-width: 18rem; margin-bottom: var(--s3); } .block > h2 + .muted { margin-block: calc(-1 * var(--s2)) var(--s3); }
+@media (max-width: 40rem) { .codebox { grid-template-columns: minmax(0, 1fr); } .tally { grid-template-columns: repeat(2, minmax(0, 1fr)); } .tally strong { font-size: var(--f3); } }

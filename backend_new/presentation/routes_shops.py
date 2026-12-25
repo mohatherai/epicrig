@@ -1,4 +1,4 @@
-"""Shops and their devices, as a visitor sees them. Accounts and invites are in routes_accounts.py; reservations and money come later."""
+"""Shops and their devices, as a visitor sees them. Accounts are in routes_accounts.py, reservations in routes_reservations.py."""
 from typing import Annotated
 
 from fastapi import APIRouter, Path

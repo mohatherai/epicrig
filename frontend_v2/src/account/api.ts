@@ -1,5 +1,6 @@
 // The account part of the API (docs/ACCOUNTS.md). The browser holds the sign-in as a cookie that no script can read.
 import { API, ApiError, post, request } from "../api.js";
+import type { Reserved } from "../market/api.js";
 import "./text.js";
 import "../market/text.js";
 
@@ -61,6 +62,24 @@ export const block = (id: number): Promise<void> => send(`/admin/shops/${id}/blo
 export const settings = (): Promise<Settings> => get("/admin/settings");
 export const saveCommission = (bands: { max_price_iqd: number | null; commission_iqd: number }[]): Promise<Settings> => send("/admin/settings/commission", { bands });
 export const publishTerms = (text_en: string, text_ar: string): Promise<Settings> => send("/admin/settings/terms", { text_en, text_ar });
+
+// ---- reservations, sales and money (docs/RESERVATIONS.md)
+export interface Balance { charged_iqd: number; paid_iqd: number; owed_iqd: number }
+export interface ShopReservation extends Reserved { reservation_id: number; buyer_phone: string | null; commission_iqd: number }
+export interface ShopReservations extends Balance { plan: PlanAmounts["plan"]; reservations: ShopReservation[] }
+export interface AdminReservation extends ShopReservation {
+  code: string; shop_name: string; shop_answer: "sold" | "not_sold" | null; buyer_answer: "bought" | "not_bought" | null; settled: boolean; needs_decision: boolean;
+}
+export interface ShopBalance extends Balance { shop_id: number; name: string; whatsapp: string; plan: PlanAmounts["plan"]; open: number; sales: number }
+export interface Payment { payment_id: number; shop_name: string; code: string | null; amount_iqd: number; method: "cash" | "transfer" | "other"; received_on: string; receipt_no: string | null; is_undo: boolean; undone: boolean }
+export interface Sales { totals: Balance & { open: number; sales: number }; shops: ShopBalance[]; reservations: AdminReservation[]; payments: Payment[] }
+export const reservations = (): Promise<ShopReservations> => get("/account/reservations");
+export const confirmSale = (code: string): Promise<ShopReservations> => send("/account/reservations/sold", { code });
+export const notSold = (id: number): Promise<ShopReservations> => send(`/account/reservations/${id}/not-sold`);
+export const sales = (): Promise<Sales> => get("/admin/sales");
+export const settle = (id: number, sold: boolean): Promise<Sales> => send(`/admin/reservations/${id}/settle`, { sold });
+export const recordPayment = (shop: number, form: { amount_iqd: number; method: string; received_on: string; receipt_no?: string }): Promise<Sales> => send(`/admin/shops/${shop}/payments`, form);
+export const undoPayment = (id: number): Promise<Sales> => send(`/admin/payments/${id}/undo`);
 
 /** Not signed in, or the 12 hours are over. */
 export const isSignedOut = (err: unknown): boolean => err instanceof ApiError && err.code === "signed_out";

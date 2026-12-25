@@ -3,6 +3,7 @@ import { endAgreement, isSignedOut, me, signOut, type Me } from "../account/api.
 import { endingForm, endingNotice, stateOf, stateTone } from "../account/ending.js";
 import { attempt, mountPassword } from "../account/form.js";
 import { mountLaptops } from "../account/laptops.js";
+import { mountReservations } from "../account/reservations.js";
 import { date, planRows, row, termsText } from "../account/parts.js";
 import { userMessage } from "../api.js";
 import { badge } from "../components/badge.js";
@@ -45,7 +46,7 @@ async function load(): Promise<void> {
     const first = page.hidden;
     page.hidden = false;
     draw();
-    if (first) mountLaptops(stateOf(who.shop) === "active");
+    if (first) { mountLaptops(stateOf(who.shop) === "active"); mountReservations(); }
   } catch (err) {
     if (isSignedOut(err)) location.replace("login.html");
     else message.replaceChildren(failure(userMessage(err), () => void load()));

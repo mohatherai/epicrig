@@ -88,6 +88,15 @@ export function mountPassword(): void {
   });
 }
 
+/** A button with its own line for a problem; both go into `box`. */
+export function pressing(box: HTMLElement, key: string, act: () => Promise<void>, main = false): void {
+  const problem = el("p", "problem");
+  problem.setAttribute("role", "alert");
+  problem.hidden = true;
+  const press: HTMLButtonElement = button(key, () => void attempt(press, problem, act), main);
+  box.append(press, problem);
+}
+
 export const button = (key: string, act: () => void, main = false): HTMLButtonElement => {
   const node = el("button", main ? "btn btn--main" : "btn");
   node.type = "button";

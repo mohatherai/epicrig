@@ -1,5 +1,24 @@
 # Changelog
 
+## 2026-12-25 (reservation codes, sales, commission)
+
+Third part of phase 5, only on the new site (port 8002). How it works: [docs/RESERVATIONS.md](docs/RESERVATIONS.md).
+
+### Added
+- A buyer reserves a laptop and gets a code and a private link, without an account.
+- The shop confirms the sale with the buyer's code; the buyer confirms on the private link. Both together make a sale.
+- For commission shops each sale is written down as money owed, from the price bands the shop accepted.
+- Admin page "Sales and money": reservations, sales, owed, paid, cases to decide, payments with "Take back".
+- Limits against fake and repeated reservations; buyers' numbers are removed after 90 days.
+- `database/reservation_schema.sql` (three settings, one view), `tests/test_reservations.py`.
+
+### Changed
+- "Ask on WhatsApp" on a laptop's page is now the second button; "Get my code" is the main one.
+- A sold laptop shows "Sold" in the shop's list; "I have another one" puts it on sale again.
+
+### Undo
+- `git revert` this commit, then `npm run build` in `frontend_v2`. Keep the new columns and the view; they harm nothing.
+
 ## 2026-12-25 (Market is open, newer Pillow)
 
 ### Changed

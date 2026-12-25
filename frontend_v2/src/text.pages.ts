@@ -8,10 +8,12 @@ export const PAGES: Record<string, Pair> = {
   "t.about": ["How it works and what the data can’t tell | EpicRig", "كيف يعمل، وما لا تقوله البيانات | EpicRig"],
   "t.guide": ["How to measure FPS | EpicRig", "كيف تقيس الإطارات | EpicRig"],
   "t.shops": ["Market | EpicRig", "السوق | EpicRig"],
-  "t.shop": ["Shop page template | EpicRig", "قالب صفحة المتجر | EpicRig"],
-  "t.laptop": ["Laptop page template | EpicRig", "قالب صفحة اللابتوب | EpicRig"],
+  "t.shop": ["Shop | EpicRig", "متجر | EpicRig"],
+  "t.laptop": ["Laptop | EpicRig", "لابتوب | EpicRig"],
   "t.dashboard": ["My shop | EpicRig", "متجري | EpicRig"],
   "t.login": ["Sign in | EpicRig", "تسجيل الدخول | EpicRig"], "t.join": ["Join EpicRig | EpicRig", "انضم إلى EpicRig | EpicRig"], "t.admin": ["Admin | EpicRig", "الإدارة | EpicRig"],
+
+  "t.reservation": ["Your reservation | EpicRig", "حجزك | EpicRig"], "t.sales": ["Sales and money | EpicRig", "المبيعات والمال | EpicRig"],
 
   "nav.market": ["Market", "السوق"], "nav.menu": ["Menu", "القائمة"], "nav.close": ["Close", "إغلاق"],
   "nav.motion": ["Motion", "الحركة"], "motion.full": ["Full", "كاملة"], "motion.light": ["Light", "خفيفة"],

@@ -11,7 +11,8 @@ from ..config import log
 
 HTTP_CODES = {404: "not_found", 405: "method_not_allowed"}
 PROBLEMS = {"signed_out": 401, "wrong_login": 401, "blocked": 403, "not_allowed": 403, "shop_closed": 403, "not_yours": 404, "link_invalid": 404, "phone_used": 409,
-            "terms_changed": 409, "no_terms": 409, "no_commission": 409, "nothing_changed": 409, "photo_count": 409, "photo_size": 413, "too_many_tries": 429}       # the others: 422
+            "terms_changed": 409, "no_terms": 409, "no_commission": 409, "nothing_changed": 409, "photo_count": 409, "price_changed": 409, "already_reserved": 409, "answered": 409, "too_much": 409,
+            "code_unknown": 404, "no_reservation": 404, "too_many_reservations": 429, "photo_size": 413, "too_many_tries": 429}       # the others: 422
 
 
 def error_response(status, code, message, fields=None, headers=None):

@@ -3,11 +3,16 @@ import { getLang, t } from "../i18n.js";
 import type { Tone } from "../types.js";
 import { badge, label } from "../components/badge.js";
 import { el, ltr, named } from "../utils/dom.js";
-import { laptopPage, photoUrl, type Listing, type Strength } from "./api.js";
+import { laptopPage, photoUrl, type Listing, type ReservationState, type Strength } from "./api.js";
 
 export const price = (iqd: number): string => `${iqd.toLocaleString("en")} IQD`;
 export const day = (iso: string): string => new Date(iso).toLocaleDateString(getLang() === "ar" ? "ar-IQ-u-nu-latn" : "en-GB", { dateStyle: "medium" });
 export const conditionBadge = (condition: "new" | "used"): HTMLElement => label(t(`mk.${condition}`));
+
+const STATE_TONE: Record<ReservationState, Tone> = { open: "good", wait_buyer: "good", wait_shop: "good", sold: "best", not_sold: "neutral", dispute: "warn", cancelled: "neutral", expired: "neutral" };
+export const stateBadge = (state: ReservationState): HTMLElement => (STATE_TONE[state] === "neutral" ? label(t(`rv.${state}`)) : badge(t(`rv.${state}`), STATE_TONE[state]));
+/** ABC-DEFG is easier to read aloud than ABCDEFG. */
+export const spoken = (code: string): string => `${code.slice(0, 3)}-${code.slice(3)}`;
 
 /** The first photo, or a drawn laptop when there is none. */
 export function cover(path: string | undefined): HTMLElement {
@@ -79,12 +84,12 @@ export function gallery(laptop: Listing): HTMLElement {
 }
 
 /** phone: digits with the country code. */
-export function whatsapp(phone: string, message = ""): HTMLElement {
-  const link = el("a", "btn btn--main");
+export function whatsapp(phone: string, message = "", key = "mk.wa", main = true): HTMLElement {
+  const link = el("a", main ? "btn btn--main" : "btn");
   link.href = `https://wa.me/${phone}${message ? `?text=${encodeURIComponent(message)}` : ""}`;
   link.rel = "noopener noreferrer";
   link.target = "_blank";
-  link.append(el("span", "", t("mk.wa")));
+  link.append(el("span", "", t(key)));
   return link;
 }
 

@@ -11,7 +11,7 @@ from starlette.datastructures import Headers, MutableHeaders
 from .errors import error_response
 
 DOCS = ("/docs", "/redoc")
-PERSONAL = ("/api/v2/account", "/api/v2/invites", "/api/v2/admin")
+PERSONAL = ("/api/v2/account", "/api/v2/invites", "/api/v2/admin", "/api/v2/reservations")
 
 
 class SecurityHeaders:

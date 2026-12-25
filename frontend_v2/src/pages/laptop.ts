@@ -1,4 +1,5 @@
 // One laptop of a shop: photos, price, specs, strength and the FPS estimate of every game. The address says which one: laptop.html?id=5.
+import { onSubmit, value } from "../account/form.js";
 import { ApiError, getGameArt, userMessage } from "../api.js";
 import { gameCard } from "../components/gameCard.js";
 import { mountQuality } from "../components/machineFields.js";
@@ -7,7 +8,7 @@ import { firstPart } from "../components/more.js";
 import { mountShell } from "../components/shell.js";
 import { skeletons } from "../components/skeleton.js";
 import { onLang, t } from "../i18n.js";
-import { getListing, getListingFps, getQuality, getShop, shopPage, type Listing, type Shop } from "../market/api.js";
+import { getListing, getListingFps, getQuality, getShop, keepReservation, myReservation, reservationPage, reserve, shopPage, type Listing, type Shop } from "../market/api.js";
 import { conditionBadge, day, gallery, gone, price, specs, strengthBadge, whatsapp } from "../market/parts.js";
 import { reveal } from "../motion/move.js";
 import type { CatalogResponse, GameArt } from "../types.js";
@@ -35,10 +36,20 @@ function draw(): void {
     link.href = shopPage(shop.slug);
     link.append(el("bdi", "", shop.name));
     byId("mk-seller").replaceChildren(`${t("mk.shop")}: `, link, el("bdi", "", ` · ${shop.city}`));
-    byId("mk-contact").replaceChildren(whatsapp(shop.whatsapp, `${t("mk.ask", { name: laptop.title, price: price(laptop.price_iqd) })} ${location.href}`));
+    byId("mk-contact").replaceChildren(whatsapp(shop.whatsapp, `${t("mk.ask", { name: laptop.title, price: price(laptop.price_iqd) })} ${location.href}`, "mk.wa", false));
   }
+  const mine = myReservation(laptop.listing_id);
+  byId("rv-form").hidden = !!mine || !laptop.shop_slug;
+  byId("rv-mine").hidden = !mine;
+  if (mine) byId("rv-mine").querySelector("a")!.href = reservationPage(mine);
   drawFps();
 }
+onSubmit(byId("rv-form"), async () => {
+  if (!laptop) return;
+  const { link } = await reserve(laptop.listing_id, value("rv-phone"), laptop.price_iqd);
+  keepReservation(laptop.listing_id, link);
+  location.href = reservationPage(link);
+});
 function drawFps(): void {
   byId("mk-strength").replaceChildren(...(strength ? [strengthBadge({ games_at_30: strength.n, games_estimated: strength.all }),
     ...(strength.n === null ? [] : [el("p", "fine", t("mk.runsAt", { res: strength.res, set: t(`level.${strength.set}`) }))])] : []));

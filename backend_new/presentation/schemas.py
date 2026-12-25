@@ -1,5 +1,5 @@
 """The shape of every request and answer. Wrong types are refused before our code runs."""
-from datetime import datetime
+from datetime import date, datetime
 from typing import Annotated, Literal
 
 from fastapi import Query
@@ -369,3 +369,116 @@ class OwnLaptop(BaseModel):
     status: str
     has_estimate: bool
     photos: list[Photo]
+
+
+# ---- reservations, sales and money
+RowNumber = Annotated[int, Field(ge=1, le=2**31 - 1)]
+ReservationState = Literal["open", "wait_buyer", "wait_shop", "sold", "not_sold", "dispute", "cancelled", "expired"]
+
+
+class ReservationRequest(Strict):
+    listing_id: RowNumber
+    phone: Phone
+    price_iqd: Money                 # the price the buyer saw
+
+
+class ReservationLink(Strict):
+    link: SecretCode                 # private: shown once, only its hash is stored
+
+
+class BuyerAnswer(ReservationLink):
+    bought: bool
+
+
+class Reserved(BaseModel):
+    title: str
+    price_iqd: int                   # copied when it was reserved
+    state: ReservationState
+    created_at: datetime
+    expires_at: datetime
+
+
+class BuyerReservation(Reserved):
+    code: str
+    listing_id: int
+    listed: bool                     # its page can still be opened
+    shop_name: str
+    shop_slug: str
+    city: str
+    address: str | None
+    whatsapp: str
+    can_say_bought: bool
+
+
+class ShopReservation(Reserved):
+    reservation_id: int
+    buyer_phone: str | None          # removed after some months
+    commission_iqd: int
+
+
+class Balance(BaseModel):
+    charged_iqd: int
+    paid_iqd: int
+    owed_iqd: int
+
+
+class ShopReservations(Balance):
+    plan: Plan
+    reservations: list[ShopReservation]
+
+
+class BuyerCode(Strict):
+    code: Annotated[str, StringConstraints(strip_whitespace=True, min_length=7, max_length=20)]
+
+
+class AdminReservation(ShopReservation):
+    code: str
+    shop_name: str
+    shop_answer: Literal["sold", "not_sold"] | None
+    buyer_answer: Literal["bought", "not_bought"] | None
+    settled: bool                    # by the admin
+    needs_decision: bool
+
+
+class ShopBalance(Balance):
+    shop_id: int
+    name: str
+    whatsapp: str
+    plan: Plan
+    open: int
+    sales: int
+
+
+class Totals(Balance):
+    open: int
+    sales: int
+
+
+class Payment(BaseModel):
+    payment_id: int
+    shop_name: str
+    code: str | None                 # null for a debt that is not from a reservation
+    amount_iqd: int
+    method: str
+    received_on: date
+    receipt_no: str | None
+    is_undo: bool
+    undone: bool
+
+
+class Sales(BaseModel):
+    totals: Totals
+    shops: list[ShopBalance]
+    reservations: list[AdminReservation]
+    payments: list[Payment]
+
+
+class Decision(Strict):
+    sold: bool
+
+
+class PaymentInput(Strict):
+    amount_iqd: Money
+    method: Literal["cash", "transfer", "other"]
+    received_on: date
+    receipt_no: Annotated[str, StringConstraints(strip_whitespace=True, min_length=1, max_length=60)] | None = None

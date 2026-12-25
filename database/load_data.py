@@ -2,7 +2,7 @@
 
 Run: python -I database/load_data.py        (about a minute; the database must exist and be empty, see docs/DATABASE.md)
      python -I database/load_data.py --names      (only adds the names of extra_names.sql to a loaded database)
-     python -I database/load_data.py --shops      (only adds account_schema.sql and listing_schema.sql to a loaded database)
+     python -I database/load_data.py --shops      (only adds the account, listing and reservation parts to a loaded database)
 """
 import csv
 import gzip
@@ -55,7 +55,7 @@ def add_extra_names(cursor):
 
 
 def add_shop_parts(cursor):
-    for name in ("account_schema.sql", "listing_schema.sql"):
+    for name in ("account_schema.sql", "listing_schema.sql", "reservation_schema.sql"):
         cursor.execute((HERE / name).read_text(encoding="utf-8"))
 
 
@@ -63,7 +63,7 @@ def only_shop_parts():
     with connect() as connection, connection.cursor() as cursor:
         add_shop_parts(cursor)
         stop_if_broken(cursor)
-    print("The tables for accounts, agreements and laptops are up to date")
+    print("The tables for accounts, agreements, laptops and reservations are up to date")
 
 
 def stop_if_broken(cursor):

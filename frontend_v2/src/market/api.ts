@@ -1,5 +1,5 @@
 // The public side of the shops (docs/NEW_BACKEND.md).
-import { addGameInfo, API, request } from "../api.js";
+import { addGameInfo, API, post, request } from "../api.js";
 import type { CatalogResponse, Estimate } from "../types.js";
 import "./text.js";
 
@@ -23,6 +23,26 @@ export async function getListingFps(id: number, resolution: number, setting: str
   return { ...answer, games: await addGameInfo(answer.results) };
 }
 export const getQuality = (): Promise<{ resolutions: number[]; settings: string[] }> => request(`${API}/options`, undefined, FAILED);
+
+export type ReservationState = "open" | "wait_buyer" | "wait_shop" | "sold" | "not_sold" | "dispute" | "cancelled" | "expired";
+export interface Reserved { title: string; price_iqd: number; state: ReservationState; created_at: string; expires_at: string }
+export interface BuyerReservation extends Reserved {
+  code: string; listing_id: number; listed: boolean; shop_name: string; shop_slug: string; city: string; address: string | null; whatsapp: string; can_say_bought: boolean;
+}
+export const reserve = (listing_id: number, phone: string, price_iqd: number): Promise<{ link: string }> => request(`${API}/reservations`, post({ listing_id, phone, price_iqd }), FAILED);
+export const openReservation = (link: string): Promise<BuyerReservation> => request(`${API}/reservations/open`, post({ link }), FAILED);
+export const answerReservation = (link: string, bought: boolean): Promise<BuyerReservation> => request(`${API}/reservations/answer`, post({ link, bought }), FAILED);
+
+// This browser remembers its own reservations, so a buyer who comes back finds the code again. Nothing else is kept.
+const KEPT = "epicrig-reservations";
+const kept = (): Record<string, string> => { try { return JSON.parse(localStorage.getItem(KEPT) ?? "{}") as Record<string, string>; } catch { return {}; } };
+export const myReservation = (listing: number): string | undefined => kept()[listing];
+export function keepReservation(listing: number, link: string | null): void {
+  const { [listing]: _old, ...others } = kept();
+  try { localStorage.setItem(KEPT, JSON.stringify(link ? { ...others, [listing]: link } : others)); } catch { /* private mode: the link in the address still works */ }
+}
+/** The part after # never reaches a server log. */
+export const reservationPage = (link: string): string => `reservation.html#${link}`;
 
 export const photoUrl = (path: string): string => `media/${path}`;
 export const shopPage = (slug: string): string => `shop.html?shop=${encodeURIComponent(slug)}`;

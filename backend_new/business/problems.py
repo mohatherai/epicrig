@@ -20,6 +20,15 @@ SENTENCES = {
     "photo_kind": "This file is not a photo we can use. Send a JPEG, PNG or WebP.",
     "photo_size": "A photo can have at most 5 MB and 25 megapixels.",
     "photo_count": "A laptop can have at most 8 photos.",
+    "own_laptop": "A shop cannot reserve its own laptop.",
+    "price_changed": "The price has changed. Load the page again.",
+    "already_reserved": "This number already has an open code for this laptop.",
+    "too_many_reservations": "Too many reservations. Use the codes you have, or try again tomorrow.",
+    "code_unknown": "No open reservation of your shop has this code.",
+    "no_reservation": "This reservation was not found.",
+    "answered": "This reservation is already closed. Load the page again.",
+    "too_much": "This is more than the shop owes.",
+    "bad_date": "The date cannot be in the future.",
     "nothing_changed": "Nothing was changed. Load the page again.",
 }
 

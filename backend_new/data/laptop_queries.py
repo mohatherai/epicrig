@@ -48,7 +48,9 @@ def change(shop_id, user_id, listing_id, values):
 
 def show(shop_id, user_id, listing_id, visible):
     with changes() as run:
-        found = run(f"UPDATE shop.listings SET status = %(status)s WHERE {MINE} AND status IN ('active', 'hidden') RETURNING listing_id",
+        # showing a sold one again means the shop has another of the same
+        found = run(f"""UPDATE shop.listings SET status = %(status)s, quantity = greatest(quantity, 1)
+                        WHERE {MINE} AND status IN ('active', 'hidden', 'sold') RETURNING listing_id""",
                     status="active" if visible else "hidden", id=listing_id, shop=shop_id)
         if found:
             log(run, user_id, "laptop shown" if visible else "laptop hidden", "listings", listing_id)

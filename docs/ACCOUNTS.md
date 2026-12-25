@@ -1,6 +1,6 @@
 # Accounts, invites, the agreement and laptops
 
-Only the new site (port 8002) has them. Not built yet: private sellers, reservations and money.
+Only the new site (port 8002) has them. Reservation codes and money: [RESERVATIONS.md](RESERVATIONS.md). Not built yet: private sellers and monthly fees.
 
 ## First steps, once
 

@@ -1,0 +1,25 @@
+<!doctype html>
+<html lang="en" dir="ltr">
+<head>
+  {{>head title=t.reservation}}
+  <meta name="robots" content="noindex">
+</head>
+<body class="p-account">
+  {{>header}}
+  <main id="main" tabindex="-1">
+    <section class="section top"><div class="wrap medium">
+      <div id="rv-message"></div>
+      <div class="panel stack" id="rv-bad" role="alert" hidden><h1>{{rv.bad}}</h1><p class="muted">{{rv.badP}}</p></div>
+      <div id="rv-page" class="stack" hidden>
+        <p class="kicker">{{rv.k}}</p><h1 id="h1">{{rv.h}}</h1>
+        <div class="columns">
+          <section class="panel panel--hot stack"><div id="rv-code"></div><div class="stack" id="rv-state" role="status"></div><div id="rv-answers"></div></section>
+          <section class="panel stack"><dl class="facts" id="rv-facts"></dl><div id="rv-contact"></div></section>
+        </div>
+        <div class="callout stack" id="rv-keep"><p>{{rv.keep}}</p><button type="button" class="btn" id="rv-copy"><span>{{rv.copy}}</span></button></div>
+      </div>
+    </div></section>
+  </main>
+  {{>footer}}
+</body>
+</html>
