@@ -5,17 +5,17 @@ import { DIGITS } from "./digits.js";
 
 export interface NumberScene {
   set(value: number): void;
-  /** 0 = steady; 1 = a tube about to fail, for answers with too little data. */
-  shake(amount: number): void;
+  /** The colour of the light in the digits; it changes slowly. */
+  light(color: string): void;
   point(x: number, y: number): void;
   scroll(progress: number): void;
   run(on: boolean): void;
   resize(): void;
   destroy(): void;
 }
-interface Hooks { canvas: HTMLCanvasElement; box: HTMLElement; onGlow(level: number): void; onSlow(): void; still?: boolean }
+interface Hooks { canvas: HTMLCanvasElement; box: HTMLElement; onSlow(): void; still?: boolean }
 
-const ACCENT = "#FF3DA5", SLANT = 0.09, STEP = 6.9;
+const ACCENT = "#FF6B2C", SLANT = 0.09, STEP = 6.9;
 
 function shapeOf(digit: number): Shape {
   const [outline, ...holes] = DIGITS[digit]!.map((path) => path.map(([x, y]) => new Vector2(x - 3 + (y - 5) * SLANT, y - 5)));
@@ -27,33 +27,33 @@ function shapeOf(digit: number): Shape {
 /** A small studio of glowing panels; the metal mirrors it. */
 function studio(renderer: WebGLRenderer) {
   const room = new Scene(), box = new BoxGeometry(1, 1, 1);
-  room.background = new Color("#07030F");
+  room.background = new Color("#06090B");
   const panel = (color: string, power: number, at: [number, number, number], size: [number, number, number]): void => {
     const mesh = new Mesh(box, new MeshBasicMaterial({ color: new Color(color).multiplyScalar(power) }));
     mesh.position.set(...at); mesh.scale.set(...size); room.add(mesh);
   };
-  panel("#EDE4FF", 9, [0, 9, 3], [11, 0.2, 3]);
+  panel("#F2F7FA", 9, [0, 9, 3], [11, 0.2, 3]);
   panel(ACCENT, 14, [-9, 1, 2], [0.2, 9, 2.2]);
-  panel("#7A45FF", 12, [9, 0, 1], [0.2, 9, 3.5]);
+  panel("#7FC4EA", 12, [9, 0, 1], [0.2, 9, 3.5]);
   panel("#FFFFFF", 6, [4, 5, 9], [3, 0.5, 0.2]);
-  panel("#5A2BC4", 3, [0, -7, 5], [14, 0.2, 5]);
+  panel("#2D4656", 3, [0, -7, 5], [14, 0.2, 5]);
   // behind the viewer: bands that slide over the flat front when the number turns
-  panel("#6A3BD6", 2.2, [0, 3.2, 12], [22, 1.1, 0.2]);
-  panel("#A884FF", 2.6, [-3, 1.3, 12], [14, 0.35, 0.2]);
-  panel("#4A1E9E", 1.6, [2, -2.2, 12], [22, 1.6, 0.2]);
+  panel("#6F8898", 2.2, [0, 3.2, 12], [22, 1.1, 0.2]);
+  panel("#C4D3DD", 2.6, [-3, 1.3, 12], [14, 0.35, 0.2]);
+  panel("#2B3E4B", 1.6, [2, -2.2, 12], [22, 1.6, 0.2]);
   const maker = new PMREMGenerator(renderer), map = maker.fromScene(room, 0.03).texture;
   maker.dispose();
   return map;
 }
 
-export function createNumber({ canvas, box, onGlow, onSlow, still = false }: Hooks): NumberScene {
+export function createNumber({ canvas, box, onSlow, still = false }: Hooks): NumberScene {
   const renderer = new WebGLRenderer({ canvas, alpha: true, antialias: true, powerPreference: "low-power", preserveDrawingBuffer: still });
   renderer.toneMapping = NeutralToneMapping;
   const scene = new Scene(), camera = new PerspectiveCamera(26, 1, 1, 120), rig = new Group(), real = new Group(), mirror = new Group();
   scene.environment = studio(renderer);
-  const metal = new MeshStandardMaterial({ color: "#6D5A93", metalness: 1, roughness: 0.24, envMapIntensity: 1.25 });
-  const neon = new MeshStandardMaterial({ color: "#1A0212", emissive: ACCENT, emissiveIntensity: 1, roughness: 0.6, envMapIntensity: 0.2, toneMapped: false });
-  const glass = new MeshStandardMaterial({ color: "#4B3A78", metalness: 1, roughness: 0.2, envMapIntensity: 1.2 });
+  const metal = new MeshStandardMaterial({ color: "#8D9BA6", metalness: 1, roughness: 0.27, envMapIntensity: 1.25 });
+  const neon = new MeshStandardMaterial({ color: "#160803", emissive: ACCENT, emissiveIntensity: 1, roughness: 0.6, envMapIntensity: 0.2, toneMapped: false });
+  const glass = new MeshStandardMaterial({ color: "#3C4954", metalness: 1, roughness: 0.2, envMapIntensity: 1.2 });
   const wetMetal = metal.clone(), wetNeon = neon.clone(), wetGlass = glass.clone();
   for (const wet of [wetMetal, wetNeon, wetGlass]) { wet.transparent = true; wet.opacity = 0.3; }
   wetNeon.emissiveIntensity = 0.8;
@@ -80,12 +80,13 @@ export function createNumber({ canvas, box, onGlow, onSlow, still = false }: Hoo
   mirror.scale.y = -1;
   mirror.position.y = -10.9;
   rig.add(real, mirror);
-  scene.add(rig, new AmbientLight("#4B2C86", 0.6));
-  const rim = new DirectionalLight("#FFFFFF", 2.2), under = new PointLight(ACCENT, 260, 40), side = new PointLight("#7A45FF", 420, 50);
+  scene.add(rig, new AmbientLight("#33454F", 0.6));
+  const rim = new DirectionalLight("#FFFFFF", 2.2), under = new PointLight(ACCENT, 260, 40), side = new PointLight("#8FD2F5", 380, 50);
   rim.position.set(-6, 9, -7); under.position.set(0, -4.5, 7); side.position.set(13, 5, -3);
   scene.add(rim, under, side);
 
-  let running = false, frameId = 0, last = 0, shaky = 0, width = 2, px = 0, py = 0, tx = 0, ty = 0, sink = 0, slow = 0, frames = 0, ratio = Math.min(devicePixelRatio, 1.5);
+  const goal = new Color(ACCENT);
+  let running = false, frameId = 0, last = 0, width = 2, px = 0, py = 0, tx = 0, ty = 0, sink = 0, slow = 0, frames = 0, ratio = Math.min(devicePixelRatio, 1.5);
 
   function set(value: number): void {
     const text = String(Math.max(0, Math.min(999, Math.round(value))));
@@ -123,10 +124,9 @@ export function createNumber({ canvas, box, onGlow, onSlow, still = false }: Hoo
     rig.position.y = Math.sin(s * 0.9) * 0.12 + sink * 3;
     rig.position.z = -sink * 9;
     for (const slot of slots) { slot.kick *= 0.86; slot.parts.forEach((g) => { g.rotation.x = -slot.kick * 0.9; g.position.z = -slot.kick * 1.6; }); }
-    // a failing tube: short irregular dips, never faster than three a second
-    const dip = shaky && Math.sin(s * 5.1) * Math.sin(s * 3.3 + 1) > 0.55 ? 0.35 : 1, level = dip * (0.94 + Math.sin(s * 1.7) * 0.06) * (1 - shaky * 0.25);
+    const level = 0.94 + Math.sin(s * 1.7) * 0.06;
+    neon.emissive.lerp(goal, 0.06); wetNeon.emissive.copy(neon.emissive); under.color.copy(neon.emissive);
     neon.emissiveIntensity = level; wetNeon.emissiveIntensity = 0.8 * level; under.intensity = 260 * level;
-    onGlow(level);
     renderer.render(scene, camera);
   }
 
@@ -142,7 +142,7 @@ export function createNumber({ canvas, box, onGlow, onSlow, still = false }: Hoo
   resize();
   return {
     set, resize,
-    shake(amount) { shaky = amount; },
+    light(color) { goal.set(color); },
     point(x, y) { tx = x; ty = y; },
     scroll(progress) { sink = progress; },
     run(on) {

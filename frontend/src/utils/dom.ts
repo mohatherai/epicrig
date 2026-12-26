@@ -42,5 +42,5 @@ export function setVars(node: HTMLElement, vars: Record<string, string>): void {
   for (const [name, value] of Object.entries(vars)) node.style.setProperty(name, value);
 }
 
-/** Steam's own header picture, loaded from Steam by the visitor's browser; we keep no copy. Not every game has one here. */
-export const steamHeader = (appid: number): string => `https://shared.fastly.steamstatic.com/store_item_assets/steam/apps/${appid}/header.jpg`;
+/** Steam's own pictures, loaded from Steam by the visitor's browser; we keep no copy. Not every game has every one here. */
+export const steamPicture = (appid: number, kind: "header" | "library_600x900" | "library_hero"): string => `https://shared.fastly.steamstatic.com/store_item_assets/steam/apps/${appid}/${kind}.jpg`;

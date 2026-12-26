@@ -1,14 +1,11 @@
-/* ---- the air behind every page: night, two far lights, fine lines, grain ---- */
-.sky { position: fixed; inset: 0; z-index: -2; background:
-  radial-gradient(60rem 40rem at 85% -5%, #5A1B7A80, transparent 70%), radial-gradient(50rem 40rem at 0% 60%, #3A168080, transparent 70%), radial-gradient(50rem 30rem at 100% 110%, #7A184F70, transparent 70%), var(--night); }
-.sky::before, .sky::after { content: ""; position: absolute; inset: 0; }
-.sky::before { background: repeating-linear-gradient(0deg, #0000 0 3px, #0004 3px 4px); }
-.sky::after { background: url("../assets/art/grain.png"); opacity: 0.35; }
+/* ---- the air behind every page: gunmetal, one cold light from above, fine grain ---- */
+.sky { position: fixed; inset: 0; z-index: -2; background: radial-gradient(70rem 34rem at 72% -14rem, #27435680, transparent 70%), linear-gradient(#0F151A, var(--night) 60%); }
+.sky::after { content: ""; position: absolute; inset: 0; background: url("../assets/art/grain.png"); opacity: 0.22; }
 
 /* ---- header: floating glass. Leaves on the way down, returns on the way up ---- */
 .bar { position: sticky; top: 0.75rem; z-index: 40; margin: 0.75rem var(--gutter) calc(-1 * var(--bar)); height: calc(var(--bar) - 0.75rem); transition: translate var(--enter) var(--ease); pointer-events: none; }
-.bar__in { position: relative; display: flex; align-items: center; gap: var(--s2); max-width: var(--wide); height: 100%; margin-inline: auto; padding-inline: 1rem 0.5rem; border: 1px solid #7A6BA380; background: #140B26C0; backdrop-filter: blur(14px) saturate(1.4); transform-origin: top; transition: height var(--enter) var(--ease), background var(--enter); pointer-events: auto; overflow: hidden; }
-.bar.is-small .bar__in { height: 3.1rem; background: #0B0616E0; }
+.bar__in { position: relative; display: flex; align-items: center; gap: var(--s2); max-width: var(--wide); height: 100%; margin-inline: auto; padding-inline: 1rem 0.5rem; border: 1px solid #64798850; background: #10161BEB; backdrop-filter: blur(16px) saturate(1.3); transform-origin: top; transition: height var(--enter) var(--ease), background var(--enter); pointer-events: auto; overflow: hidden; }
+.bar.is-small .bar__in { height: 3.1rem; background: #0B0F13F5; }
 .bar.is-away { translate: 0 calc(-100% - 1.5rem); }
 .bar__line { position: absolute; inset: auto 0 0; height: 2px; background: var(--hot); transform-origin: left; scale: 0 1; }
 :root[dir="rtl"] .bar__line { transform-origin: right; }
@@ -17,6 +14,8 @@
 .brand { display: flex; align-items: center; gap: 0.6rem; font: 700 1.4rem/1 var(--hud); text-decoration: none; }
 .logo { width: 2rem; height: 2rem; }
 .logo__tile { fill: var(--hot); } .logo__mark { fill: var(--night); }
+[data-motion="full"] .brand:hover .logo { animation: lock 0.5s var(--ease); }
+@keyframes lock { 40% { rotate: -14deg; scale: 0.9; } }
 .nav { display: flex; gap: 0.25rem; margin-inline-start: auto; }
 .nav a { position: relative; display: flex; align-items: center; gap: 0.4rem; min-height: 2.75rem; padding-inline: 0.8rem; font-weight: 600; text-decoration: none; white-space: nowrap; }
 .nav a::after { content: ""; position: absolute; inset: auto 0.8rem 0.35rem; height: 2px; background: var(--hot); scale: 0 1; transition: scale var(--quick) var(--ease); }
@@ -42,9 +41,9 @@
 
 /* ---- pointer: a light that follows, a sight that locks on ---- */
 .light, .sight { position: fixed; top: 0; left: 0; pointer-events: none; display: none; }
-[data-motion="full"] .light { display: block; z-index: -1; width: 36rem; height: 36rem; margin: -18rem; background: radial-gradient(closest-side, #7A45FF38, transparent); }
+[data-motion="full"] .light { display: block; z-index: -1; width: 36rem; height: 36rem; margin: -18rem; background: radial-gradient(closest-side, #74D0FF1C, transparent); }
 [data-motion="full"] .sight { display: block; z-index: 55; }
-.sight i { position: fixed; top: 0; left: 0; width: 10px; height: 10px; border: 0 solid var(--core); opacity: 0; transition: translate var(--quick) var(--ease), opacity var(--quick); }
+.sight i { position: fixed; top: 0; left: 0; width: 10px; height: 10px; border: 0 solid var(--hot); opacity: 0; transition: translate var(--quick) var(--ease), opacity var(--quick); }
 .sight.is-on i { opacity: 1; }
 .sight i:nth-child(1) { border-width: 2px 0 0 2px; } .sight i:nth-child(2) { border-width: 2px 2px 0 0; } .sight i:nth-child(3) { border-width: 0 2px 2px 0; } .sight i:nth-child(4) { border-width: 0 0 2px 2px; }
 
@@ -59,17 +58,9 @@
 .split--pin > :first-child { position: sticky; top: calc(var(--bar) + 1.5rem); }
 @media (max-width: 58rem) { .split { grid-template-columns: minmax(0, 1fr); } .split--pin > :first-child { position: static; } .section { padding-block: var(--s4); } .top { padding-top: calc(var(--bar) + var(--s4)); } }
 
-.ticker { overflow: hidden; border-block: 1px solid var(--hot-soft); background: #0B0616C0; }
-.ticker__run { display: flex; width: max-content; animation: run 48s linear infinite; }
-:root[dir="rtl"] .ticker__run { animation-direction: reverse; animation-name: run-rtl; animation-direction: normal; }
-.ticker span:not(.en, .ar) { padding: 0.6rem 2rem; font: 700 var(--f3)/1.5 var(--hud); white-space: nowrap; color: var(--muted); }
-.ticker__run > span:nth-child(3n + 1) { color: var(--hot); }
-@keyframes run { to { translate: -50% 0; } }
-@keyframes run-rtl { to { translate: 50% 0; } }
-
-.foot { position: relative; margin-top: var(--s5); padding-block: 7rem var(--s3); border-bottom: 3px solid var(--hot); overflow: hidden; }
-.foot__city { position: absolute; inset: 0 0 auto; height: 100%; z-index: -1; background: url("../assets/art/city-mid.svg") center bottom / max(100%, 70rem) auto no-repeat; opacity: 0.55; }
-.foot .wrap { display: flex; flex-wrap: wrap; align-items: center; gap: var(--s2) var(--s4); padding-block: var(--s2); background: linear-gradient(transparent, #0B0616E0 30%); }
+.foot { position: relative; margin-top: var(--s5); padding-block: var(--s4) var(--s3); border-top: 1px solid var(--line); background: linear-gradient(#10161B, #0B0F13); }
+.foot::before { content: ""; position: absolute; top: -1px; inset-inline-start: 0; width: min(30vw, 24rem); height: 3px; background: var(--hot); }
+.foot .wrap { display: flex; flex-wrap: wrap; align-items: center; gap: var(--s2) var(--s4); }
 .foot__t { font: 700 var(--f4)/1.3 var(--hud); }
 .foot ul { display: flex; flex-wrap: wrap; gap: 0.25rem var(--s3); }
 .foot li a { display: inline-flex; align-items: center; min-height: 2.75rem; }

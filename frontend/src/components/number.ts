@@ -3,6 +3,7 @@ import { t } from "../i18n.js";
 import { tween } from "../motion/move.js";
 import { full, onMotion } from "../motion/prefs.js";
 import type { NumberScene } from "../three/number.js";
+import type { Verdict } from "../types.js";
 import { byId, el } from "../utils/dom.js";
 
 const IDLE = 30;
@@ -17,13 +18,16 @@ function capable(): boolean {
   } catch { return false; }
 }
 
-/** What the number stands for: a text key. "num.thin" also draws it as unsure. */
-export type Meaning = "num.likely" | "num.low" | "num.thin";
-export interface HeroNumber { show(value: number | null, what?: Meaning): void; busy(on: boolean): void }
+/** What the number stands for: a text key. */
+export type Meaning = "num.likely" | "num.low" | "num.none";
+/** The light in the digits: orange while it waits, then the colour of the verdict. */
+const LIGHT: Record<Verdict, string> = { smooth: "#74D0FF", playable: "#74D0FF", borderline: "#FFC857", unknown: "#C9D6DF", poor: "#FF6F61" };
+const WAITING = "#FF6B2C";
+export interface HeroNumber { show(value: number | null, what?: Meaning, verdict?: Verdict | null): void; busy(on: boolean): void }
 
 export function mountNumber(hero: HTMLElement): HeroNumber {
   const box = byId("number"), stillBox = box.querySelector<HTMLElement>(".number__still")!;
-  let scene: NumberScene | null = null, shown = IDLE, thin = false, stop = (): void => undefined, failed = false, visible = true;
+  let scene: NumberScene | null = null, shown = IDLE, light = WAITING, stop = (): void => undefined, failed = false, visible = true;
 
   const still = (value: number): void => {
     const digits = [...String(Math.round(value))];
@@ -41,7 +45,6 @@ export function mountNumber(hero: HTMLElement): HeroNumber {
     scene = null;
     box.querySelector("canvas")?.remove();
     box.classList.remove("is-3d");
-    hero.style.removeProperty("--glow");
     still(shown);
   }
   async function on(): Promise<void> {
@@ -51,9 +54,9 @@ export function mountNumber(hero: HTMLElement): HeroNumber {
       if (scene || !full()) return;
       const canvas = el("canvas");
       box.append(canvas);
-      scene = createNumber({ canvas, box, onGlow: (level) => hero.style.setProperty("--glow", level.toFixed(2)), onSlow: () => { failed = true; off(); } });
+      scene = createNumber({ canvas, box, onSlow: () => { failed = true; off(); } });
       scene.set(shown);
-      scene.shake(thin ? 1 : 0);
+      scene.light(light);
       run();
       box.classList.add("is-3d");
     } catch { failed = true; off(); }
@@ -76,13 +79,12 @@ export function mountNumber(hero: HTMLElement): HeroNumber {
   else if (document.readyState === "complete") later(); else addEventListener("load", later, { once: true });
 
   return {
-    show(value, what) {
+    show(value, what, verdict) {
       stop();
-      const from = shown, to = value ?? IDLE, isThin = what === "num.thin" || (value === null && what !== undefined);
-      thin = isThin;
+      const from = shown, to = value ?? IDLE;
+      light = verdict ? LIGHT[verdict] : WAITING;
       box.setAttribute("aria-label", value === null ? "30 FPS" : t("num.alt", { n: to, what: t(what ?? "num.low") }));
-      box.classList.toggle("is-thin", isThin);
-      scene?.shake(isThin ? 1 : 0);
+      scene?.light(light);
       shown = to;
       if (scene) stop = tween(from, to, (n) => scene?.set(n));
       else still(to);

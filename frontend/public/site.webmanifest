@@ -1,11 +1,11 @@
 {
   "name": "EpicRig",
   "short_name": "EpicRig",
-  "description": "Which games can your cheap laptop really run? An FPS estimate, not a measurement.",
+  "description": "Which games can your cheap laptop really run? Estimated FPS for more than 200 games.",
   "start_url": "/",
   "display": "standalone",
-  "background_color": "#0B0616",
-  "theme_color": "#0B0616",
+  "background_color": "#0B0F13",
+  "theme_color": "#0B0F13",
   "icons": [
     {
       "src": "/icon-192.png",

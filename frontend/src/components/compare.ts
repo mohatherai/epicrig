@@ -4,7 +4,7 @@ import { onSight, openBar, tween } from "../motion/move.js";
 import { isGiven, type GameCard, type Given } from "../types.js";
 import { el, ltr, named } from "../utils/dom.js";
 import { fpsRange, scaleMax } from "../utils/format.js";
-import { confidenceLine, noEstimate, verdictBadge } from "./badge.js";
+import { noEstimate, verdictBadge } from "./badge.js";
 import { rangeBar } from "./rangeBar.js";
 
 /** Without a likely number: the middle of the range, as FPS ratios go. Used to compare, never shown. */
@@ -20,12 +20,13 @@ function finding(a: Given, b: Given): "cmp.a" | "cmp.b" | "cmp.aMaybe" | "cmp.bM
 }
 
 export function duels(first: GameCard[], second: GameCard[]): { rows: HTMLElement[]; score: HTMLElement[]; without: number; unsure: number } {
-  const count = { A: 0, same: 0, B: 0, unsure: 0 };
+  let unsure = 0;
   const other = new Map(second.map((card) => [card.game_key, card]));
   const pairs = first.flatMap((a) => { const b = other.get(a.game_key); return b ? [[a, b] as const] : []; });
   const both = ([a, b]: readonly [GameCard, GameCard]): boolean => isGiven(a) && isGiven(b);
   pairs.sort((p, q) => Number(both(q)) - Number(both(p)));                // games we can compare first, otherwise the order stays
   const max = scaleMax(Math.max(0, ...pairs.flat().map((r) => r.fps_high ?? 0)));
+  const mixed = pairs.some(([a, b]) => isGiven(a) && isGiven(b) && finding(a, b) !== "cmp.low");      // when no game has a winner, the line above the list says it once
   const rows = pairs.map(([a, b]) => {
     const item = el("li", "duel panel");
     item.append(named("h3", a.game_name));
@@ -35,24 +36,29 @@ export function duels(first: GameCard[], second: GameCard[]): { rows: HTMLElemen
       if (isGiven(card)) {
         const bar = rangeBar(card, max), fps = el("div", "duel__fps");
         openBar(bar);
-        fps.append(ltr(`${fpsRange(card.fps_low, card.fps_high)} FPS`), confidenceLine(card.confidence));
+        fps.append(ltr(`${fpsRange(card.fps_low, card.fps_high)} FPS`));
         side.append(mark, bar, fps, verdictBadge(card.verdict, true));
       } else side.append(mark, noEstimate());
       item.append(side);
     }
     if (!isGiven(a) || !isGiven(b)) { item.append(el("p", "fine", t("cmp.cannot"))); return item; }
-    const found = finding(a, b), winner = found === "cmp.low" ? "unsure" : found === "cmp.same" ? "same" : found.startsWith("cmp.a") ? "A" : "B";
-    count[winner] += 1;
-    item.dataset.winner = winner;
-    item.append(el("p", "fine", t(found)));
+    const found = finding(a, b);
+    if (found === "cmp.low") unsure += 1;
+    if (mixed || found !== "cmp.low") item.append(el("p", "fine", t(found)));
     return item;
   });
-  const score = ([["A", "cmp.nA"], ["same", "cmp.nSame"], ["B", "cmp.nB"]] as const).map(([who, text]) => {
-    const tile = el("p", "score__tile"), number = el("strong", "", String(count[who]));
-    tile.dataset.side = who;
-    onSight(tile, () => tween(0, count[who], (n) => { number.textContent = String(Math.round(n)); }));
-    tile.append(number, el("span", "", t(text)));
+  // the same count as on a laptop in the market: the low end decides
+  const reach = (cards: GameCard[], line: number): number => cards.filter((card) => (card.fps_low ?? 0) >= line).length;
+  const score = ([["A", pairs.map(([a]) => a)], ["B", pairs.map(([, b]) => b)]] as const).map(([who, cards]) => {
+    const tile = el("div", "score__tile"), line = el("p"), number = el("strong"), top = el("div"), n = reach(cards, 30), letter = el("span", "letter", who);
+    tile.dataset.side = letter.dataset.side = who;
+    onSight(tile, () => tween(0, n, (x) => { number.textContent = String(Math.round(x)); }));
+    number.textContent = String(n);
+    top.append(letter, number, el("span", "", t("cmp.n30")));
+    line.className = "fine";
+    line.textContent = t("cmp.n60", { n: reach(cards, 60) });
+    tile.append(top, line);
     return tile;
   });
-  return { rows, score, without: pairs.filter((pair) => !both(pair)).length, unsure: count.unsure };
+  return { rows, score, without: pairs.filter((pair) => !both(pair)).length, unsure };
 }

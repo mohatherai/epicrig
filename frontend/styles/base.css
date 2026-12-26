@@ -12,6 +12,7 @@
 [hidden] { display: none !important; }
 html { scroll-padding-top: calc(var(--bar) + 1rem); background: var(--night); -webkit-text-size-adjust: 100%; }
 [data-motion="full"] { scroll-behavior: smooth; }
+::selection { background: var(--hot); color: var(--night); }
 body { margin: 0; min-height: 100vh; display: flex; flex-direction: column; color: var(--text); font: 400 var(--f2)/1.6 var(--read); overflow-x: clip; }
 :root:lang(ar) body { line-height: 1.8; }
 main { flex: 1; min-height: 100vh; outline: none; }
@@ -40,7 +41,7 @@ button, input, select { font: inherit; color: inherit; }
 .fine { font-size: var(--f1); color: var(--muted); }
 .fine[data-tone="warn"] { color: var(--warn); font-weight: 600; }
 .kicker { font: 700 var(--f2)/1.4 var(--hud); color: var(--hot); }
-.kicker::before { content: ""; display: inline-block; width: 1.75rem; height: 0.5rem; margin-inline-end: 0.6rem; background: repeating-linear-gradient(90deg, var(--hot) 0 4px, transparent 4px 7px); }
+.kicker::before { content: ""; display: inline-block; width: 1.5rem; height: 2px; margin-inline-end: 0.7rem; vertical-align: 0.3em; background: var(--hot); }
 .sr { position: absolute; width: 1px; height: 1px; margin: -1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
 .skip { position: fixed; inset-inline-start: 1rem; top: -6rem; z-index: 60; padding: 0.75rem 1rem; background: var(--text); color: var(--night); font-weight: 600; }
 .skip:focus { top: 0.75rem; }

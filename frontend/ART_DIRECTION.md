@@ -1,6 +1,6 @@
-# EpicRig v2: art direction
+# EpicRig: art direction
 
-Decided on 2026-12-23. Ideas were studied; no code, text, logo, picture or font was taken from any site.
+Decided on 2026-12-23, new look on 2026-12-26: gunmetal, orange and ice in place of violet and magenta, games and laptops as pictures. Ideas were studied; no code, text, logo, picture or font was taken from any site.
 
 ## What we studied (VERIFIED = measured in a browser on that day, INFERRED = our reading)
 
@@ -8,30 +8,45 @@ Decided on 2026-12-23. Ideas were studied; no code, text, logo, picture or font 
 |---|---|---|---|---|
 | Epic Games Store | VERIFIED: near-black page, one blue button colour, art does the talking, 80 px sticky bar, moves of 0.125 to 0.3 s, one curve `cubic-bezier(0.16, 1, 0.3, 1)`, 0.9 MB | short moves, one curve, cover art first | list beside a large feature becomes list to detail | carousels that move by themselves |
 | Cyberpunk 2077 site | VERIFIED: black with one loud colour, technical display face, cut corners, video, 4 fixed layers, 1.0 MB before any choice. INFERRED: the loud flat colour is the brand | one loud colour, cut corners, bands | HUD frames become our panels | autoplay video, yellow, its lettering |
-| VALORANT | VERIFIED: very tall condensed titles, light and dark bands in turn, sticky titles, 2 videos. INFERRED: scale contrast does the work | giant type against small labels, sticky titles | bands become our ticker and story | light bands, video |
+| VALORANT | VERIFIED: very tall condensed titles, light and dark bands in turn, sticky titles, 2 videos. INFERRED: scale contrast does the work | giant type against small labels, sticky titles | | light bands, video |
 | Razer laptops | VERIFIED: 12,000 px page, 3 videos, thin 40 px titles, 1.5 MB. INFERRED: product light on black sells the metal | rim light on dark metal | the lit product is our FPS number | page length, weight |
+
+Added on 2026-12-26 for the market (Steam, Razer, ROG and Back Market seen in a browser; the others from articles):
+
+| Seen at | One idea taken |
+|---|---|
+| Steam | the game's picture first; more photos when the mouse moves over a card |
+| Razer, ROG | one product under light, large, beside the title |
+| [Back Market](https://help.backmarket.com/hc/articles/360026656634) | search at the top, the condition on every card |
+| [Swappa](https://swappa.com/blog/?p=28732) | the price high on the card, parts easy to scan |
+| [StockX](https://ixd.prattsi.org/2020/08/design-critique-stockx-website/) | one strong number per product |
+| [Baymard](https://baymard.com/blog/product-listing-page-plp-ux) | few facts per card, filters that people use |
+
+Our own: choose a game and every laptop answers with its FPS range.
 
 None of the four pages drew with WebGL (VERIFIED: no canvas). A light 3D object is therefore our own signature, not a copy.
 
 ## Palette
 
-Accent test on our four surfaces: magenta `#FF3DA5` 6.1 to 5.0, violet `#9D5CFF` 5.1 to 4.2 (fails 4.5), cyan `#19E3FF` 12.8 to 10.4.
-**Magenta wins:** it passes AA, it is far from amber, and blue already belongs to the big stores. Violet is only light and depth, never text.
+Two colours with one job each: **orange is what you press, ice is performance.** The metal is grey-blue, never violet.
 
 | Role | Value |
 |---|---|
-| Night, haze, panel, raised | `#0B0616` `#140B26` `#1C1033` `#281745` |
-| Accent, its hot core | `#FF3DA5` `#FFD3EA` |
-| Text, quiet text | `#F1ECFF` `#B3A8CF` |
-| Warning only | `#FFB454` |
+| Night, panel | `#0B0F13` `#161D24` |
+| Press it | `#FF6B2C` |
+| Performance (playable, smooth) | `#74D0FF` |
+| Borderline, not playable | `#FFC857` `#FF8A80` |
+| Titanium plate behind laptop photos | light grey; white photo paper melts into it |
+
+All values are in `styles/tokens.css`. A verdict always has an icon and words too, never colour alone.
 
 ## Type
 Changa 700 (titles, numbers): square, technical, drawn for Latin and Arabic together. IBM Plex Sans Arabic 400 and 600 (reading).
 Both SIL Open Font License; trimmed copies are renamed "EpicRig HUD" and "EpicRig Text".
 
 ## Layout
-12 columns, 8 px steps, 14 px smallest text. Panels lose two opposite corners; the cut mirrors in Arabic.
-Depth from back to front: night gradient, city, haze, panels, number, pointer light. Grain and scan lines lie over all at low strength.
+12 columns, 8 px steps, 14 px smallest text. Panels lose one corner, at the bottom end; the cut mirrors in Arabic.
+Depth from back to front: night, the picture of the chosen game (Check page), panels, number, pointer light. Fine grain at low strength.
 
 ## Motion rules
 1. Every move answers a question: where am I, what changed, what can I press, how large is it.
@@ -41,9 +56,16 @@ Depth from back to front: night gradient, city, haze, panels, number, pointer li
 5. Three modes: **full**; **light** (still pictures, short fades; a button in the header); **none** (the system asks for reduced motion).
 6. Nothing is hidden when a script fails.
 
+## Pictures
+Games: Steam's pictures, loaded from Steam. Eleven games that are not on Steam have scenes drawn by us (`scripts/art.mjs`). Steam's pictures belong to Steam and the publishers: clear the rights before a commercial launch.
+`public/assets/digits` and the icons are drawn from the same 3D digits and `favicon.svg`.
+
+## Words
+The range stands alone; no labels about confidence. "Wide range" is said when the two numbers lie too far apart for one verdict. How an answer was made is folded under "How we got this".
+
 ## 3D plan
 The object is the number. Ten digits drawn by us, extruded and bevelled; dark metal, a neon channel, a mirror image below.
-It starts at 30 (our "playable" line) and counts to the middle estimate; the range is always written beside it. When data is too thin the neon flickers.
+It starts at 30 (our "playable" line) and counts to the middle estimate; the range is always written beside it. The light in the digits takes the colour of the verdict.
 Loaded after the page is usable. Pictures of the same digits replace it without WebGL, on weak devices, in light mode and with reduced motion.
 
 ## Performance budget

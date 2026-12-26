@@ -12,7 +12,7 @@ The pages of the site. They ask the backend (`/api/v2`, [how it works](../docs/A
 | `src/text*.ts` | Every text, English and Arabic side by side |
 | `src/components/` | Parts of the pages; `src/pages/` starts each page |
 | `src/three/` | The 3D number, loaded late and only where the computer can draw it |
-| `src/motion/` | The only place for motion rules: full, calm, none |
+| `src/motion/` | The only place for motion rules: full, light, none |
 | `src/market/` | The pages of shops and laptops: `api.ts` asks the server, `parts.ts` draws, `text.ts` holds the words |
 | `styles/` | tokens, base, parts, frame, pages |
 | `public/` | Copied as it is |

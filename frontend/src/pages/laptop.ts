@@ -1,7 +1,6 @@
 // One laptop of a shop or a private seller: photos, price, specs, strength and the FPS estimate of every game. The address says which one: laptop.html?id=5.
 import { onSubmit, value } from "../account/form.js";
 import { ApiError, getGameArt, userMessage } from "../api.js";
-import { badge } from "../components/badge.js";
 import { gameCard } from "../components/gameCard.js";
 import { mountQuality } from "../components/machineFields.js";
 import { failure } from "../components/message.js";
@@ -10,13 +9,15 @@ import { mountShell } from "../components/shell.js";
 import { skeletons } from "../components/skeleton.js";
 import { onLang, t } from "../i18n.js";
 import { getListing, getListingFps, getQuality, getShop, keepReservation, myReservation, reservationPage, reserve, shopPage, type Listing, type Shop } from "../market/api.js";
-import { conditionBadge, day, gallery, gone, price, specs, strengthBadge, whatsapp } from "../market/parts.js";
+import { day, gallery, gone, power, price, priceTag, specs, whatsapp } from "../market/parts.js";
+import { mountTray, pickButton } from "../market/tray.js";
 import { reveal } from "../motion/move.js";
 import type { CatalogResponse, GameArt } from "../types.js";
-import { byId, el, ltr } from "../utils/dom.js";
+import { byId, el } from "../utils/dom.js";
 import { scaleMax } from "../utils/format.js";
 
 mountShell();
+mountTray();
 const page = byId("mk-page"), message = byId("mk-message"), list = byId("mk-fps"), fpsMessage = byId("mk-fps-message"), more = byId<HTMLButtonElement>("mk-more"), quality = mountQuality();
 let laptop: Listing | null = null, shop: Shop | null = null, missing = false;
 let art: GameArt = {}, games: CatalogResponse = [], strength: { n: number | null; all: number; res: number; set: string } | null = null, all = false, turn = 0;
@@ -30,7 +31,8 @@ function draw(): void {
   byId("mk-specs").replaceChildren(...specs(laptop));
   byId("mk-words-box").hidden = !laptop.description;
   byId("mk-words").textContent = laptop.description ?? "";
-  byId("mk-price").replaceChildren(ltr(price(laptop.price_iqd), "strong", "game__n"), conditionBadge(laptop.condition));
+  byId("mk-price").replaceChildren(priceTag(laptop.price_iqd, "strong"));
+  byId("mk-pick").replaceChildren(pickButton(laptop, "btn"));
   byId("mk-updated").textContent = t("mk.updated", { date: day(laptop.price_updated_at) });
   if (shop) {
     const link = el("a");
@@ -45,7 +47,6 @@ function draw(): void {
     byId("mk-contact").replaceChildren(whatsapp(seller.whatsapp!, `${t("mk.ask", { name: laptop.title, price: price(laptop.price_iqd) })} ${location.href}`));
     byId("mk-pay").textContent = t("pm.pay");
     byId("mk-words-title").textContent = t("pm.words");
-    if (laptop.featured) byId("mk-price").append(badge(t("pm.featured"), "best"));
   }
   byId("rv-reward").hidden = !shop?.buyer_reward;
   byId("rv-reward").textContent = shop?.buyer_reward ? t("rv.rewardP", { r: shop.buyer_reward }) : "";
@@ -62,7 +63,7 @@ onSubmit(byId("rv-form"), async () => {
   location.href = reservationPage(link);
 });
 function drawFps(): void {
-  byId("mk-strength").replaceChildren(...(strength ? [strengthBadge({ games_at_30: strength.n, games_estimated: strength.all }),
+  byId("mk-strength").replaceChildren(...(strength ? [power({ games_at_30: strength.n, games_estimated: strength.all }, true),
     ...(strength.n === null ? [] : [el("p", "fine", t("mk.runsAt", { res: strength.res, set: t(`level.${strength.set}`) }))])] : []));
   const max = scaleMax(Math.max(0, ...games.map((g) => g.fps_high ?? 0)));
   if (games.length) list.replaceChildren(...firstPart(games, all, more).map((game) => gameCard({ game, art: art[game.game_key], needs: undefined, notes: game.details }, max)));

@@ -1,16 +1,24 @@
 // Check page: the number, the form, then the answer, every game and how to read it.
 import { retry, runAll } from "../actions.js";
 import { getGameArt, getOptions, userMessage } from "../api.js";
+import { backdrop, cover } from "../components/cover.js";
 import { mountCatalog } from "../components/catalog.js";
+import { mountFeel } from "../components/feel.js";
 import { mountMachineFields, mountQuality } from "../components/machineFields.js";
 import { failure } from "../components/message.js";
 import { mountNumber } from "../components/number.js";
+import { mountRail } from "../components/rail.js";
 import { mountResultCard } from "../components/resultCard.js";
 import { mountShell } from "../components/shell.js";
 import { onLang, t } from "../i18n.js";
+import { getMarket, type Listing } from "../market/api.js";
+import { laptopCard } from "../market/parts.js";
+import { mountTray } from "../market/tray.js";
+import { reveal } from "../motion/move.js";
 import { full } from "../motion/prefs.js";
 import { readLink, writeLink } from "../share.js";
 import { getState, setState, watch } from "../state.js";
+import type { Options } from "../types.js";
 import { byId, fillSelect } from "../utils/dom.js";
 
 // sections that have pages of their own: old links still arrive, with the laptop they carried
@@ -41,18 +49,43 @@ watch((s) => s.slow, draw);
 onLang(draw);
 watch((s) => s.estimate, ({ status }) => { answer.hidden = status === "idle"; });
 
-mountResultCard(number, (key) => Array.from(game.options).find((option) => option.value === key)?.text ?? key, retry);
+mountResultCard(number, (key) => Array.from(game.options).find((option) => option.value === key)?.text ?? key, (key) => {
+  const own = getState().art[key], id = own?.steam_app_id ?? games.find((g) => g.key === key)?.steam_appid ?? null;
+  return own?.image || id ? cover("", own?.image ?? null, id, true) : null;
+}, retry);
 mountCatalog(retry);
 
-// the reading lesson: the picture follows the step in the middle of the screen
-const stage = byId("story-stage"), steps = Array.from(document.querySelectorAll(".story__steps > li"));
-const eye = new IntersectionObserver((entries) => {
-  for (const { isIntersecting, target } of entries) if (isIntersecting) {
-    stage.dataset.step = String(steps.indexOf(target) + 1);
-    steps.forEach((step) => step.classList.toggle("is-on", step === target));
-  }
-}, { rootMargin: "-48% 0px -48% 0px" });
-steps.forEach((step) => eye.observe(step));
+// the chosen game: its picture behind the number, its cover marked on the shelf
+let rail: ReturnType<typeof mountRail> | null = null, games: Options["games"] = [], behind = "";
+const art = getGameArt().then((found) => { setState({ art: found }); return found; });
+async function dress(): Promise<void> {
+  const key = game.value, pictures = await art;
+  if (key !== game.value || behind === key) return;
+  behind = key;
+  rail?.mark(key);
+  if (!(navigator as { connection?: { saveData?: boolean } }).connection?.saveData)
+    backdrop(byId("hero-art"), pictures[key]?.image ?? null, pictures[key]?.steam_app_id ?? games.find((g) => g.key === key)?.steam_appid ?? null);
+}
+game.addEventListener("change", () => void dress());
+/** A cover was pressed: with a laptop in the form the answer comes at once, without one the form asks for it. */
+function pickGame(key: string): void {
+  game.value = key;
+  void dress();
+  scrollTo({ top: 0, behavior: full() ? "smooth" : "auto" });
+  if (byId<HTMLInputElement>("gpu").value || byId<HTMLInputElement>("cpu").value) send(true);
+}
+mountFeel();
+
+// a few laptops from the market; without any the section stays away
+let laptops: Listing[] = [];
+const drawMarket = (): void => { byId("market").hidden = !laptops.length; byId("home-market").replaceChildren(...laptops.map((laptop) => laptopCard(laptop))); };
+async function loadMarket(): Promise<void> {
+  try { laptops = (await getMarket()).laptops.slice(0, 4); } catch { return; }
+  drawMarket();
+  reveal(byId("home-market").children);
+}
+mountTray();
+onLang(drawMarket);
 
 function loadOptions(): void {
   getOptions()
@@ -62,9 +95,12 @@ function loadOptions(): void {
       quality.fill(options);
       fillSelect(game, options.games.map(({ key, name }) => [key, name]));
       go.disabled = false;
+      games = options.games;
       const { gpu, cpu, ram_gb, game: chosen, resolution, setting } = link.choice;
       quality.set(resolution, setting);
       game.value = options.games.find(({ key }) => key === chosen)?.key ?? FIRST_GAME;
+      void art.then((found) => { rail ??= mountRail(games, found, pickGame); rail.mark(game.value); });
+      void dress();
       if (gpu && cpu) {                                // a shared link repeats its check
         machine.set({ gpu, cpu, ...(ram_gb ? { ram_gb } : {}) });
         send(false);
@@ -75,5 +111,5 @@ function loadOptions(): void {
 }
 if (!moved) {
   loadOptions();
-  void getGameArt().then((art) => setState({ art }));
+  void loadMarket();
 }

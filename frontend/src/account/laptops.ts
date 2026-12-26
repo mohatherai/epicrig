@@ -5,7 +5,7 @@ import { mountCombo } from "../components/combo.js";
 import { PRESETS } from "../components/presets.js";
 import { onLang, t } from "../i18n.js";
 import { laptopPage, photoUrl } from "../market/api.js";
-import { conditionBadge, cover, price } from "../market/parts.js";
+import { conditionBadge, stage, price } from "../market/parts.js";
 import { notify } from "../state.js";
 import { byId, el, fillSelect, ltr, named } from "../utils/dom.js";
 import { addPhoto, laptops, photo, saveLaptop, sendPrivate, showLaptop, type LaptopInput, type OwnLaptop, type SellerRules } from "./api.js";
@@ -61,7 +61,7 @@ export function mountLaptops(open: boolean, seller: SellerRules | null = null): 
       if (visible) { const link = el("a", "btn", t("la.see")); link.href = laptopPage(laptop.listing_id); buttons.append(link); }
     }
     text.append(buttons, problem);
-    item.append(cover(laptop.photos[0]?.file_path), text);
+    item.append(stage(laptop.photos.slice(0, 1).map((photo) => photo.file_path)), text);
     return item;
   }
   const drawList = (): void => list.replaceChildren(...(all.length ? all.map(row) : [el("li", "muted", t("la.none"))]));

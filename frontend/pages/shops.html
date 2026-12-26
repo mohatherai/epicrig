@@ -7,11 +7,23 @@
   {{>header}}
   <main id="main" tabindex="-1">
     <section class="section top" id="list" aria-labelledby="h1"><div class="wrap">
-      <header class="head"><p class="kicker">{{mk.k}}</p><h1 id="h1">{{mk.t}}</h1><p class="lead">{{mk.p}}</p></header>
-      <div id="mk-message"></div><ul class="steps links shoplist" id="mk-shops"></ul>
-      <section class="block" id="private" data-section="pm.t" aria-labelledby="private-title"><h2 id="private-title">{{pm.t}}</h2><p class="muted">{{pm.p}}</p>
-        <ul class="cards" id="mk-private"></ul><p id="mk-none" class="callout" hidden>{{pm.none}}</p>
-        <p class="private-sell"><a class="btn" href="sell.html">{{pm.sell}}</a></p></section>
+      <div class="spot">
+        <header class="head"><p class="kicker">{{mk.k}}</p><h1 id="h1">{{mk.t}}</h1><p class="lead">{{mk.p}}</p></header>
+        <div id="mk-spot" hidden></div>
+      </div>
+      <form class="panel finder" id="mk-filter" role="search" autocomplete="off" hidden>
+        <div class="field f-play"><label for="mk-game">{{mk.play}}</label><select class="control" id="mk-game"></select></div>
+        <div class="field f-q"><label for="mk-q">{{mk.search}}</label><input class="control" id="mk-q" type="search" maxlength="100" placeholder="RTX 3050" dir="auto"></div>
+        <div class="field"><label for="mk-budget">{{mk.budget}}</label><select class="control" id="mk-budget"></select></div>
+        <div class="field"><label for="mk-sort">{{lib.sort}}</label><select class="control" id="mk-sort"></select></div>
+        <div class="chips" id="mk-kind" role="group" aria-label="{{en:mk.kind}}" data-label="mk.kind"></div>
+        <div class="finder__say"><span id="mk-count" role="status"></span><span id="mk-scale">{{mk.scale}}</span></div>
+      </form>
+      <div id="mk-message"></div>
+      <ul class="cards" id="mk-cards"></ul>
+      <p class="fine" id="mk-private-note" hidden>{{pm.p}}</p>
+      <section class="block" id="shops" data-section="sec.list" aria-labelledby="shops-title" hidden><h2 id="shops-title">{{sec.list}}</h2><ul class="shoplist" id="mk-shops"></ul></section>
+      <div class="panel panel--hot more__in block" data-reveal><div class="stack"><h2>{{pm.sell}}</h2><p>{{pm.sellP}}</p></div><a class="btn btn--go" data-magnet href="sell.html"><span>{{pm.sellGo}}</span></a></div>
     </div></section>
   </main>
   {{>footer}}

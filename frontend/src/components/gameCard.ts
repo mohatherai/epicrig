@@ -1,13 +1,13 @@
 // One game: a card in the grid, and the dialog it opens into with all the evidence.
-import { serverList, setServerText, t } from "../i18n.js";
+import { setServerText, t } from "../i18n.js";
 import { morph, openBar } from "../motion/move.js";
 import { isGiven, type GameArtEntry, type GameCard, type RequirementGame } from "../types.js";
 import { el, ltr, named } from "../utils/dom.js";
 import { fpsRange } from "../utils/format.js";
-import { confidenceLine, noEstimate, verdictBadge } from "./badge.js";
+import { noEstimate, verdictBadge } from "./badge.js";
 import { needChips } from "./checklist.js";
 import { cover } from "./cover.js";
-import { facts } from "./facts.js";
+import { facts, making } from "./facts.js";
 import { gauge } from "./gauge.js";
 import { rangeBar } from "./rangeBar.js";
 import { term } from "./term.js";
@@ -24,11 +24,10 @@ function details({ game, needs, notes, art }: GameView, close: () => void): Node
   title.append(named("h3", game.game_name));
   if (game.year !== null) title.append(el("p", "fine", t("card.steam", { year: game.year })));
   head.append(picture({ game, needs, notes, art }, true), title, shut);
-  const dial = el("div", "stack center"), label = el("p", "fine"), verdict = el("p");
+  const dial = el("div", "stack center"), verdict = el("p");
   if (isGiven(game)) {
-    label.append(`${t("range.full")} · ${t("label.unmeasured")}`);
     verdict.append(verdictBadge(game.verdict));
-    dial.append(gauge(game), label, verdict);
+    dial.append(gauge(game), verdict);
     side.append(facts(game));
   } else {
     verdict.append(noEstimate());
@@ -36,7 +35,7 @@ function details({ game, needs, notes, art }: GameView, close: () => void): Node
   }
   if (needs) { const line = el("p"); line.append(term("needs")); side.append(line, needChips(needs)); }
   if (game.ram_note) { const ram = el("p", "callout callout--warn"); setServerText(ram, game.ram_note); side.append(ram); }
-  if (notes.length > 0) { const list = el("ul", "notes"); serverList(list, notes); side.append(list); }
+  side.append(...making(notes));
   body.append(dial, side);
   return [head, body];
 }
@@ -77,7 +76,7 @@ export function gameCard(view: GameView, max: number): HTMLLIElement {
     const number = ltr(fpsRange(game.fps_low, game.fps_high), "strong", "game__n"), bar = rangeBar(game, max);
     number.append(el("small", "", " FPS"));
     line.append(number, verdictBadge(game.verdict, true));
-    text.append(head, line, bar, confidenceLine(game.confidence));
+    text.append(head, line, bar);
     openBar(bar);
   } else {
     line.append(noEstimate());

@@ -1,7 +1,7 @@
 // Verdict badges: one place decides how an answer looks. Each kind has its own icon, words and fill.
 import { icon } from "../icons.js";
 import { t } from "../i18n.js";
-import type { Confidence, Tone, Verdict } from "../types.js";
+import type { Tone, Verdict } from "../types.js";
 import { el } from "../utils/dom.js";
 
 const VERDICT_TONE: Record<Verdict, Tone> = {
@@ -28,6 +28,3 @@ export const verdictBadge = (verdict: Verdict, short = false): HTMLSpanElement =
 
 /** In place of a verdict, when we have nothing to say. */
 export const noEstimate = (): HTMLSpanElement => badge(t("result.none"), "neutral");
-
-/** "High confidence", small, next to a range. */
-export const confidenceLine = (confidence: Confidence): HTMLElement => el("p", "fine", t(`confidence.${confidence}`));

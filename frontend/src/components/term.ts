@@ -2,7 +2,7 @@
 import { onLang, t } from "../i18n.js";
 import { el } from "../utils/dom.js";
 
-export type Term = "range" | "likely" | "confidence" | "samples" | "tier" | "needs";
+export type Term = "range" | "likely" | "samples" | "tier" | "needs";
 
 const bubble = el("div", "tip");
 bubble.id = "tip";

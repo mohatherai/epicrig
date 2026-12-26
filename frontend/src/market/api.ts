@@ -22,6 +22,15 @@ export const getListing = (id: string): Promise<Listing> => request(`${API}/list
 
 export const getPrivate = (): Promise<Listing[]> => request(`${API}/listings`, undefined, FAILED);
 
+/** Everything for sale: featured first, then the newest. The shops answer one by one; a shop that fails is left out. */
+export async function getMarket(): Promise<{ shops: ShopCard[]; laptops: Listing[] }> {
+  const [shops, own] = await Promise.all([getShops(), getPrivate()]);
+  const pages = await Promise.allSettled(shops.map(({ slug }) => getShop(slug)));
+  if (shops.length && pages.every((page) => page.status === "rejected")) throw (pages[0] as PromiseRejectedResult).reason;
+  const laptops = [...own, ...pages.flatMap((page) => (page.status === "fulfilled" ? page.value.listings : []))];
+  return { shops, laptops: laptops.sort((a, b) => Number(b.featured) - Number(a.featured) || b.listing_id - a.listing_id) };
+}
+
 export async function getListingFps(id: number, resolution: number, setting: string): Promise<Strength & { games: CatalogResponse }> {
   const answer = await request<Strength & { results: Estimate[] }>(`${API}/listings/${id}/fps?resolution=${resolution}&setting=${setting}`, undefined, FAILED);
   return { ...answer, games: await addGameInfo(answer.results) };

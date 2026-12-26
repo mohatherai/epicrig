@@ -53,7 +53,7 @@ interface Named { items: string[] }
 let gameList: Promise<Game[]> | null = null;
 
 /** The list of games is asked for once and shared; a failure is forgotten, so "Try again" asks again. */
-function getGames(): Promise<Game[]> {
+export function getGames(): Promise<Game[]> {
   gameList ??= request<{ games: Game[] }>(`${API}/games`, undefined, "Could not load the games list.")
     .then((answer) => answer.games)
     .catch((err: unknown) => { gameList = null; throw err; });
@@ -75,7 +75,7 @@ export async function getOptions(): Promise<Options> {
   ]);
   return {
     ...hardware, resolutions: menu.resolutions, settings: menu.settings,
-    games: games.map(({ key, name }) => ({ key, name })).sort((a, b) => a.name.localeCompare(b.name)),
+    games: games.map(({ key, name, steam_appid }) => ({ key, name, steam_appid })).sort((a, b) => a.name.localeCompare(b.name)),
   };
 }
 

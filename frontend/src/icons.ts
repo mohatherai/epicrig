@@ -2,6 +2,7 @@
 import type { Tone } from "./types.js";
 
 const PATHS: Record<Tone, string> = {
+  hot: "M12 3l2.600 6 6.400.6-4.900 4.200 1.500 6.200L12 16.700 6.400 20l1.500-6.200L3 9.600 9.400 9z",      // star
   best: "M2 13l4.5 4.5L16 7 M12 16.500l1.500 1L23 7",       // two ticks
   good: "M4 13l5 5L20 7",                                    // one tick
   warn: "M12 3v11 M12 19v1.500",                             // !

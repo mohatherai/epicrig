@@ -37,6 +37,7 @@ export function gauge(r: Given): HTMLElement {
   const figure = el("div", "gauge__n"), number = ltr(fpsRange(low, high), "strong");
   figure.append(number, el("span", "", "FPS"));
   box.append(svg, figure);
+  box.dataset.verdict = r.verdict;
   box.setAttribute("role", "img");
   box.setAttribute("aria-label", spoken(r));
   const step = (x: number): void => { band.setAttribute("stroke-dasharray", `0 ${start} ${length * x} 100`); number.textContent = fpsRange(Math.round(low * x), Math.round(high * x)); };

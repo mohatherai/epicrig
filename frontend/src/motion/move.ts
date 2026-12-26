@@ -37,8 +37,9 @@ export function tween(from: number, to: number, step: (value: number) => void, l
 
 /** Old and new state of the page melt into each other (list to detail). Without support or in light mode it just changes. */
 export function morph(change: () => void): void {
-  if (full() && "startViewTransition" in document) document.startViewTransition(change);
-  else change();
+  if (!full() || !("startViewTransition" in document)) { change(); return; }
+  const { ready, finished } = document.startViewTransition(change);
+  for (const step of [ready, finished]) step.catch(() => undefined);      // a newer change or a hidden tab skips the move, not the change
 }
 
 /** Pointer effects, for a mouse only: cards tilt, main buttons lean in, a light follows, a sight locks onto what can be pressed. */

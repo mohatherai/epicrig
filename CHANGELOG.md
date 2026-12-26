@@ -1,5 +1,23 @@
 # Changelog
 
+## 2026-12-26 (new look)
+
+Only the pages changed: the data, the model and the server did not.
+
+### Changed
+- Gunmetal, orange and ice in place of violet and magenta; new icons, digits and share picture.
+- Check page: the picture of the chosen game stands behind the number, a shelf of covers, a slider to feel the FPS, laptops from the market.
+- Market: every laptop on one page with search, budget, order and kind. Choose a game and each card shows its FPS range. Pick two laptops to compare them.
+- Every game has a picture: Steam's, or one of 11 drawn for the games that are not on Steam.
+- The labels about confidence and the "not a promise" lines are gone. Ranges stay ranges; notes are under "How we got this".
+- Compare counts the games each laptop runs at 30 and 60 FPS. It still names no winner when the data is thin.
+
+### Removed
+- The city drawings and the moving ticker.
+
+### Undo
+- `git checkout before-redesign-2026-12-26 -- frontend`, then `npm run build` in `frontend`.
+
 ## 2026-12-26 (training and own measurements on PostgreSQL)
 
 Nothing in the project needs SQL Server any more. The model in use did not change.

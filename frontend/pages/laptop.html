@@ -10,10 +10,10 @@
       <div id="mk-message"></div>
       <div id="mk-page" hidden>
         <div class="detail">
-          <div class="stack"><div id="mk-photos"></div><h1 id="h1"></h1><h2 class="sr">{{mk.specs}}</h2><dl class="facts" id="mk-specs"></dl>
+          <div class="stack"><h1 id="h1"></h1><div id="mk-photos"></div><h2 class="sr">{{mk.specs}}</h2><dl class="specs" id="mk-specs"></dl>
             <div class="stack" id="mk-words-box"><h2 id="mk-words-title">{{mk.words}}</h2><p class="words" id="mk-words" dir="auto"></p></div></div>
           <aside class="panel stack">
-            <p class="fine">{{mk.price}}</p><div class="game__line" id="mk-price"></div><p class="fine" id="mk-updated"></p>
+            <p class="fine">{{mk.price}}</p><div class="game__line" id="mk-price"></div><p class="fine" id="mk-updated"></p><div id="mk-pick"></div>
             <div class="stack buy"><h2>{{mk.strength}}</h2><div id="mk-strength" role="status"></div></div>
             <form class="stack form buy" id="rv-form" novalidate><h2>{{rv.t}}</h2><p class="fine">{{rv.p}}</p><p class="callout" id="rv-reward" hidden></p>
               <div class="field"><label for="rv-phone">{{rv.phone}}</label><input class="control" id="rv-phone" type="tel" dir="ltr" required maxlength="30" placeholder="07701234567" autocomplete="tel" aria-describedby="rv-privacy"><p class="fine" id="rv-privacy">{{rv.privacy}}</p></div>

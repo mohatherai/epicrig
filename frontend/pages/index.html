@@ -7,12 +7,11 @@
   {{>header}}
   <main id="main" tabindex="-1">
     <section class="hero" id="check" data-section="" aria-labelledby="h1">
-      <span class="hero__beam" aria-hidden="true"></span>
-      <div class="hero__city" aria-hidden="true"><i></i><i></i><i></i></div>
+      <div class="hero__art" id="hero-art" aria-hidden="true"></div>
       <div class="hero__words wrap">
         <div class="hero__text">
           <p class="kicker">{{hero.kicker}}</p>
-          <h1 id="h1"><span>{{hero.h1a}}</span> <span class="neon">{{hero.h1b}}</span></h1>
+          <h1 id="h1"><span>{{hero.h1a}}</span> <span class="heat">{{hero.h1b}}</span></h1>
           <p class="lead">{{hero.p}}</p>
         </div>
       </div>
@@ -32,7 +31,12 @@
       </form>
     </section>
 
-    <div class="ticker" aria-hidden="true"><div class="ticker__run">{{>ticker}}{{>ticker}}</div></div>
+    <section class="rail" id="covers" data-section="rail.t" aria-labelledby="rail-title">
+      <div class="wrap rail__head"><h2 id="rail-title">{{rail.t}}</h2><div class="rail__move">
+        <button type="button" class="btn" id="rail-back"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg><span class="sr">{{rail.back}}</span></button>
+        <button type="button" class="btn" id="rail-next"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 5l7 7-7 7"/></svg><span class="sr">{{rail.next}}</span></button></div></div>
+      <ul class="rail__list" id="rail"></ul>
+    </section>
 
     <section id="answer" class="section" data-section="sec.answer" aria-labelledby="result-title" hidden>
       <div class="wrap">
@@ -52,22 +56,24 @@
       </div>
     </section>
 
-    <section id="story" class="story" data-section="sec.story" aria-labelledby="story-title">
-      <div class="wrap story__in">
-        <div class="story__pin">
-          <p class="kicker">{{story.k}}</p><h2 id="story-title">{{story.t}}</h2>
-          <div class="panel story__panel" id="story-stage" data-step="1" dir="ltr" aria-hidden="true">
-            <div class="story__fig"><b class="s1">43–96</b><b class="s2">×2.2</b><b class="s3">43</b><b class="s4">12</b></div>
-            <div class="range range--xl"><span class="range__band"></span><span class="range__line"></span><span class="range__line"></span><span class="range__low"></span></div>
-            <div class="ticks"><span>0</span><span>30</span><span>60</span><span>120</span></div>
-            <div class="story__dots"></div>
-          </div>
-          <p class="fine">{{story.ex}}</p>
+    <section class="section" id="market" data-section="nav.market" aria-labelledby="market-title" hidden>
+      <div class="wrap">
+        <header class="head account-head"><div class="stack"><h2 id="market-title">{{home.market}}</h2><p class="muted">{{home.marketP}}</p></div><a class="btn" href="shops.html">{{home.marketGo}}</a></header>
+        <ul class="cards" id="home-market"></ul>
+      </div>
+    </section>
+
+    <section class="section" id="feel" data-section="sec.feel" aria-labelledby="feel-title">
+      <div class="wrap feel">
+        <div class="stack"><h2 id="feel-title">{{feel.t}}</h2><p class="lead">{{feel.p}}</p>
+          <div class="feel__ex"><p class="fine">{{feel.ex}}</p><div class="range" role="img" aria-label="43–96 FPS" id="feel-example"></div></div></div>
+        <div class="panel feel__box">
+          <div class="feel__top"><p class="feel__n" dir="ltr"><output id="feel-n" for="feel-fps">30</output> <small>FPS</small></p><p id="feel-verdict" role="status"></p></div>
+          <div class="feel__lane" id="feel-lane" aria-hidden="true"><i></i></div>
+          <input type="range" id="feel-fps" min="10" max="130" value="30" aria-label="FPS">
+          <div class="chips" id="feel-chips" dir="ltr"></div>
+          <p class="fine">{{feel.note}}</p>
         </div>
-        <ol class="story__steps">
-          <li><h3>{{story.1.t}}</h3><p>{{story.1.p}}</p></li><li><h3>{{story.2.t}}</h3><p>{{story.2.p}}</p></li>
-          <li><h3>{{story.3.t}}</h3><p>{{story.3.p}}</p></li><li><h3>{{story.4.t}}</h3><p>{{story.4.p}}</p></li>
-        </ol>
       </div>
     </section>
 

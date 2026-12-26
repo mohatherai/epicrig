@@ -5,7 +5,7 @@ export const PAGES: Record<string, Pair> = {
   "t.home": ["EpicRig: will your laptop run it?", "EpicRig: هل يشغّل لابتوبك اللعبة؟"],
   "t.compare": ["Compare two laptops | EpicRig", "قارن بين لابتوبين | EpicRig"],
   "t.games": ["Steam games | EpicRig", "ألعاب Steam | EpicRig"],
-  "t.about": ["How it works and what the data can’t tell | EpicRig", "كيف يعمل، وما لا تقوله البيانات | EpicRig"],
+  "t.about": ["How it works | EpicRig", "كيف يعمل | EpicRig"],
   "t.guide": ["How to measure FPS | EpicRig", "كيف تقيس الإطارات | EpicRig"],
   "t.shops": ["Market | EpicRig", "السوق | EpicRig"],
   "t.shop": ["Shop | EpicRig", "متجر | EpicRig"],
@@ -20,32 +20,32 @@ export const PAGES: Record<string, Pair> = {
   "nav.motion": ["Motion", "الحركة"], "motion.full": ["Full", "كاملة"], "motion.light": ["Light", "خفيفة"],
   "motion.hint": ["Light motion keeps the page still and saves battery.", "الحركة الخفيفة تُبقي الصفحة ثابتة وتوفّر البطارية."],
 
-  "hero.kicker": ["FPS estimates for cheap laptops", "تقدير الإطارات للابتوبات الرخيصة"],
+  "hero.kicker": ["FPS check for more than 200 games", "فحص الإطارات لأكثر من 200 لعبة"],
   "hero.h1a": ["Will your laptop", "هل يشغّل لابتوبك"], "hero.h1b": ["run it?", "اللعبة؟"],
-  "hero.p": ["Pick your parts and a game. The number becomes your estimate, with the range around it and how sure we are.", "اختر قطع لابتوبك ولعبة. يتحول الرقم إلى تقديرك، ومعه المدى حوله ومدى ثقتنا به."],
+  "hero.p": ["Pick your laptop and a game. See the FPS you can expect before you play or buy.", "اختر لابتوبك ولعبتك، وشاهد الإطارات المتوقعة قبل أن تلعب أو تشتري."],
   "idle.t": ["30 FPS", "30 إطاراً"], "idle.p": ["The line we call playable. Yours goes here.", "الحد الذي نعدّه قابلاً للعب. رقمك يظهر هنا."],
-  "console.common": ["Common laptops", "لابتوبات شائعة"], "result.more": ["See the full result", "شاهد النتيجة كاملة"],
-
-  "tick.1": ["A range, never a promise", "مدى وليس وعداً"], "tick.2": ["30 FPS: playable", "30 إطاراً: قابل للعب"], "tick.3": ["60 FPS: smooth", "60 إطاراً: سلس"],
-  "tick.4": ["Estimate, not measured", "تقدير، غير مُقاس"], "tick.5": ["No account, no tracking", "بلا حساب وبلا تتبّع"], "tick.6": ["Built for cheap laptops", "للابتوبات الرخيصة"],
+  "console.common": ["Common laptops", "لابتوبات شائعة"], 
 
   "games.t": ["Every game on this laptop", "كل الألعاب على هذا اللابتوب"],
-  "games.p": ["Estimates, not measured, best first. The number and the bright band are the full range. With high confidence, a mark shows the most likely FPS. Open a game for the evidence.", "تقديرات غير مُقاسة، الأفضل أولاً. الرقم والجزء المضيء هما المدى الكامل. ومع الثقة العالية تبيّن علامة الرقم الأرجح. افتح أي لعبة لترى الأدلة."],
-
-  "story.k": ["How to read it", "كيف تقرأ النتيجة"], "story.t": ["One bar, four questions", "شريط واحد وأربعة أسئلة"],
-  "story.ex": ["Example: Grand Theft Auto V on a GeForce GTX 1650 laptop, 720p, Low. Estimate, not measured.", "مثال: Grand Theft Auto V على لابتوب بكرت GeForce GTX 1650، بدقة 720p وإعداد منخفض. تقدير، غير مُقاس."],
-  "story.1.t": ["What FPS should I expect?", "كم إطاراً أتوقع؟"], "story.1.p": ["Something inside the bright band. We set it so that about 8 in 10 results should fall inside.", "رقماً داخل الجزء المضيء. ضبطناه بحيث يُتوقع أن تقع داخله نحو 8 من كل 10 نتائج."],
-  "story.2.t": ["Why not one number?", "لماذا ليس رقماً واحداً؟"], "story.2.p": ["Because we would be guessing. Here the top is 2.2 times the bottom; a longer band means we know less. Only with high confidence do we add a mark at the most likely FPS.", "لأننا سنكون نخمّن. هنا الأعلى يساوي 2.2 ضعف الأدنى، وكلما طال الجزء قلّت معرفتنا. ولا نضيف علامة عند الرقم الأرجح إلا مع الثقة العالية."],
-  "story.3.t": ["So, can I play?", "إذن، هل يمكنني اللعب؟"], "story.3.p": ["The verdict looks at the low end only. Here the low end is 43, over the 30 line but under 60, so we say “Playable” and not “Smooth”.", "الحكم ينظر إلى الحد الأدنى فقط. هنا الحد الأدنى 43، فوق خط 30 وتحت 60، لذلك نقول «قابل للعب» وليس «سلس»."],
-  "story.4.t": ["How sure are you?", "ما مدى ثقتكم؟"], "story.4.p": ["High, medium or low. It depends on how many tests we have and how well we did on similar ones. Here: 12 tests of this card in this game, medium confidence.", "عالية أو متوسطة أو منخفضة. يعتمد ذلك على عدد اختباراتنا وعلى دقتنا في الحالات المشابهة. هنا 12 اختباراً لهذا الكرت في هذه اللعبة، والثقة متوسطة."],
+  "games.p": ["Expected FPS, best first. Open a game for the details.", "الإطارات المتوقعة، الأفضل أولاً. افتح أي لعبة لترى التفاصيل."],
 
   "band.t": ["Your game is not here?", "لعبتك ليست هنا؟"], "band.p": ["Search the Steam games and compare what each one asks for with your laptop.", "ابحث في ألعاب Steam وقارن ما تطلبه كل لعبة بلابتوبك."],
 
-  "about.k": ["The method", "الطريقة"], "about.h": ["Honest by design", "الصدق أولاً"], "about.p": ["We would rather say “we don’t know” than show a nice number.", "نفضّل أن نقول «لا نعرف» على أن نعرض رقماً جميلاً."],
-  "limits.t": ["What the data can’t tell you", "ما لا تقوله البيانات"],
+  "about.k": ["How it works", "كيف يعمل"], "about.h": ["Built on real tests", "مبني على اختبارات حقيقية"], "about.p": ["Every estimate starts from published benchmark results.", "كل تقدير يبدأ من نتائج اختبارات منشورة."],
+  "limits.t": ["Good to know", "معلومات مفيدة"],
 
   "guide.k": ["Measuring guide", "دليل القياس"], "guide.on": ["On this page", "في هذه الصفحة"],
 
   "foot.shops": ["Shop sign-in", "دخول المتاجر"],
-  "foot.t": ["Estimates, not measurements.", "تقديرات وليست قياسات."],
+  "foot.t": ["Know before you buy.", "اعرف قبل أن تشتري."],
+  "rail.t": ["Pick your game", "اختر لعبتك"],
+  "rail.back": ["Earlier games", "الألعاب السابقة"],
+  "rail.next": ["More games", "المزيد من الألعاب"],
+  "home.market": ["From the market", "من السوق"],
+  "home.marketP": ["Laptops for sale now, with what each one can play.", "لابتوبات معروضة الآن، ومعها ما يشغّله كل واحد."],
+  "home.marketGo": ["Open the market", "افتح السوق"],
+  "feel.t": ["Feel the FPS", "جرّب الإطارات بعينك"],
+  "feel.p": ["Move the slider and watch the target. 30 is playable, 60 is smooth.", "حرّك المؤشر وراقب الهدف. 30 قابل للعب، و60 سلس."],
+  "feel.ex": ["Example: Grand Theft Auto V on a GeForce GTX 1650 laptop, 720p, Low: 43–96 FPS expected.", "مثال: Grand Theft Auto V على لابتوب بكرت GeForce GTX 1650، بدقة 720p وإعداد منخفض: المتوقع 43–96 إطاراً."],
+  "feel.note": ["Your screen shows at most its own refresh rate, usually 60 Hz.", "شاشتك تعرض معدل تحديثها كحد أقصى، وهو عادة 60 هرتز."],
 };

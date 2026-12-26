@@ -8,7 +8,7 @@ export type Confidence = "high" | "medium" | "low" | "none";
 export interface Options {
   gpus: string[];
   cpus: string[];
-  games: { key: string; name: string }[];
+  games: { key: string; name: string; steam_appid: number | null }[];
   resolutions: number[];
   settings: string[];
 }
@@ -109,7 +109,7 @@ export type Remote<T> =
   | { status: "ready"; data: T }
   | { status: "error"; message: string };
 
-export type Tone = "best" | "good" | "warn" | "fail" | "neutral";
+export type Tone = "hot" | "best" | "good" | "warn" | "fail" | "neutral";
 
 export interface ToastMessage {
   id: number;
