@@ -11,9 +11,11 @@
       <div id="admin-message"></div>
       <div id="admin-page" hidden>
         <header class="head account-head"><div><p class="kicker">{{ad.k}}</p><h1 id="h1">{{ad.t}}</h1></div><button type="button" class="btn" id="sign-out"><span>{{ac.signout}}</span></button><p class="problem" id="out-problem" role="alert" hidden></p></header>
-        <nav class="chips" aria-label="{{en:ad.nav}}" data-label="ad.nav"><a class="chip" href="sales.html">{{sa.t}}</a><a class="chip" href="sellers.html">{{pa.t}}</a><a class="chip" href="#a-shops">{{ad.shops}}</a><a class="chip" href="#a-invites">{{ad.invites}}</a><a class="chip" href="#a-settings">{{ad.settings}}</a><a class="chip" href="#a-account">{{ad.account}}</a></nav>
-        <section class="block" id="a-shops" data-section="ad.shops"><h2>{{ad.shops}}</h2><ul class="columns" id="shops"></ul></section>
-        <section class="block" id="a-invites" data-section="ad.invites"><h2>{{ad.invites}}</h2>
+        <nav class="jump jump--wide" aria-label="{{en:ad.nav}}" data-label="ad.nav"><a href="sales.html">{{sa.t}}</a><a href="sellers.html">{{pa.t}}</a><a href="#a-shops">{{ad.shops}}</a><a href="#a-invites">{{ad.invites}}</a><a href="#a-settings">{{ad.settings}}</a><a href="#a-account">{{ad.account}}</a></nav>
+        <section class="today" aria-labelledby="today-t"><h2 id="today-t">{{bo.today}}</h2><div id="tasks"></div></section>
+        <div class="tiles" id="tiles"></div>
+        <section class="block" id="a-shops" data-section="ad.shops"><h2 id="a-shops-t">{{ad.shops}}</h2><ul class="columns" id="shops"></ul></section>
+        <section class="block" id="a-invites" data-section="ad.invites"><h2 id="a-invites-t">{{ad.invites}}</h2>
           <div class="columns">
             <form class="panel stack form" id="invite-form" novalidate><h3>{{ad.make}}</h3><p class="muted">{{ad.makeP}}</p>
               <div class="field"><label for="shop">{{jo.shop}}</label><input class="control" id="shop" required maxlength="100" dir="auto" autocomplete="off"></div>

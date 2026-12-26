@@ -1,5 +1,19 @@
 # Changelog
 
+## 2026-12-26 (second round of the new look)
+
+Same colours and words; more detail and motion. Only the pages changed.
+
+### Changed
+- The window of a game: its large picture, a richer dial, what the range means at 30 and 60 FPS, minimum and recommended parts side by side, and arrows (also on the keyboard) to the next game.
+- Compare: every game with its picture, the games that reach 30 FPS on one laptop only, filters and a search. Games without an estimate on one laptop are counted, not listed.
+- The moving strip is back on the Check page, now with game pictures. It stops under the mouse and in light motion.
+- My shop, private seller and the three admin pages: number tiles, a menu that follows, counts beside headings, lines for money and time left, drawn empty places, loading shapes, and a row that lights up when it changed. The admin page lists everything that waits for an answer.
+- New photos of a laptop are shown before the form is saved.
+
+### Undo
+- `git checkout 1589e4e -- frontend`, delete `src/account/board.ts`, `src/components/gameSheet.ts` and `src/components/ticker.ts`, then `npm run build` in `frontend`.
+
 ## 2026-12-26 (new look)
 
 Only the pages changed: the data, the model and the server did not.

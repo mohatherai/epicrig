@@ -26,7 +26,8 @@ export function gauge(r: Given): HTMLElement {
   svg.setAttribute("viewBox", "-12 -8 224 160");
   svg.setAttribute("aria-hidden", "true");
   const band = shape("band", ARC), start = share(low), length = Math.max(1, share(high) - start);
-  svg.append(shape("track", ARC), band);
+  const ring = shape("ring", Array.from({ length: Math.floor(max / 10) + 1 }, (_, i) => `M${at(share(i * 10) / 100, R - 15)}L${at(share(i * 10) / 100, R - 11)}`).join(""));      // one mark every 10 FPS
+  svg.append(shape("track", ARC), ring, band);
   for (const fps of [30, 60]) {
     svg.append(shape("line", `M${at(share(fps) / 100, R - 9)}L${at(share(fps) / 100, R + 9)}`));
     const label = document.createElementNS(NS, "text"), [x, y] = at(share(fps) / 100, R + 19).split(" ");

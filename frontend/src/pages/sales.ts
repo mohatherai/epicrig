@@ -1,5 +1,6 @@
 // The admin's page of reservations, sales and money. Money moves outside the site: here it is only written down.
 import * as api from "../account/api.js";
+import { drawCount, drawRows, drawTiles, forgetRows, meter, mountMenu, nameplate, none, waitingRoom, type Entry } from "../account/board.js";
 import { feeRow } from "../account/fees.js";
 import { dinars, pressing } from "../account/form.js";
 import { date, iqd, row } from "../account/parts.js";
@@ -19,12 +20,6 @@ const page = byId("sales-page"), message = byId("sales-message"), filter = byId<
 const STATES: ReservationState[] = ["open", "wait_buyer", "wait_shop", "sold", "not_sold", "dispute", "cancelled", "expired"];
 let all: api.Sales | null = null;
 const put = (next: api.Sales, done?: string): void => { all = next; draw(); if (done) notify("good", t(done)); };
-
-function tile(key: string, text: string): HTMLElement {
-  const box = el("div", "score__tile");
-  box.append(ltr(text, "strong"), el("span", "fine", t(key)));
-  return box;
-}
 
 /** Each part keeps its own direction, so an English shop name does not scramble an Arabic date. */
 function line(parts: (string | null)[]): HTMLElement {
@@ -57,8 +52,8 @@ function shopPayment(shop: api.ShopBalance): HTMLElement {
 }
 function shopCard(shop: api.ShopBalance): HTMLElement {
   const item = el("li", "panel stack"), facts = el("dl", "facts"), money = (n: number): HTMLElement => ltr(price(n));
-  facts.append(row(t("pl.plan"), t(`pl.${shop.plan}`)), ...(shop.monthly_fee_iqd ? [row(t("pl.fee"), money(shop.monthly_fee_iqd))] : []), row(t("sa.open"), String(shop.open)), row(t("sa.sales"), String(shop.sales)), row(t("sa.charged"), money(shop.charged_iqd)), row(t("sa.paid"), money(shop.paid_iqd)), row(t("sa.owed"), money(shop.owed_iqd)));
-  item.append(named("h3", shop.name), facts, ...(shop.owed_iqd > 0 ? [shopPayment(shop)] : []));
+  facts.append(...(shop.monthly_fee_iqd ? [row(t("pl.fee"), money(shop.monthly_fee_iqd))] : []), row(t("sa.open"), String(shop.open)), row(t("sa.sales"), String(shop.sales)), row(t("sa.charged"), money(shop.charged_iqd)), row(t("sa.paid"), money(shop.paid_iqd)), row(t("sa.owed"), money(shop.owed_iqd)));
+  item.append(nameplate(shop.name, el("p", "fine", t(`pl.${shop.plan}`))), ...(shop.charged_iqd > 0 ? [meter(shop.paid_iqd, shop.charged_iqd, t("bo.paidOf", { paid: iqd(shop.paid_iqd), all: iqd(shop.charged_iqd) }))] : []), facts, ...(shop.owed_iqd > 0 ? [shopPayment(shop)] : []));
   return item;
 }
 
@@ -78,9 +73,9 @@ function payment(one: api.Payment): HTMLElement {
   return item;
 }
 
-const some = (nodes: HTMLElement[], none: string): HTMLElement[] => (nodes.length ? nodes : [el("li", "muted", t(none))]);
+const entry = (one: api.AdminReservation): Entry => ({ id: one.reservation_id, node: reservation(one), mark: `${one.state}${one.settled}` });
 function drawList(): void {
-  byId("reservations").replaceChildren(...some(all!.reservations.filter((r) => !filter.value || r.state === filter.value).map(reservation), "sa.nothing"));
+  drawRows(byId("reservations"), all!.reservations.filter((r) => !filter.value || r.state === filter.value).map(entry), none("sa.nothing", "calendar"));
 }
 function draw(): void {
   if (!all) return;
@@ -88,21 +83,24 @@ function draw(): void {
   page.hidden = false;
   fillSelect(filter, [["", t("sa.all")], ...STATES.map((s): [string, string] => [s, t(`rv.${s}`)])]);
   filter.value = chosen;
-  byId("totals").replaceChildren(tile("sa.open", iqd(totals.open)), tile("sa.sales", iqd(totals.sales)), tile("sa.paid", price(totals.paid_iqd)), tile("sa.owed", price(totals.owed_iqd)));
+  drawTiles(byId("totals"), [{ icon: "calendar", key: "sa.open", n: totals.open, href: "#s-list" }, { icon: "check", key: "sa.sales", n: totals.sales, href: "#s-list" }, { icon: "money", key: "sa.paid", n: totals.paid_iqd, money: true, href: "#s-payments" }, { icon: "scale", key: "sa.owed", n: totals.owed_iqd, money: true, href: "#s-money" }]);
   byId("s-decide").hidden = !decide.length;
-  byId("decide").replaceChildren(...decide.map(reservation));
-  byId("money").replaceChildren(...some(all.shops.map(shopCard), "sa.noShops"));
-  byId("fees").replaceChildren(...some(all.fees.map(fee), "fe.none"));
-  byId("payments").replaceChildren(...some(all.payments.map(payment), "sa.noPayments"));
+  drawRows(byId("decide"), decide.map(entry), none("sa.nothing", "scale"));
+  drawRows(byId("money"), all.shops.map((one) => ({ id: one.shop_id, node: shopCard(one), mark: `${one.charged_iqd}/${one.paid_iqd}` })), none("sa.noShops", "shop"));
+  drawRows(byId("fees"), all.fees.map((one) => ({ id: one.charge_id, node: fee(one), mark: `${one.state}${one.owed_iqd}` })), none("fe.none", "calendar"));
+  drawRows(byId("payments"), all.payments.map((one) => ({ id: one.payment_id, node: payment(one), mark: String(one.undone) })), none("sa.noPayments", "money"));
+  for (const [id, n] of [["s-decide-t", decide.length], ["s-money-t", all.shops.length], ["s-fees-t", all.fees.length], ["s-list-t", all.reservations.length], ["s-payments-t", all.payments.length]] as const) drawCount(id, n);
   drawList();
 }
-filter.addEventListener("change", drawList);
+filter.addEventListener("change", () => { forgetRows(byId("reservations")); drawList(); });
 onLang(draw);
 
 async function load(): Promise<void> {
-  message.replaceChildren();
+  waitingRoom(message);
   try {
     put(await api.sales());
+    message.replaceChildren();
+    mountMenu();
   } catch (err) {
     if (api.isSignedOut(err)) location.replace("login.html");
     else if (err instanceof ApiError && err.code === "not_allowed") location.replace("dashboard.html");

@@ -1,5 +1,6 @@
 // The admin's page: activate shops, send invites, and the settings (commission amounts, agreement).
 import * as api from "../account/api.js";
+import { drawCount, drawRows, drawTasks, drawTiles, mountMenu, nameplate, none, waitingRoom } from "../account/board.js";
 import { endingForm, endingNotice, stateOf, stateTone } from "../account/ending.js";
 import { attempt, button, dinars, mountPassword, onSubmit, value } from "../account/form.js";
 import { date, planRows, row } from "../account/parts.js";
@@ -10,14 +11,14 @@ import { mountShell } from "../components/shell.js";
 import { onLang, t } from "../i18n.js";
 import { notify } from "../state.js";
 import type { Tone } from "../types.js";
-import { byId, el, ltr, named } from "../utils/dom.js";
+import { byId, el, ltr } from "../utils/dom.js";
 
 mountShell();
 mountPassword();
 const INVITE_TONE: Record<api.InviteRow["status"], Tone> = { open: "good", used: "best", cancelled: "neutral", expired: "neutral" };
 const page = byId("admin-page"), message = byId("admin-message"), out = byId<HTMLButtonElement>("sign-out");
 const plan = byId<HTMLSelectElement>("plan"), bands = byId("bands"), english = byId<HTMLTextAreaElement>("terms-en"), arabic = byId<HTMLTextAreaElement>("terms-ar");
-let lists: Awaited<ReturnType<typeof api.overview>> | null = null, settings: api.Settings | null = null, made: { link: string; shop: string; answer: api.NewInvite } | null = null;
+let lists: Awaited<ReturnType<typeof api.overview>> | null = null, settings: api.Settings | null = null, sales: api.Sales | null = null, sellers: api.Sellers | null = null, made: { link: string; shop: string; answer: api.NewInvite } | null = null;
 
 const refresh = async (): Promise<void> => { lists = await api.overview(); drawLists(); };
 
@@ -31,24 +32,28 @@ function action(box: HTMLElement, key: string, act: () => Promise<void>, done: s
 }
 
 function shopCard(shop: api.ShopRow): HTMLElement {
-  const item = el("li", "panel stack"), facts = el("dl", "facts"), agreed = el("dl", "facts"), buttons = el("div", "actions");
-  item.append(badge(t(`sh.${stateOf(shop)}`), stateTone(shop)), named("h3", shop.name));
+  const item = el("li", "panel stack shopcard"), more = el("details"), facts = el("dl", "facts"), agreed = el("dl", "facts"), buttons = el("div", "actions");
+  const top = nameplate(shop.name, el("p", "fine", [shop.owner_name, shop.city].join(" · ")));
+  top.append(badge(t(`sh.${stateOf(shop)}`), stateTone(shop)));
+  item.append(top);
   if (shop.status === "waiting") item.append(el("p", "callout callout--warn", t("ad.check", { name: shop.invited_name })));
-  facts.append(row(t("ad.owner"), shop.owner_name), row(t("jo.city"), shop.city), ...(shop.address ? [row(t("jo.address"), shop.address)] : []),
+  facts.append(...(shop.address ? [row(t("jo.address"), shop.address)] : []),
     row(t("ac.phone"), ltr(`+${shop.whatsapp}`)), row(t("ad.registered"), date(shop.created_at)));
   agreed.append(...planRows(shop), row(t("sh.accepted"), date(shop.accepted_at)), row(t("jo.3"), t("pl.version", { n: shop.terms_version })), row(t("rw.admin"), shop.buyer_reward ?? t("rw.none")));
   if (!shop.ended && shop.status !== "active") action(buttons, shop.status === "waiting" ? "ad.activate" : "ad.unblock", () => api.activate(shop.shop_id), "ad.activated", true);
   if (shop.status !== "blocked") action(buttons, "ad.block", () => api.block(shop.shop_id), "ad.blockedDone");
   const notice = endingNotice(shop);
-  item.append(facts, agreed, ...(notice ? [notice] : []), buttons);
+  more.append(el("summary", "", t("sh.agreement")), agreed);
+  more.open = shop.status === "waiting";                      // before a shop is activated everything is read once
+  item.append(facts, more, ...(notice ? [notice] : []), buttons);
   if (!notice && shop.status !== "waiting") item.append(endingForm(lists!.notice_days, async () => { await api.endShopAgreement(shop.shop_id); await refresh(); notify("good", t("en.done")); }));
   return item;
 }
 
 function inviteRow(invite: api.InviteRow): HTMLElement {
   const item = el("li", "panel invite"), text = el("div"), buttons = el("div", "actions");
-  text.append(named("h3", invite.shop_name), ltr(`+${invite.whatsapp}`, "span", "fine"),
-    el("p", "fine", `${t(`pl.${invite.plan}`)} · ${t("ad.until", { date: date(invite.expires_at) })}`));
+  text.append(nameplate(invite.shop_name, ltr(`+${invite.whatsapp}`, "span", "fine"),
+    el("p", "fine", `${t(`pl.${invite.plan}`)} · ${t("ad.until", { date: date(invite.expires_at) })}`)));
   if (invite.status === "open") action(buttons, "ad.cancel", () => api.cancelInvite(invite.invite_id), "ad.cancelled");
   item.append(text, badge(t(`in.${invite.status}`), INVITE_TONE[invite.status]), buttons);
   return item;
@@ -58,8 +63,29 @@ function drawLists(): void {
   if (!lists) return;
   const order = { waiting: 0, active: 1, blocked: 2 };
   const shops = [...lists.shops].sort((a, b) => order[a.status] - order[b.status]);
-  byId("shops").replaceChildren(...(shops.length ? shops.map(shopCard) : [el("li", "muted", t("ad.noShops"))]));
-  byId("invites").replaceChildren(...(lists.invites.length ? lists.invites.map(inviteRow) : [el("li", "muted", t("ad.noInvites"))]));
+  drawRows(byId("shops"), shops.map((one) => ({ id: one.shop_id, node: shopCard(one), mark: `${one.status}${one.ends_at}` })), none("ad.noShops", "shop"));
+  drawRows(byId("invites"), lists.invites.map((one) => ({ id: one.invite_id, node: inviteRow(one), mark: one.status })), none("ad.noInvites", "mail"));
+  drawCount("a-shops-t", shops.length);
+  drawCount("a-invites-t", lists.invites.length);
+  drawToday();
+}
+
+/** Everything that waits for an answer, also on the two other admin pages. */
+function drawToday(): void {
+  if (!lists) return;
+  const shops = (status: api.ShopRow["status"]): number => lists!.shops.filter((shop) => shop.status === status && !shop.ended).length;
+  if (sales && sellers) drawTasks(byId("tasks"), [
+    { icon: "shop", key: "bo.activate", n: shops("waiting"), href: "#a-shops" },
+    { icon: "scale", key: "bo.decide", n: sales.reservations.filter((one) => one.needs_decision).length, href: "sales.html#s-decide" },
+    { icon: "money", key: "bo.late", n: sales.fees.filter((fee) => fee.state === "late").length, href: "sales.html#s-fees" },
+    { icon: "phone", key: "bo.phones", n: sellers.sellers.filter((one) => one.status === "waiting").length, href: "sellers.html#p-phones" },
+    { icon: "laptop", key: "bo.approve", n: sellers.waiting.length, href: "sellers.html#p-laptops" },
+    { icon: "star", key: "bo.featured", n: sellers.featured.filter((one) => !one.ends_on).length, href: "sellers.html#p-featured" },
+  ]);
+  drawTiles(byId("tiles"), [
+    { icon: "shop", key: "bo.shops", n: shops("active"), href: "#a-shops" },
+    ...(sales ? [{ icon: "calendar", key: "sa.open", n: sales.totals.open, href: "sales.html#s-list" }, { icon: "check", key: "sa.sales", n: sales.totals.sales, href: "sales.html#s-list" }, { icon: "money", key: "sa.owed", n: sales.totals.owed_iqd, money: true, href: "sales.html#s-money" }] as const : []),
+  ]);
 }
 
 // ---- a new invite
@@ -148,14 +174,18 @@ onSubmit(byId("terms-form"), async () => {
 drawPlans();
 onLang(() => { drawPlans(); drawLists(); drawMade(); drawSettings(); if (settings) drawBands(typed()); });
 async function load(): Promise<void> {
-  message.replaceChildren();
+  waitingRoom(message);
   try {
-    const [first, second] = await Promise.all([api.overview(), api.settings()]);
-    lists = first;
+    // the two other pages' answers only fill the overview; without them the page still works
+    const [first, second, third, fourth] = await Promise.all([api.overview(), api.settings(), api.sales().catch(() => null), api.sellers().catch(() => null)]);
+    [lists, sales, sellers] = [first, third, fourth];
+    byId("tasks").parentElement!.hidden = !sales || !sellers;
+    message.replaceChildren();
     page.hidden = false;
     drawFee();
     drawLists();
     showSettings(second);
+    mountMenu();
   } catch (err) {
     if (api.isSignedOut(err)) location.replace("login.html");
     else if (err instanceof ApiError && err.code === "not_allowed") location.replace("dashboard.html");

@@ -1,5 +1,6 @@
 // A private seller's own page: the state of the account and the laptops.
-import { homeOf, isSignedOut, me, signOut, type Me } from "../account/api.js";
+import { homeOf, isSignedOut, me, signOut, type Me, type OwnLaptop } from "../account/api.js";
+import { drawTiles, waitingRoom } from "../account/board.js";
 import { attempt, mountPassword } from "../account/form.js";
 import { mountLaptops } from "../account/laptops.js";
 import { userMessage } from "../api.js";
@@ -12,7 +13,7 @@ import { byId, el, ltr } from "../utils/dom.js";
 mountShell();
 mountPassword();
 const page = byId("seller-page"), message = byId("seller-message"), out = byId<HTMLButtonElement>("sign-out");
-let who: Me | null = null;
+let who: Me | null = null, laptops: OwnLaptop[] | null = null;
 
 function draw(): void {
   const seller = who?.seller;
@@ -22,16 +23,23 @@ function draw(): void {
     ? [badge(t("pv.wait"), "warn"), ltr(seller.phone_code, "strong", "code"), el("p", "", t("pv.waitP", { phone: `\u2066+${who!.phone}\u2069` }))]
     : [badge(t("pv.ok"), "best"), el("p", "", t("pv.okP", { n: seller.listing_limit, days: seller.listing_days }))]));
 }
-onLang(draw);
+function drawNumbers(): void {
+  const rules = who?.seller;
+  if (!laptops || !rules) return;
+  const count = (status: OwnLaptop["status"]): number => laptops!.filter((one) => one.status === status).length;
+  drawTiles(byId("tiles"), [{ icon: "laptop", key: "bo.visible", n: count("active") }, { icon: "calendar", key: "bo.checking", n: count("waiting") }, { icon: "mail", key: "bo.fix", n: count("rejected"), wants: true }, { icon: "check", key: "bo.sold", n: count("sold") }]);
+}
+onLang(() => { draw(); drawNumbers(); });
 
 async function load(): Promise<void> {
-  message.replaceChildren();
+  waitingRoom(message);
   try {
     who = await me();
     if (!who.seller) { location.replace(homeOf(who)); return; }
+    message.replaceChildren();
     page.hidden = false;
     draw();
-    if (who.seller.status === "active") { byId("seller-laptops").hidden = false; mountLaptops(true, who.seller); }
+    if (who.seller.status === "active") { byId("seller-laptops").hidden = false; mountLaptops(true, who.seller, (all) => { laptops = all; drawNumbers(); }); }
   } catch (err) {
     if (isSignedOut(err)) location.replace("login.html");
     else message.replaceChildren(failure(userMessage(err), () => void load()));

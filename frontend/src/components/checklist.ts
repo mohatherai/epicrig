@@ -14,19 +14,22 @@ const answer = (ok: boolean | null): keyof typeof MARK => (ok === null ? "unknow
 /** "Intel Core i5-6200U" -> "Core i5-6200U": the brand is clear from the rest. */
 const shorten = (name: string): string => name.replace(/^(NVIDIA GeForce|GeForce|NVIDIA|Intel|AMD|ATI) /, "");
 
-/** Small chips on a measured game's card: the minimum of each part. */
-export function needChips(game: RequirementGame): HTMLElement {
-  const list = el("ul", "needs");
+/** In the dialog of a game: your part beside the ones the store page names. */
+export function partTable(game: RequirementGame): HTMLElement {
+  const list = el("ul", "asks__list");
   for (const part of game.parts) {
-    const state = answer(part.minimum_ok);
-    const chip = el("li", "need");
-    chip.dataset.ok = state;
-    const mark = el("span", "", MARK[state]);
-    mark.setAttribute("aria-hidden", "true");
-    const name = el("span", "", part.minimum ? shorten(part.minimum) : `${t(`part.${part.part}`)}: ${t("check.unnamed")}`);
-    name.dir = part.minimum ? "ltr" : "auto";
-    chip.append(mark, name, el("span", "sr", t(`mark.${state}`)));
-    list.append(chip);
+    const item = el("li", "ask"), wants = el("div", "ask__wants");
+    const want = (level: "minimum" | "recommended"): void => {
+      const name = part[level], state = answer(part[`${level}_ok`]), line = el("p"), mark = el("i", "", MARK[state]);
+      line.dataset.ok = state;
+      mark.setAttribute("aria-hidden", "true");
+      line.append(mark, el("span", "fine", t(`level.${level}`)), el("bdi", "", name ? shorten(name) : t("check.unnamed")), el("span", "sr", t(`mark.${state}`)));
+      wants.append(line);
+    };
+    want("minimum");
+    if (part.recommended) want("recommended");
+    item.append(el("p", "ask__part", t(`part.${part.part}`)), wants);
+    list.append(item);
   }
   return list;
 }

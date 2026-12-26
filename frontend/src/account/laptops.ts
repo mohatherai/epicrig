@@ -8,6 +8,7 @@ import { laptopPage, photoUrl } from "../market/api.js";
 import { conditionBadge, stage, price } from "../market/parts.js";
 import { notify } from "../state.js";
 import { byId, el, fillSelect, ltr, named } from "../utils/dom.js";
+import { drawCount, drawRows, none } from "./board.js";
 import { addPhoto, laptops, photo, saveLaptop, sendPrivate, showLaptop, type LaptopInput, type OwnLaptop, type SellerRules } from "./api.js";
 import { privateMark, privatePart, SENDABLE } from "./private.js";
 import { attempt, button, dinars, mark, onSubmit, optional, value, Wrong } from "./form.js";
@@ -16,10 +17,10 @@ const KINDS = ["image/jpeg", "image/png", "image/webp"], MOST_BYTES = 5 * 1024 *
 const input = (name: string): HTMLInputElement => byId<HTMLInputElement>(name);
 
 /** open: only an active shop may change anything. seller: the rules for a private seller. */
-export function mountLaptops(open: boolean, seller: SellerRules | null = null): void {
+export function mountLaptops(open: boolean, seller: SellerRules | null = null, onChange: (all: OwnLaptop[]) => void = () => undefined): void {
   const list = byId("laptops"), form = byId<HTMLFormElement>("laptop-form"), add = byId<HTMLButtonElement>("laptop-add"), files = input("photos"), step = byId("photos-step"), kept = byId("photos-kept");
   const condition = byId<HTMLSelectElement>("condition"), diskType = byId<HTMLSelectElement>("disk-type"), words = byId<HTMLTextAreaElement>("words");
-  let all: OwnLaptop[] = [], editing: OwnLaptop | null = null, waiting: File[] = [];
+  let all: OwnLaptop[] = [], editing: OwnLaptop | null = null, waiting: File[] = [], previews: string[] = [];
 
   // ---- graphics card and processor: any name is allowed, but only ours get an estimate
   const parts = (["gpu", "cpu"] as const).map((name) => ({ name, field: input(name), combo: mountCombo(input(name), PRESETS.map((p) => p[name])), known: new Set<string>() }));
@@ -64,7 +65,11 @@ export function mountLaptops(open: boolean, seller: SellerRules | null = null): 
     item.append(stage(laptop.photos.slice(0, 1).map((photo) => photo.file_path)), text);
     return item;
   }
-  const drawList = (): void => list.replaceChildren(...(all.length ? all.map(row) : [el("li", "muted", t("la.none"))]));
+  const drawList = (): void => {
+    drawRows(list, all.map((one) => ({ id: one.listing_id, node: row(one), mark: JSON.stringify([one.status, one.title, one.price_iqd, one.featured, one.photos]) })), none("la.none", "laptop"));
+    drawCount("laptops-title", all.length);
+    onChange(all);
+  };
 
   // ---- the form
   const drawPhotos = (): void => {
@@ -76,6 +81,12 @@ export function mountLaptops(open: boolean, seller: SellerRules | null = null): 
       image.alt = t("mk.photo", { name: editing!.title, n: i + 1 });
       image.src = photoUrl(one.file_path);
       item.append(image, i === 0 ? el("span", "fine", t("la.cover")) : button("la.first", act("first")), button("la.remove", act("remove")));
+      return item;
+    }), ...previews.map((address) => {
+      const item = el("li", "thumb thumb--new"), image = el("img");
+      image.alt = "";
+      image.src = address;
+      item.append(image, el("span", "fine", t("la.new")));
       return item;
     }));
     step.textContent = waiting.length ? t("la.chosen", { n: waiting.length }) : "";
@@ -93,6 +104,7 @@ export function mountLaptops(open: boolean, seller: SellerRules | null = null): 
     form.reset();
     editing = laptop;
     waiting = [];
+    previews = [];
     form.hidden = false;
     form.querySelectorAll("[aria-invalid]").forEach((node) => node.removeAttribute("aria-invalid"));
     form.querySelector<HTMLElement>(".problem")!.hidden = true;
@@ -110,7 +122,7 @@ export function mountLaptops(open: boolean, seller: SellerRules | null = null): 
     form.scrollIntoView({ block: "start" });
     input("title").focus({ preventScroll: true });
   }
-  const close = (): void => { form.hidden = true; editing = null; waiting = []; };
+  const close = (): void => { form.hidden = true; editing = null; waiting = []; previews = []; };
 
   function read(): LaptopInput {
     const pixels = value("pixels").toLowerCase().replace(/[\s*×]+/g, (gap) => (gap.trim() ? "x" : "")), ram = optional(input("ram"), 1, 256);
@@ -126,8 +138,17 @@ export function mountLaptops(open: boolean, seller: SellerRules | null = null): 
     waiting = wrong ? [] : chosen;
     if (wrong) { files.value = ""; problem.textContent = t(wrong); }
     problem.hidden = !wrong;
+    previews = [];
     drawPhotos();
+    // the pictures are read here, nothing is sent before the form is
+    void Promise.all(waiting.map((file) => new Promise<string>((done) => {
+      const reader = new FileReader();
+      reader.onload = () => done(String(reader.result));
+      reader.onerror = () => done("");
+      reader.readAsDataURL(file);
+    }))).then((read) => { if (waiting === chosen) { previews = read.filter(Boolean); drawPhotos(); } });
   });
+  for (const [event, on] of [["dragenter", true], ["dragleave", false], ["drop", false]] as const) files.addEventListener(event, () => files.classList.toggle("is-over", on));
   onSubmit(form, async () => {
     const live = input("live").checked;
     // From here on the laptop exists, so a second try after a problem changes it instead of adding it again.
@@ -138,6 +159,7 @@ export function mountLaptops(open: boolean, seller: SellerRules | null = null): 
       step.textContent = t("la.sending", { n: total - waiting.length + 1, all: total });
       put(await addPhoto(editing.listing_id, waiting[0]!));
       waiting.shift();
+      previews.shift();
       drawPhotos();
     }
     if (seller) { if (live && SENDABLE.has(editing.status)) put(await sendPrivate(editing.listing_id)); }

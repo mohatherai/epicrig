@@ -11,13 +11,13 @@
       <div id="sales-message"></div>
       <div id="sales-page" hidden>
         <header class="head"><p class="kicker">{{ad.k}}</p><h1 id="h1">{{sa.t}}</h1><p class="muted">{{sa.p}}</p></header>
-        <nav class="chips" aria-label="{{en:sa.nav}}" data-label="sa.nav"><a class="chip" href="admin.html">{{sa.back}}</a><a class="chip" href="sellers.html">{{pa.t}}</a><a class="chip" href="#s-money">{{sa.money}}</a><a class="chip" href="#s-fees">{{fe.t}}</a><a class="chip" href="#s-list">{{sa.list}}</a><a class="chip" href="#s-payments">{{sa.payments}}</a></nav>
-        <div class="score tally" id="totals"></div>
-        <section class="block" id="s-decide" hidden><h2>{{sa.decide}}</h2><p class="muted">{{sa.decideP}}</p><ul class="columns" id="decide"></ul></section>
-        <section class="block" id="s-money"><h2>{{sa.money}}</h2><ul class="columns" id="money"></ul></section>
-        <section class="block" id="s-fees"><h2>{{fe.t}}</h2><p class="muted">{{fe.admin}}</p><ul class="columns" id="fees"></ul></section>
-        <section class="block" id="s-list"><h2>{{sa.list}}</h2><div class="field tally__pick"><label for="filter">{{sa.show}}</label><select class="control" id="filter"></select></div><ul class="columns" id="reservations"></ul></section>
-        <section class="block" id="s-payments"><h2>{{sa.payments}}</h2><ul class="columns" id="payments"></ul></section>
+        <nav class="jump jump--wide" aria-label="{{en:sa.nav}}" data-label="sa.nav"><a href="admin.html">{{sa.back}}</a><a href="sellers.html">{{pa.t}}</a><a href="#s-money">{{sa.money}}</a><a href="#s-fees">{{fe.t}}</a><a href="#s-list">{{sa.list}}</a><a href="#s-payments">{{sa.payments}}</a></nav>
+        <div class="tiles" id="totals"></div>
+        <section class="block" id="s-decide" hidden><h2 id="s-decide-t">{{sa.decide}}</h2><p class="muted">{{sa.decideP}}</p><ul class="columns" id="decide"></ul></section>
+        <section class="block" id="s-money"><h2 id="s-money-t">{{sa.money}}</h2><ul class="columns" id="money"></ul></section>
+        <section class="block" id="s-fees"><h2 id="s-fees-t">{{fe.t}}</h2><p class="muted">{{fe.admin}}</p><ul class="columns" id="fees"></ul></section>
+        <section class="block" id="s-list"><h2 id="s-list-t">{{sa.list}}</h2><div class="field tally__pick"><label for="filter">{{sa.show}}</label><select class="control" id="filter"></select></div><ul class="columns" id="reservations"></ul></section>
+        <section class="block" id="s-payments"><h2 id="s-payments-t">{{sa.payments}}</h2><ul class="columns" id="payments"></ul></section>
       </div>
     </div></section>
   </main>

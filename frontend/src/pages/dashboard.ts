@@ -1,5 +1,6 @@
 // The shop's own page: its state, its details and the agreement it accepted.
-import { endAgreement, homeOf, isSignedOut, me, saveReward, signOut, type Me } from "../account/api.js";
+import { endAgreement, homeOf, isSignedOut, me, saveReward, signOut, type Me, type OwnLaptop, type ShopReservations } from "../account/api.js";
+import { drawTiles, mountMenu, waitingRoom } from "../account/board.js";
 import { endingForm, endingNotice, stateOf, stateTone } from "../account/ending.js";
 import { attempt, mountPassword, onSubmit, value } from "../account/form.js";
 import { mountLaptops } from "../account/laptops.js";
@@ -17,7 +18,19 @@ import { byId, el, ltr } from "../utils/dom.js";
 mountShell();
 mountPassword();
 const page = byId("shop-page"), message = byId("shop-message"), out = byId<HTMLButtonElement>("sign-out");
-let who: Me | null = null;
+let who: Me | null = null, laptops: OwnLaptop[] | null = null, booked: ShopReservations | null = null;
+
+/** What the shop wants to know first. Each part appears when its answer is here. */
+function drawNumbers(): void {
+  const of = (...states: string[]): number => booked?.reservations.filter(({ state }) => states.includes(state)).length ?? 0;
+  if (!laptops || !booked) return;
+  drawTiles(byId("tiles"), [
+    { icon: "calendar", key: "bo.waits", n: of("open", "wait_shop"), href: "#d-reservations", wants: true },
+    { icon: "check", key: "sa.sales", n: of("sold"), href: "#d-reservations" },
+    { icon: "laptop", key: "bo.visible", n: laptops.filter(({ status }) => status === "active").length, href: "#d-laptops" },
+    { icon: "money", key: "sa.owed", n: booked.owed_iqd, money: true, href: booked.fees.length ? "#fees-box" : "#d-reservations" },
+  ]);
+}
 
 function draw(): void {
   const shop = who?.shop;
@@ -36,17 +49,18 @@ function draw(): void {
   byId("shop-version").textContent = t("pl.version", { n: shop.terms_version });
   byId("shop-terms").textContent = termsText(shop);
 }
-onLang(draw);
+onLang(() => { draw(); drawNumbers(); });
 
 async function load(): Promise<void> {
-  message.replaceChildren();
+  if (page.hidden) waitingRoom(message); else message.replaceChildren();
   try {
     who = await me();
     if (!who.shop) { location.replace(homeOf(who)); return; }
     const first = page.hidden;
+    message.replaceChildren();
     page.hidden = false;
     draw();
-    if (first) { byId<HTMLInputElement>("reward").value = who.shop.buyer_reward ?? ""; mountLaptops(stateOf(who.shop) === "active"); mountReservations(); }
+    if (first) { byId<HTMLInputElement>("reward").value = who.shop.buyer_reward ?? ""; mountLaptops(stateOf(who.shop) === "active", null, (all) => { laptops = all; drawNumbers(); }); mountReservations((all) => { booked = all; drawNumbers(); }); mountMenu(); }
   } catch (err) {
     if (isSignedOut(err)) location.replace("login.html");
     else message.replaceChildren(failure(userMessage(err), () => void load()));

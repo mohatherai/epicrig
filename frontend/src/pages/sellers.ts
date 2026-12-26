@@ -1,5 +1,6 @@
 // The admin's page for private sellers: check phones, approve laptops, and the paid featured places.
 import * as api from "../account/api.js";
+import { drawCount, drawRows, drawTiles, mountMenu, nameplate, none, waitingRoom } from "../account/board.js";
 import { dinars, mark, onSubmit, optional, pressing, Wrong } from "../account/form.js";
 import { date, iqd, row, TONE } from "../account/parts.js";
 import { field, paymentForm } from "../account/payment.js";
@@ -17,15 +18,14 @@ mountShell();
 const page = byId("sellers-page"), message = byId("sellers-message"), money = byId<HTMLInputElement>("f-price"), days = byId<HTMLInputElement>("f-days");
 let all: api.Sellers | null = null;
 const put = (next: api.Sellers, done: string): void => { all = next; draw(); notify("good", t(done)); };
-const some = (nodes: HTMLElement[], none: string): HTMLElement[] => (nodes.length ? nodes : [el("li", "muted", t(none))]);
 
 function phone(one: api.SellerRow): HTMLElement {
   const item = el("li", "panel stack"), facts = el("dl", "facts"), buttons = el("div", "actions");
-  facts.append(row(t("jo.city"), one.city ?? ""), row(t("ac.phone"), ltr(`+${one.phone}`)), row(t("ad.registered"), date(one.created_at)), row(t("pa.code"), ltr(one.phone_code ?? "", "strong", "own__price")));
+  facts.append(row(t("ac.phone"), ltr(`+${one.phone}`)), row(t("ad.registered"), date(one.created_at)), row(t("pa.code"), ltr(one.phone_code ?? "", "strong", "own__price")));
   buttons.append(whatsapp(one.phone, t("pa.message", { name: one.name }), "pa.write", false));
   pressing(buttons, "pa.checked", async () => put(await api.onSeller(one.user_id, "checked"), "pa.checkedDone"), true);
   pressing(buttons, "pa.remove", async () => put(await api.onSeller(one.user_id, "remove"), "pa.removed"));
-  item.append(named("h3", one.name), facts, buttons);
+  item.append(nameplate(one.name, el("p", "fine", one.city ?? "")), facts, buttons);
   return item;
 }
 
@@ -68,7 +68,7 @@ function featured(one: api.FeaturedRow): HTMLElement {
 
 function seller(one: api.SellerRow): HTMLElement {
   const item = el("li", "panel invite"), text = el("div"), buttons = el("div", "actions");
-  text.append(named("h3", one.name), ltr(`+${one.phone}`, "span", "fine"), el("p", "fine", one.city ?? ""), el("p", "fine", t("pa.active", { n: one.active })));
+  text.append(nameplate(one.name, ltr(`+${one.phone}`, "span", "fine"), el("p", "fine", [one.city, t("pa.active", { n: one.active })].filter(Boolean).join(" · "))));
   if (one.status === "active") pressing(buttons, "pa.block", async () => put(await api.onSeller(one.user_id, "block"), "pa.blocked"));
   if (one.status === "blocked") pressing(buttons, "pa.unblock", async () => put(await api.onSeller(one.user_id, "unblock"), "pa.unblocked"));
   item.append(text, one.status === "blocked" ? label(t("sh.blocked")) : badge(t(one.status === "active" ? "pv.ok" : "pv.wait"), TONE[one.status]), buttons);
@@ -78,10 +78,14 @@ function seller(one: api.SellerRow): HTMLElement {
 function draw(): void {
   if (!all) return;
   page.hidden = false;
-  byId("phones").replaceChildren(...some(all.sellers.filter((s) => s.status === "waiting").map(phone), "pa.noPhones"));
-  byId("waiting").replaceChildren(...some(all.waiting.map(waiting), "pa.noLaptops"));
-  byId("featured").replaceChildren(...some(all.featured.map(featured), "pa.noFeatured"));
-  byId("sellers").replaceChildren(...some(all.sellers.map(seller), "pa.none"));
+  const phones = all.sellers.filter((s) => s.status === "waiting"), unpaid = all.featured.filter((one) => !one.ends_on);
+  drawTiles(byId("tiles"), [{ icon: "phone", key: "bo.phones", n: phones.length, href: "#p-phones", wants: true }, { icon: "laptop", key: "bo.approve", n: all.waiting.length, href: "#p-laptops", wants: true },
+    { icon: "star", key: "bo.featured", n: unpaid.length, href: "#p-featured", wants: true }, { icon: "check", key: "bo.sellers", n: all.sellers.filter((s) => s.status === "active").length, href: "#p-all" }]);
+  drawRows(byId("phones"), phones.map((one) => ({ id: one.user_id, node: phone(one), mark: one.status })), none("pa.noPhones", "phone"));
+  drawRows(byId("waiting"), all.waiting.map((one) => ({ id: one.listing_id, node: waiting(one), mark: one.changed_at })), none("pa.noLaptops", "laptop"));
+  drawRows(byId("featured"), all.featured.map((one) => ({ id: one.featured_id, node: featured(one), mark: String(one.ends_on) })), none("pa.noFeatured", "star"));
+  drawRows(byId("sellers"), all.sellers.map((one) => ({ id: one.user_id, node: seller(one), mark: one.status })), none("pa.none", "shop"));
+  for (const [id, n] of [["p-phones-t", phones.length], ["p-laptops-t", all.waiting.length], ["p-featured-t", all.featured.length], ["p-all-t", all.sellers.length]] as const) drawCount(id, n);
   byId("featured-none").hidden = all.featured_price_iqd !== null;
 }
 const drawPrice = (): void => { money.value = all?.featured_price_iqd ? iqd(all.featured_price_iqd) : ""; days.value = all?.featured_days ? String(all.featured_days) : ""; };
@@ -94,11 +98,13 @@ onSubmit(byId("featured-form"), async () => {
 onLang(draw);
 
 async function load(): Promise<void> {
-  message.replaceChildren();
+  waitingRoom(message);
   try {
     all = await api.sellers();
+    message.replaceChildren();
     draw();
     drawPrice();
+    mountMenu();
   } catch (err) {
     if (api.isSignedOut(err)) location.replace("login.html");
     else if (err instanceof ApiError && err.code === "not_allowed") location.replace("dashboard.html");

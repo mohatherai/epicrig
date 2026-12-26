@@ -28,6 +28,13 @@ const steam = (id: number | null, ...kinds: Parameters<typeof steamPicture>[1][]
 export const cover = (name: string, image: string | null, steamId: number | null, eager = false): HTMLElement =>
   framed(name, [...own(image), ...steam(steamId, "header", "library_hero")], 460, 215, eager);
 
+/** The large picture at the top of a dialog. small: the picture of the card, shown until the large one is here. */
+export function banner(name: string, image: string | null, steamId: number | null, small: string): HTMLElement {
+  const box = framed(name, [...steam(steamId, "library_hero", "header"), ...own(image)], 1920, 620, true);
+  if (small) { const first = el("img"); first.src = small; first.alt = ""; first.referrerPolicy = "no-referrer"; box.querySelector("b")!.after(first); }
+  return box;
+}
+
 /** Tall picture, like a box on a shelf. */
 export const poster = (name: string, image: string | null, steamId: number | null): HTMLElement =>
   framed(name, [...steam(steamId, "library_600x900", "library_hero"), ...own(image)], 300, 450, false);

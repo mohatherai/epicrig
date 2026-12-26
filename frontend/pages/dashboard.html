@@ -11,27 +11,29 @@
       <div id="shop-message"></div>
       <div id="shop-page" class="stack" hidden>
         <header class="head account-head"><div><p class="kicker">{{sh.t}}</p><h1 id="h1"></h1></div><button type="button" class="btn" id="sign-out"><span>{{ac.signout}}</span></button><p class="problem" id="out-problem" role="alert" hidden></p></header>
-        <div class="panel panel--hot stack"><div id="shop-status"></div><p id="shop-status-text"></p><a class="btn" id="shop-link" hidden>{{la.seeShop}}</a></div>
+        <div class="panel panel--hot stack state"><div id="shop-status"></div><p id="shop-status-text"></p><a class="btn" id="shop-link" hidden>{{la.seeShop}}</a></div>
+        <div class="tiles" id="tiles"></div>
+        <nav class="jump" aria-label="{{en:ad.nav}}" data-label="ad.nav"><a href="#d-reservations">{{rs.t}}</a><a href="#d-laptops">{{la.t}}</a><a href="#d-shop">{{sh.details}}</a></nav>
         <section class="stack" id="fees-box" aria-labelledby="fees-title" hidden>
           <h2 id="fees-title">{{fe.t}}</h2><p class="muted">{{fe.p}}</p>
           <ul class="stack rows" id="fees"></ul>
         </section>
-        <section class="stack" aria-labelledby="rs-title">
+        <section class="stack part-of" id="d-reservations" aria-labelledby="rs-title">
           <h2 id="rs-title">{{rs.t}}</h2>
           <form class="panel codebox form" id="code-form" novalidate><div class="field"><label for="code">{{rs.code}}</label><input class="control" id="code" dir="ltr" required maxlength="20" placeholder="ABC-DEFG" autocomplete="off" autocapitalize="characters" spellcheck="false" aria-describedby="code-note"></div>
             <button type="submit" class="btn btn--main">{{rs.go}}</button><p class="fine" id="code-note">{{rs.p}}</p><p class="problem" role="alert" hidden></p></form>
-          <p class="callout" id="rs-money" hidden></p>
+          <div class="panel" id="rs-money" hidden></div>
           <ul class="stack rows" id="reservations"></ul>
           <form class="panel codebox codebox--text form" id="reward-form" novalidate><div class="field"><label for="reward">{{rw.t}}</label><input class="control" id="reward" dir="auto" maxlength="200" autocomplete="off" aria-describedby="reward-note"></div>
             <button type="submit" class="btn">{{rw.save}}</button><p class="fine" id="reward-note">{{rw.p}}</p><p class="problem" role="alert" hidden></p></form>
         </section>
-        <section class="stack" aria-labelledby="laptops-title">
+        <section class="stack part-of" id="d-laptops" aria-labelledby="laptops-title">
           <div class="account-head"><h2 id="laptops-title">{{la.t}}</h2><button type="button" class="btn btn--main" id="laptop-add" hidden><span>{{la.add}}</span></button></div>
           <p class="problem" id="laptops-problem" role="alert" hidden></p>
           {{>laptopform live=la.live}}
           <ul class="stack rows" id="laptops"></ul>
         </section>
-        <div class="columns">
+        <div class="columns part-of" id="d-shop">
           <section class="panel stack"><h2>{{sh.details}}</h2><dl class="facts" id="shop-details"></dl></section>
           <section class="panel stack"><h2>{{sh.agreement}}</h2><dl class="facts" id="shop-plan"></dl>
             <details><summary>{{sh.read}}</summary><p class="fine" id="shop-version"></p><div class="terms" id="shop-terms" tabindex="0" role="region" aria-label="{{en:jo.3}}" data-label="jo.3"></div></details></section>

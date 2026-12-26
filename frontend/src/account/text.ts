@@ -3,6 +3,10 @@ import { TEXT, type Pair } from "../text.js";
 import { SERVER } from "../text.server.js";
 
 export const ACCOUNT: Record<string, Pair> = {
+  "bo.today": ["Waiting for you", "بانتظارك"], "bo.clear": ["Nothing waits for you.", "لا شيء بانتظارك."], "bo.activate": ["shops to activate", "متاجر للتفعيل"], "bo.decide": ["sales to decide", "مبيعات تحتاج قرارك"], "bo.late": ["late monthly fees", "اشتراكات متأخرة"],
+  "bo.phones": ["phones to check", "هواتف للتحقق"], "bo.approve": ["laptops to approve", "لابتوبات بانتظار الموافقة"], "bo.featured": ["featured places to be paid", "أماكن مميزة بانتظار الدفع"], "bo.sellers": ["active sellers", "بائعون مفعّلون"],
+  "bo.shops": ["active shops", "متاجر مفعّلة"], "bo.waits": ["reservations to answer", "حجوزات بانتظارك"], "bo.visible": ["laptops on the site", "لابتوبات ظاهرة"], "bo.checking": ["being checked", "قيد المراجعة"], "bo.fix": ["to correct", "تحتاج تعديلاً"], "bo.sold": ["sold", "مُباع"],
+  "bo.paidOf": ["Paid {paid} of {all} IQD", "المدفوع {paid} من {all} دينار"], "la.new": ["Not saved yet", "لم تُحفظ بعد"],
   "ac.k": ["For shops and sellers", "للمتاجر والبائعين"], "ac.signin": ["Sign in", "تسجيل الدخول"], "ac.signout": ["Sign out", "تسجيل الخروج"],
   "ac.signinP": ["For shops and private sellers. Checking a laptop never needs an account.", "للمتاجر والبائعين الأفراد. فحص اللابتوب لا يحتاج إلى حساب أبداً."],
   "ac.phone": ["WhatsApp number", "رقم واتساب"], "ac.password": ["Password", "كلمة المرور"], "ac.show": ["Show the password", "أظهر كلمة المرور"],

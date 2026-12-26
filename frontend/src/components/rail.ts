@@ -6,7 +6,7 @@ import { byId, el } from "../utils/dom.js";
 import { poster } from "./cover.js";
 
 /** Our choice of well-known games, in this order; names that are not in the list are left out. */
-const SHOWN = ["playerUnknownsBattlegrounds", "Valorant", "fortnite", "grandTheftAuto5", "Counter-Strike 2", "EA Sports FC 25", "leagueOfLegends", "minecraft", "apexLegends", "Call of Duty: Warzone 2.0",
+export const SHOWN = ["playerUnknownsBattlegrounds", "Valorant", "fortnite", "grandTheftAuto5", "Counter-Strike 2", "EA Sports FC 25", "leagueOfLegends", "minecraft", "apexLegends", "Call of Duty: Warzone 2.0",
   "Red Dead Redemption 2", "Cyberpunk 2077", "Elden Ring", "The Witcher 3: Wild Hunt", "Forza Horizon 5", "God of War", "rocketLeague", "dota2", "Rainbow Six Siege", "Black Myth: Wukong", "Hogwarts Legacy", "rust"];
 
 export function mountRail(games: Options["games"], art: GameArt, onPick: (key: string) => void): { mark(key: string): void } {

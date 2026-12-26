@@ -10,6 +10,7 @@ import { mountNumber } from "../components/number.js";
 import { mountRail } from "../components/rail.js";
 import { mountResultCard } from "../components/resultCard.js";
 import { mountShell } from "../components/shell.js";
+import { mountTicker } from "../components/ticker.js";
 import { onLang, t } from "../i18n.js";
 import { getMarket, type Listing } from "../market/api.js";
 import { laptopCard } from "../market/parts.js";
@@ -56,7 +57,7 @@ mountResultCard(number, (key) => Array.from(game.options).find((option) => optio
 mountCatalog(retry);
 
 // the chosen game: its picture behind the number, its cover marked on the shelf
-let rail: ReturnType<typeof mountRail> | null = null, games: Options["games"] = [], behind = "";
+let rail: ReturnType<typeof mountRail> | null = null, moving = false, games: Options["games"] = [], behind = "";
 const art = getGameArt().then((found) => { setState({ art: found }); return found; });
 async function dress(): Promise<void> {
   const key = game.value, pictures = await art;
@@ -99,7 +100,7 @@ function loadOptions(): void {
       const { gpu, cpu, ram_gb, game: chosen, resolution, setting } = link.choice;
       quality.set(resolution, setting);
       game.value = options.games.find(({ key }) => key === chosen)?.key ?? FIRST_GAME;
-      void art.then((found) => { rail ??= mountRail(games, found, pickGame); rail.mark(game.value); });
+      void art.then((found) => { rail ??= mountRail(games, found, pickGame); rail.mark(game.value); if (!moving) { moving = true; mountTicker(games, found, pickGame); } });
       void dress();
       if (gpu && cpu) {                                // a shared link repeats its check
         machine.set({ gpu, cpu, ...(ram_gb ? { ram_gb } : {}) });

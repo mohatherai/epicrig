@@ -5,7 +5,8 @@ import { getState, watch } from "../state.js";
 import { isGiven, type CatalogResponse } from "../types.js";
 import { byId, el } from "../utils/dom.js";
 import { scaleMax } from "../utils/format.js";
-import { closeSheet, gameCard } from "./gameCard.js";
+import { gameCard } from "./gameCard.js";
+import { closeSheet, refreshSheet } from "./gameSheet.js";
 import { failure } from "./message.js";
 import { firstPart } from "./more.js";
 import { skeletons } from "./skeleton.js";
@@ -25,6 +26,7 @@ export function mountCatalog(onRetry: () => void): void {
     list.replaceChildren(...firstPart(cards, all, more).map((game) => gameCard({ game, art: art[game.game_key], needs: needs[game.game_key], notes: game.details.filter((note) => !shared.includes(note)) }, max)));
     if (fresh) reveal(list.children);
     fresh = false;
+    refreshSheet();
   }
   function draw(): void {
     const { catalog } = getState();
