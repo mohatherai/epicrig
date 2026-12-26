@@ -43,5 +43,5 @@ export function backdrop(box: HTMLElement, image: string | null, steamId: number
   });
   Array.from(box.children).slice(0, -1).forEach((old) => old.remove());      // quick choices: never more than two
   box.append(picture);
-  load(picture, [...(small ? steam(steamId, "header", "library_hero") : steam(steamId, "library_hero", "header")), ...own(image)]);
+  load(picture, [...(small ? steam(steamId, "library_600x900", "header") : steam(steamId, "library_hero", "header")), ...own(image)]);
 }

@@ -50,6 +50,7 @@
 @media (max-width: 48rem) {
   .hero { grid-template: "words" auto "number" auto "readout" auto "console" auto / minmax(0, 1fr); min-height: 0; }
   .hero > .hero__words, .hero > .readout { padding-inline: var(--gutter); }
+  .hero__art { inset-block: 0 auto; height: 44rem; } .hero__art img { object-position: 50% 20%; opacity: 0.5; }
   .number { min-height: 0; height: 15rem; }
   .readout { margin-top: 0; min-height: 9.500rem; }
   .console { padding: 1rem; margin-inline: 0.5rem; }

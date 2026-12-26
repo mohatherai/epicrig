@@ -7,7 +7,7 @@ import { failure } from "../components/message.js";
 import { firstPart } from "../components/more.js";
 import { mountShell } from "../components/shell.js";
 import { skeletons } from "../components/skeleton.js";
-import { onLang, t } from "../i18n.js";
+import { getLang, onLang, t } from "../i18n.js";
 import { getListing, getListingFps, getQuality, getShop, keepReservation, myReservation, reservationPage, reserve, shopPage, type Listing, type Shop } from "../market/api.js";
 import { day, gallery, gone, power, price, priceTag, specs, whatsapp } from "../market/parts.js";
 import { mountTray, pickButton } from "../market/tray.js";
@@ -20,7 +20,7 @@ mountShell();
 mountTray();
 const page = byId("mk-page"), message = byId("mk-message"), list = byId("mk-fps"), fpsMessage = byId("mk-fps-message"), more = byId<HTMLButtonElement>("mk-more"), quality = mountQuality();
 let laptop: Listing | null = null, shop: Shop | null = null, missing = false;
-let art: GameArt = {}, games: CatalogResponse = [], strength: { n: number | null; all: number; res: number; set: string } | null = null, all = false, turn = 0;
+let art: GameArt = {}, games: CatalogResponse = [], strength: { n: number | null; all: number; res: number; set: string } | null = null, all = false, turn = 0, drawn = "";
 
 function draw(): void {
   if (missing) message.replaceChildren(gone());
@@ -62,9 +62,16 @@ onSubmit(byId("rv-form"), async () => {
   keepReservation(laptop.listing_id, link);
   location.href = reservationPage(link);
 });
-function drawFps(): void {
+/** Drawn again only when it says something else, so the number counts up once. */
+function drawStrength(): void {
+  const now = JSON.stringify([strength, getLang()]);
+  if (now === drawn) return;
+  drawn = now;
   byId("mk-strength").replaceChildren(...(strength ? [power({ games_at_30: strength.n, games_estimated: strength.all }, true),
     ...(strength.n === null ? [] : [el("p", "fine", t("mk.runsAt", { res: strength.res, set: t(`level.${strength.set}`) }))])] : []));
+}
+function drawFps(): void {
+  drawStrength();
   const max = scaleMax(Math.max(0, ...games.map((g) => g.fps_high ?? 0)));
   if (games.length) list.replaceChildren(...firstPart(games, all, more).map((game) => gameCard({ game, art: art[game.game_key], needs: undefined, notes: game.details }, max)));
 }
@@ -98,6 +105,7 @@ async function load(): Promise<void> {
   try {
     const [found, options] = await Promise.all([getListing(new URLSearchParams(location.search).get("id") ?? ""), getQuality()]);
     laptop = found;
+    strength = { n: found.games_at_30, all: found.games_estimated, res: 720, set: "low" };      // the count of the market, until the games arrive
     document.title = `${found.title} | EpicRig`;
     quality.fill({ ...options, gpus: [], cpus: [], games: [] });
     draw();
