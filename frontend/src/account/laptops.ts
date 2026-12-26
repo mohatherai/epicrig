@@ -11,7 +11,7 @@ import { byId, el, fillSelect, ltr, named } from "../utils/dom.js";
 import { drawCount, drawRows, none } from "./board.js";
 import { addPhoto, laptops, photo, saveLaptop, sendPrivate, showLaptop, type LaptopInput, type OwnLaptop, type SellerRules } from "./api.js";
 import { privateMark, privatePart, SENDABLE } from "./private.js";
-import { attempt, button, dinars, mark, onSubmit, optional, value, Wrong } from "./form.js";
+import { attempt, button, dinars, mark, onSubmit, optional, sure, value, Wrong } from "./form.js";
 
 const KINDS = ["image/jpeg", "image/png", "image/webp"], MOST_BYTES = 5 * 1024 * 1024, MOST_PHOTOS = 8;
 const input = (name: string): HTMLInputElement => byId<HTMLInputElement>(name);
@@ -76,7 +76,8 @@ export function mountLaptops(open: boolean, seller: SellerRules | null = null, o
     kept.replaceChildren(...(editing?.photos ?? []).map((one, i) => {
       const item = el("li", "thumb"), image = el("img"), id = editing!.listing_id, act = (what: "remove" | "first") => (): void => {
         const press = item.querySelectorAll("button")[what === "first" ? 0 : item.querySelectorAll("button").length - 1]!;
-        void attempt(press, form.querySelector<HTMLElement>(".problem")!, async () => { put(await photo(id, one.photo_id, what)); drawPhotos(); });
+        const go = (): void => void attempt(press, form.querySelector<HTMLElement>(".problem")!, async () => { put(await photo(id, one.photo_id, what)); drawPhotos(); });
+        if (what === "first") go(); else void sure("la.remove", editing!.title).then((yes) => { if (yes) go(); });
       };
       image.alt = t("mk.photo", { name: editing!.title, n: i + 1 });
       image.src = photoUrl(one.file_path);

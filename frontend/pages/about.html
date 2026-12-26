@@ -6,26 +6,46 @@
 <body class="p-about">
   {{>header}}
   <main id="main" tabindex="-1">
-    <section class="section top" id="how" data-section="sec.how" aria-labelledby="h1">
+    <section class="section top opening" id="us" data-section="" aria-labelledby="h1">
       <div class="wrap">
-        <header class="head"><p class="kicker">{{about.k}}</p><h1 id="h1">{{about.h}}</h1><p class="lead">{{about.p}}</p></header>
-        <ol class="steps">
-          <li class="panel" data-reveal data-tilt><h2>{{how.1.t}}</h2><p>{{how.1.p}}</p></li>
-          <li class="panel" data-reveal data-tilt><h2>{{how.2.t}}</h2><p>{{how.2.p}}</p></li>
-          <li class="panel" data-reveal data-tilt><h2>{{how.3.t}}</h2><p>{{how.3.p}}</p></li>
+        <header class="head"><p class="kicker">{{us.k}}</p><h1 id="h1">{{us.h}}</h1><p class="lead">{{us.p}}</p></header>
+        <dl class="figures" id="figures" hidden></dl>
+      </div>
+    </section>
+    <section class="section" id="why" data-section="us.why" aria-labelledby="why-title">
+      <div class="wrap"><h2 class="kicker" id="why-title">{{us.why}}</h2><p class="saying" id="saying"></p></div>
+    </section>
+    <section class="section" id="how" data-section="sec.how" aria-labelledby="how-title">
+      <div class="wrap">
+        <header class="head"><p class="kicker">{{about.k}}</p><h2 id="how-title">{{about.h}}</h2><p class="muted">{{about.p}}</p></header>
+        <ol class="tale">
+          <li class="panel"><div class="tale__words"><b aria-hidden="true">1</b><h3>{{how.1.t}}</h3><p>{{how.1.p}}</p></div><div class="tale__show" id="show-1"></div></li>
+          <li class="panel"><div class="tale__words"><b aria-hidden="true">2</b><h3>{{how.2.t}}</h3><p>{{how.2.p}}</p></div><div class="tale__show" id="show-2"></div></li>
+          <li class="panel"><div class="tale__words"><b aria-hidden="true">3</b><h3>{{how.3.t}}</h3><p>{{how.3.p}}</p></div><div class="tale__show" id="show-3"></div></li>
         </ol>
+        <p class="fine tale__note">{{feel.ex}}</p>
       </div>
     </section>
     <section class="section" id="verdicts" data-section="sec.verdicts" aria-labelledby="legend-title">
-      <div class="wrap split"><header class="head"><h2 id="legend-title">{{legend.title}}</h2><p class="muted">{{how.3.p}}</p></header><ul id="legend" class="legend"></ul></div>
+      <div class="wrap split split--pin"><header class="head"><h2 id="legend-title">{{legend.title}}</h2><p class="muted">{{how.3.p}}</p></header><ul id="legend" class="legend"></ul></div>
+    </section>
+    <section class="section" id="who" data-section="us.who" aria-labelledby="who-title">
+      <div class="wrap">
+        <header class="head"><h2 id="who-title">{{us.who}}</h2></header>
+        <ul class="doors">
+          <li class="panel door" data-tilt data-reveal><h3>{{us.1.t}}</h3><p>{{us.1.p}}</p><a href="./">{{foot.go}}</a></li>
+          <li class="panel door" data-tilt data-reveal><h3>{{us.2.t}}</h3><p>{{us.2.p}}</p><a href="shops.html">{{home.marketGo}}</a></li>
+          <li class="panel door" data-tilt data-reveal><h3>{{us.3.t}}</h3><p>{{us.3.p}}</p><a href="sell.html">{{foot.sell}}</a></li>
+        </ul>
+      </div>
     </section>
     <section class="section" id="limits" data-section="sec.limits" aria-labelledby="limits-title">
-      <div class="wrap split split--pin">
+      <div class="wrap">
         <header class="head"><h2 id="limits-title">{{limits.t}}</h2><p class="muted">{{about.intro}}</p></header>
-        <ol class="stackup">
-          <li class="panel"><h3>{{about.1.t}}</h3><p>{{about.1.p}}</p></li><li class="panel"><h3>{{about.2.t}}</h3><p>{{about.2.p}}</p></li>
-          <li class="panel"><h3>{{about.3.t}}</h3><p>{{about.3.p}}</p></li><li class="panel"><h3>{{about.4.t}}</h3><p>{{about.4.p}}</p></li>
-        </ol>
+        <ul class="bento">
+          <li class="panel" data-reveal><h3>{{about.1.t}}</h3><p>{{about.1.p}}</p></li><li class="panel" data-reveal><h3>{{about.2.t}}</h3><p>{{about.2.p}}</p></li>
+          <li class="panel" data-reveal><h3>{{about.3.t}}</h3><p>{{about.3.p}}</p></li><li class="panel" data-reveal><h3>{{about.4.t}}</h3><p>{{about.4.p}}</p></li>
+        </ul>
       </div>
     </section>
     <section class="section more" id="give" data-section="sec.give" aria-labelledby="give-title">

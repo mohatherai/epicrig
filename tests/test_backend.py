@@ -227,6 +227,13 @@ class Pages(unittest.TestCase):
         for path in ("/package.json", "/src/api.ts", "/../.env", "/..%2f.env", "/%2e%2e/%2e%2e/.env", "/style.css", "/old_games.json"):
             self.assertEqual(client.get(path).status_code, 404, path)
 
+    def test_a_wrong_address_shows_a_page_to_people_only(self):
+        page = client.get("/old/address", headers={"Accept": "text/html"})
+        self.assertEqual((page.status_code, page.headers["content-type"].split(";")[0]), (404, "text/html"))
+        self.assertIn('<base href="/">', page.text)
+        self.assertEqual(client.get("/old/address").json()["error"]["code"], "not_found")
+        self.assertEqual(client.get("/api/v2/nothing", headers={"Accept": "text/html"}).json()["error"]["code"], "not_found")
+
     def test_every_server_sentence_has_arabic_words(self):
         """A new sentence in the backend must also be added to frontend/src/text.server.ts."""
         words = (ROOT / "frontend" / "src" / "text.server.ts").read_text(encoding="utf-8")

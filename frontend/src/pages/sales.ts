@@ -1,5 +1,6 @@
 // The admin's page of reservations, sales and money. Money moves outside the site: here it is only written down.
 import * as api from "../account/api.js";
+import { mountDesk } from "../account/desk.js";
 import { drawCount, drawRows, drawTiles, forgetRows, meter, mountMenu, nameplate, none, waitingRoom, type Entry } from "../account/board.js";
 import { feeRow } from "../account/fees.js";
 import { dinars, pressing } from "../account/form.js";
@@ -37,7 +38,7 @@ function reservation(one: api.AdminReservation): HTMLElement {
   if (one.shop_answer || one.buyer_answer) {
     const decide = (sold: boolean) => async (): Promise<void> => put(await api.settle(one.reservation_id, sold), "sa.decided");
     if (one.state !== "sold") pressing(buttons, "sa.count", decide(true), one.needs_decision);
-    if (one.state !== "not_sold") pressing(buttons, one.state === "sold" ? "sa.undoSale" : "sa.no", decide(false));
+    if (one.state !== "not_sold") pressing(buttons, one.state === "sold" ? "sa.undoSale" : "sa.no", decide(false), false, one.state === "sold" ? one.title : undefined);
   }
   item.append(text, stateBadge(one.state), buttons);
   return item;
@@ -59,7 +60,7 @@ function shopCard(shop: api.ShopBalance): HTMLElement {
 
 function fee(one: api.ShopFee): HTMLElement {
   const item = feeRow(one, el("p", "fine", one.shop_name), ...(one.state === "due" ? [el("p", "fine", t("fe.lastDay", { date: day(one.last_day) }))] : one.state === "late" ? [el("p", "fine", t("fe.hiddenNow"))] : [])), buttons = el("div", "actions");
-  if (one.owed_iqd > 0) pressing(buttons, "fe.cancel", async () => put(await api.setFee(one.charge_id, false), "fe.done"));
+  if (one.owed_iqd > 0) pressing(buttons, "fe.cancel", async () => put(await api.setFee(one.charge_id, false), "fe.done"), false, one.shop_name);
   if (one.state === "cancelled") pressing(buttons, "fe.again", async () => put(await api.setFee(one.charge_id, true), "fe.done"));
   item.append(buttons);
   return item;
@@ -68,7 +69,7 @@ function fee(one: api.ShopFee): HTMLElement {
 function payment(one: api.Payment): HTMLElement {
   const item = el("li", "panel invite"), text = el("div"), buttons = el("div", "actions");
   text.append(ltr(price(one.amount_iqd), "strong", "own__price"), line([one.payer, t(`ki.${one.kind}`), day(one.received_on), t(`sa.${one.method}`), one.code && spoken(one.code), one.period_start && t("fe.month", { date: day(one.period_start) }), one.receipt_no]));
-  if (!one.is_undo && !one.undone) pressing(buttons, "sa.undo", async () => put(await api.undoPayment(one.payment_id), "sa.undoDone"));
+  if (!one.is_undo && !one.undone) pressing(buttons, "sa.undo", async () => put(await api.undoPayment(one.payment_id), "sa.undoDone"), false, `${price(one.amount_iqd)}, ${one.payer}`);
   item.append(text, one.is_undo || one.undone ? label(t(one.is_undo ? "sa.isUndo" : "sa.undone")) : badge(t("sa.paid"), "best"), buttons);
   return item;
 }
@@ -101,6 +102,7 @@ async function load(): Promise<void> {
     put(await api.sales());
     message.replaceChildren();
     mountMenu();
+    mountDesk({ sales: all });
   } catch (err) {
     if (api.isSignedOut(err)) location.replace("login.html");
     else if (err instanceof ApiError && err.code === "not_allowed") location.replace("dashboard.html");

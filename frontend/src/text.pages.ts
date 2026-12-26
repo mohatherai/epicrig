@@ -5,7 +5,9 @@ export const PAGES: Record<string, Pair> = {
   "t.home": ["EpicRig: will your laptop run it?", "EpicRig: هل يشغّل لابتوبك اللعبة؟"],
   "t.compare": ["Compare two laptops | EpicRig", "قارن بين لابتوبين | EpicRig"],
   "t.games": ["Steam games | EpicRig", "ألعاب Steam | EpicRig"],
-  "t.about": ["How it works | EpicRig", "كيف يعمل | EpicRig"],
+  "t.about": ["About us | EpicRig", "من نحن | EpicRig"],
+  "t.lost": ["Page not found | EpicRig", "الصفحة غير موجودة | EpicRig"],
+  "lost.h": ["This page is not here", "هذه الصفحة غير موجودة"], "lost.p": ["The address may be old or mistyped. Check a laptop, or search the site.", "قد يكون العنوان قديماً أو فيه خطأ. افحص لابتوباً أو ابحث في الموقع."],
   "t.guide": ["How to measure FPS | EpicRig", "كيف تقيس الإطارات | EpicRig"],
   "t.shops": ["Market | EpicRig", "السوق | EpicRig"],
   "t.shop": ["Shop | EpicRig", "متجر | EpicRig"],
@@ -31,12 +33,19 @@ export const PAGES: Record<string, Pair> = {
 
   "band.t": ["Your game is not here?", "لعبتك ليست هنا؟"], "band.p": ["Search the Steam games and compare what each one asks for with your laptop.", "ابحث في ألعاب Steam وقارن ما تطلبه كل لعبة بلابتوبك."],
 
+  "us.h": ["The laptop you can afford. The games you love.", "لابتوب بميزانيتك. وألعاب تحبها."],
+  "us.p": ["EpicRig tells you which games a cheap laptop can really play, and where to find one.", "يخبرك EpicRig بالألعاب التي يشغّلها اللابتوب الرخيص فعلاً، وأين تجد واحداً."],
+  "us.1.t": ["You want to play", "تريد أن تلعب"], "us.1.p": ["Pick your laptop and see the expected FPS of every game. Free, without an account.", "اختر لابتوبك وشاهد الإطارات المتوقعة لكل لعبة. مجاناً وبلا حساب."],
+  "us.2.t": ["You want to buy", "تريد أن تشتري"], "us.2.p": ["Every laptop in the market shows what it can play. You pay the seller, never the site.", "كل لابتوب في السوق يُظهر ما يشغّله. تدفع للبائع، وليس للموقع."],
+  "us.3.t": ["You want to sell", "تريد أن تبيع"], "us.3.p": ["Add photos and a price. We check your number and look at each listing before visitors see it.", "أضف الصور والسعر. نتحقق من رقمك ونراجع كل عرض قبل أن يراه الزوار."],
   "about.k": ["How it works", "كيف يعمل"], "about.h": ["Built on real tests", "مبني على اختبارات حقيقية"], "about.p": ["Every estimate starts from published benchmark results.", "كل تقدير يبدأ من نتائج اختبارات منشورة."],
   "limits.t": ["Good to know", "معلومات مفيدة"],
 
   "guide.k": ["Measuring guide", "دليل القياس"], "guide.on": ["On this page", "في هذه الصفحة"],
 
   "foot.shops": ["Shop sign-in", "دخول المتاجر"],
+  "foot.go": ["Check a laptop", "افحص لابتوباً"], "foot.play": ["Play", "العب"], "foot.trade": ["Buy and sell", "بيع وشراء"], "foot.know": ["Know more", "اعرف أكثر"], "foot.sell": ["Sell your laptop", "بع لابتوبك"],
+  "find.t": ["Search the site", "ابحث في الموقع"],
   "foot.t": ["Know before you buy.", "اعرف قبل أن تشتري."],
   "rail.t": ["Pick your game", "اختر لعبتك"],
   "rail.back": ["Earlier games", "الألعاب السابقة"],

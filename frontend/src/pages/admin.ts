@@ -1,8 +1,9 @@
 // The admin's page: activate shops, send invites, and the settings (commission amounts, agreement).
 import * as api from "../account/api.js";
+import { mountDesk } from "../account/desk.js";
 import { drawCount, drawRows, drawTasks, drawTiles, mountMenu, nameplate, none, waitingRoom } from "../account/board.js";
 import { endingForm, endingNotice, stateOf, stateTone } from "../account/ending.js";
-import { attempt, button, dinars, mountPassword, onSubmit, value } from "../account/form.js";
+import { button, dinars, mountPassword, onSubmit, pressing, value } from "../account/form.js";
 import { date, planRows, row } from "../account/parts.js";
 import { ApiError, userMessage } from "../api.js";
 import { badge } from "../components/badge.js";
@@ -16,19 +17,15 @@ import { byId, el, ltr } from "../utils/dom.js";
 mountShell();
 mountPassword();
 const INVITE_TONE: Record<api.InviteRow["status"], Tone> = { open: "good", used: "best", cancelled: "neutral", expired: "neutral" };
-const page = byId("admin-page"), message = byId("admin-message"), out = byId<HTMLButtonElement>("sign-out");
+const page = byId("admin-page"), message = byId("admin-message");
 const plan = byId<HTMLSelectElement>("plan"), bands = byId("bands"), english = byId<HTMLTextAreaElement>("terms-en"), arabic = byId<HTMLTextAreaElement>("terms-ar");
 let lists: Awaited<ReturnType<typeof api.overview>> | null = null, settings: api.Settings | null = null, sales: api.Sales | null = null, sellers: api.Sellers | null = null, made: { link: string; shop: string; answer: api.NewInvite } | null = null;
 
 const refresh = async (): Promise<void> => { lists = await api.overview(); drawLists(); };
 
 /** A button on a shop or an invite; its problem stands under it. */
-function action(box: HTMLElement, key: string, act: () => Promise<void>, done: string, main = false): void {
-  const problem = el("p", "problem");
-  problem.setAttribute("role", "alert");
-  problem.hidden = true;
-  const press: HTMLButtonElement = button(key, () => void attempt(press, problem, async () => { await act(); await refresh(); notify("good", t(done)); }), main);
-  box.append(press, problem);
+function action(box: HTMLElement, key: string, act: () => Promise<void>, done: string, main = false, name?: string): void {
+  pressing(box, key, async () => { await act(); await refresh(); notify("good", t(done)); }, main, name);
 }
 
 function shopCard(shop: api.ShopRow): HTMLElement {
@@ -41,7 +38,7 @@ function shopCard(shop: api.ShopRow): HTMLElement {
     row(t("ac.phone"), ltr(`+${shop.whatsapp}`)), row(t("ad.registered"), date(shop.created_at)));
   agreed.append(...planRows(shop), row(t("sh.accepted"), date(shop.accepted_at)), row(t("jo.3"), t("pl.version", { n: shop.terms_version })), row(t("rw.admin"), shop.buyer_reward ?? t("rw.none")));
   if (!shop.ended && shop.status !== "active") action(buttons, shop.status === "waiting" ? "ad.activate" : "ad.unblock", () => api.activate(shop.shop_id), "ad.activated", true);
-  if (shop.status !== "blocked") action(buttons, "ad.block", () => api.block(shop.shop_id), "ad.blockedDone");
+  if (shop.status !== "blocked") action(buttons, "ad.block", () => api.block(shop.shop_id), "ad.blockedDone", false, shop.name);
   const notice = endingNotice(shop);
   more.append(el("summary", "", t("sh.agreement")), agreed);
   more.open = shop.status === "waiting";                      // before a shop is activated everything is read once
@@ -54,7 +51,7 @@ function inviteRow(invite: api.InviteRow): HTMLElement {
   const item = el("li", "panel invite"), text = el("div"), buttons = el("div", "actions");
   text.append(nameplate(invite.shop_name, ltr(`+${invite.whatsapp}`, "span", "fine"),
     el("p", "fine", `${t(`pl.${invite.plan}`)} · ${t("ad.until", { date: date(invite.expires_at) })}`)));
-  if (invite.status === "open") action(buttons, "ad.cancel", () => api.cancelInvite(invite.invite_id), "ad.cancelled");
+  if (invite.status === "open") action(buttons, "ad.cancel", () => api.cancelInvite(invite.invite_id), "ad.cancelled", false, invite.shop_name);
   item.append(text, badge(t(`in.${invite.status}`), INVITE_TONE[invite.status]), buttons);
   return item;
 }
@@ -186,11 +183,11 @@ async function load(): Promise<void> {
     drawLists();
     showSettings(second);
     mountMenu();
+    mountDesk({ overview: lists, sales, sellers });
   } catch (err) {
     if (api.isSignedOut(err)) location.replace("login.html");
     else if (err instanceof ApiError && err.code === "not_allowed") location.replace("dashboard.html");
     else message.replaceChildren(failure(userMessage(err), () => void load()));
   }
 }
-out.addEventListener("click", () => void attempt(out, byId("out-problem"), async () => { await api.signOut(); location.replace("login.html"); }));
 void load();

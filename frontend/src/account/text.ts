@@ -3,6 +3,16 @@ import { TEXT, type Pair } from "../text.js";
 import { SERVER } from "../text.server.js";
 
 export const ACCOUNT: Record<string, Pair> = {
+  "desk.site": ["Open the site", "افتح الموقع"], "desk.find": ["Find on this page", "ابحث في هذه الصفحة"], "desk.found": ["Found: {n}", "وجدنا: {n}"], "desk.waits": ["{n} waiting", "{n} بانتظارك"],
+  "sure.no": ["Go back", "رجوع"],
+  "sure.ad.block": ["The shop and its laptops leave the site at once. You can activate it again.", "يختفي المتجر ولابتوباته من الموقع فوراً. يمكنك تفعيله من جديد."],
+  "sure.ad.cancel": ["The link stops working. You can make a new invite.", "يتوقف الرابط عن العمل. يمكنك إنشاء دعوة جديدة."],
+  "sure.sa.undo": ["The amount counts as not received. The row stays and says so.", "يُحسب المبلغ غير مستلم. يبقى السطر ويظهر عليه ذلك."],
+  "sure.sa.undoSale": ["It will no longer count as a sale. You can change this later.", "لن يُحسب بيعاً. يمكنك تغيير ذلك لاحقاً."],
+  "sure.fe.cancel": ["The shop does not have to pay this month. You can ask for it again.", "لا يدفع المتجر هذا الشهر. يمكنك طلبه من جديد."],
+  "sure.pa.remove": ["The account is removed. This cannot be taken back.", "يُحذف الحساب. لا يمكن التراجع عن ذلك."],
+  "sure.pa.block": ["The seller is signed out and the laptops are hidden at once. You can unblock later.", "يُسجَّل خروج البائع وتُخفى لابتوباته فوراً. يمكنك إلغاء الإيقاف لاحقاً."],
+  "sure.la.remove": ["The photo is deleted. You can add it again from your device.", "تُحذف الصورة. يمكنك إضافتها من جديد من جهازك."],
   "bo.today": ["Waiting for you", "بانتظارك"], "bo.clear": ["Nothing waits for you.", "لا شيء بانتظارك."], "bo.activate": ["shops to activate", "متاجر للتفعيل"], "bo.decide": ["sales to decide", "مبيعات تحتاج قرارك"], "bo.late": ["late monthly fees", "اشتراكات متأخرة"],
   "bo.phones": ["phones to check", "هواتف للتحقق"], "bo.approve": ["laptops to approve", "لابتوبات بانتظار الموافقة"], "bo.featured": ["featured places to be paid", "أماكن مميزة بانتظار الدفع"], "bo.sellers": ["active sellers", "بائعون مفعّلون"],
   "bo.shops": ["active shops", "متاجر مفعّلة"], "bo.waits": ["reservations to answer", "حجوزات بانتظارك"], "bo.visible": ["laptops on the site", "لابتوبات ظاهرة"], "bo.checking": ["being checked", "قيد المراجعة"], "bo.fix": ["to correct", "تحتاج تعديلاً"], "bo.sold": ["sold", "مُباع"],

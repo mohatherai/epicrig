@@ -1,5 +1,21 @@
 # Changelog
 
+## 2026-12-27 (third round of the new look)
+
+Same colours; every page got the same motion, and a living background.
+
+### Added
+- A 3D hall behind every page with light that runs through it. It follows the pointer and the scroll, and stands still in light motion.
+- A clear header that becomes a floating glass bar, and a search over pages, games and laptops (Ctrl+K, `/`, or the button). It knows short names such as GTA and CS2.
+- "About us" in place of "How it works": live numbers, why the site exists, the three steps, who it is for, and what the numbers cannot say.
+- One side menu for the three admin pages with what waits on each, and a search in the lists of the page.
+- A question before a step that takes something away: block, remove, cancel, take back.
+- A page for wrong addresses. Programs still get the short JSON answer. It needs a restart of the server.
+- A new foot of the page.
+
+### Undo
+- `git revert` the commit of this round, then `npm run build` in `frontend` and restart the server.
+
 ## 2026-12-26 (second round of the new look)
 
 Same colours and words; more detail and motion. Only the pages changed.

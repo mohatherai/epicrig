@@ -88,12 +88,31 @@ export function mountPassword(): void {
   });
 }
 
-/** A button with its own line for a problem; both go into `box`. */
-export function pressing(box: HTMLElement, key: string, act: () => Promise<void>, main = false): void {
+/** Steps that take something away are asked about once: what will happen, then one deliberate press. True when the person agrees. */
+export function sure(key: string, name: string): Promise<boolean> {
+  return new Promise((answer) => {
+    const box = el("dialog", "sure"), title = el("h2"), actions = el("div", "actions"), what = t(key);
+    title.id = "sure-t";
+    title.append(what, ": ", el("bdi", "", name));
+    box.setAttribute("role", "alertdialog");
+    box.setAttribute("aria-labelledby", title.id);
+    const no = button("sure.no", () => box.close()), yes = button(key, () => { box.returnValue = "yes"; box.close("yes"); }, true);
+    actions.append(yes, no);
+    box.append(title, el("p", "", t(`sure.${key}`)), actions);
+    box.addEventListener("click", (event) => { if (event.target === box) box.close(); });
+    box.addEventListener("close", () => { answer(box.returnValue === "yes"); setTimeout(() => box.remove(), 400); });
+    document.body.append(box);
+    box.showModal();
+    no.focus();
+  });
+}
+
+/** A button with its own line for a problem; both go into `box`. name: what is lost, so the step is asked about first. */
+export function pressing(box: HTMLElement, key: string, act: () => Promise<void>, main = false, name?: string): void {
   const problem = el("p", "problem");
   problem.setAttribute("role", "alert");
   problem.hidden = true;
-  const press: HTMLButtonElement = button(key, () => void attempt(press, problem, act), main);
+  const press: HTMLButtonElement = button(key, () => void (async () => { if (name === undefined || await sure(key, name)) await attempt(press, problem, act); })(), main);
   box.append(press, problem);
 }
 

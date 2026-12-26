@@ -1,5 +1,6 @@
 // Short messages in the corner. A failure is announced as an alert, everything else politely.
 import { t } from "../i18n.js";
+import { icon } from "../icons.js";
 import { watch } from "../state.js";
 import type { ToastMessage } from "../types.js";
 import { byId, el } from "../utils/dom.js";
@@ -14,9 +15,10 @@ function createToast({ tone, message }: ToastMessage): HTMLElement {
   const close = el("button", "toast__close", "×");
   close.type = "button";
   close.setAttribute("aria-label", t("toast.close"));
-  close.addEventListener("click", () => toast.remove());
-  toast.append(el("span", "", message), close);
-  window.setTimeout(() => toast.remove(), SHOW_MS);
+  const leave = (): void => { toast.classList.add("is-out"); window.setTimeout(() => toast.remove(), 260); };
+  close.addEventListener("click", leave);
+  toast.append(icon(tone), el("span", "", message), close);
+  window.setTimeout(leave, SHOW_MS);
   return toast;
 }
 

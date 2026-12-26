@@ -55,6 +55,17 @@ Depth from back to front: night, the picture of the chosen game (Check page), pa
 4. Only `transform`, `opacity` and the gauge stroke move.
 5. Three modes: **full**; **light** (still pictures, short fades; a button in the header); **none** (the system asks for reduced motion).
 6. Nothing is hidden when a script fails.
+7. A press answers where it was pressed: light spreads from that point (`src/motion/press.ts`) and the part gives a little.
+8. Windows grow from below and leave faster than they come. Pages change with a short fade; the header stays in place.
+9. A step that takes something away (block, remove, take back, cancel) asks once, says what will happen, and starts on "Go back".
+
+## Header
+Clear at the top of a page. After 40 px it becomes a floating glass bar; it leaves on the way down and returns on the way up ([NN/g on sticky headers](https://www.nngroup.com/articles/sticky-headers/)).
+
+## The hall
+A dark metal hall behind every page (`src/scene/hall.ts`): light runs through its frames, dust hangs at three depths, the view follows the pointer and walks on with the scroll. One WebGL shader, no library.
+It is background: dark on the side of the words, dimmer after the first screen and on the shop, seller and admin pages. About 30 pictures a second at 0.6 of the size; it lowers its detail, then stands still when a device is slow. One still picture in light and reduced motion; none when the browser saves data.
+Sources: [Codrops on WebGL for designers](https://tympanus.net/codrops/2026/03/04/webgl-for-designers-creating-interactive-shader-driven-graphics-directly-in-the-browser/), [MDN on WebGL](https://developer.mozilla.org/en-US/docs/WebGL/WebGL_best_practices).
 
 ## Pictures
 Games: Steam's pictures, loaded from Steam. Eleven games that are not on Steam have scenes drawn by us (`scripts/art.mjs`). Steam's pictures belong to Steam and the publishers: clear the rights before a commercial launch.
@@ -72,7 +83,7 @@ Loaded after the page is usable. Pictures of the same digits replace it without 
 | What | Limit |
 |---|---|
 | Script needed for the first use | 45 KB compressed |
-| Style | 15 KB compressed |
+| Style | 17 KB compressed (15 before the third round) |
 | 3D, loaded later | 180 KB compressed |
 | Largest paint, slow phone | 2.5 s |
 | Layout shift | 0.1 |

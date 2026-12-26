@@ -2,9 +2,11 @@
 import base64
 import hashlib
 import re
+from pathlib import Path
 
 from starlette.exceptions import HTTPException
 from starlette.middleware.gzip import GZipMiddleware
+from starlette.responses import FileResponse
 from starlette.staticfiles import StaticFiles
 
 ALREADY_COMPRESSED = (".webp", ".jpg", ".jpeg", ".png", ".ico", ".woff2")
@@ -29,11 +31,18 @@ class Pages(StaticFiles):
     async def get_response(self, path, scope):
         clean = path.replace("\\", "/")
         if clean not in PUBLIC_FILES and clean.split("/")[0] not in PUBLIC_FOLDERS:
-            raise HTTPException(status_code=404)
+            return self.lost(scope)
         response = await super().get_response(path, scope)
         if response.status_code in (200, 304):
             response.headers["Cache-Control"] = self.keep(clean)
         return response
+
+    def lost(self, scope):
+        """People get a page that helps them on, programs the usual short answer."""
+        page, wants = Path(self.directory) / "404.html", dict(scope["headers"]).get(b"accept", b"")
+        if scope["path"].startswith("/api/") or b"text/html" not in wants or not page.is_file():
+            raise HTTPException(status_code=404)
+        return FileResponse(page, status_code=404, headers={"Cache-Control": "no-cache"})
 
     @staticmethod
     def keep(path):

@@ -14,7 +14,7 @@ import { term } from "./term.js";
 export interface GameView { game: GameCard; art: GameArtEntry | undefined; needs: RequirementGame | undefined; notes: string[] }
 
 /** Only what the two numbers say: the low end holds the line, only the high end does, or neither. */
-function rungs(r: Given): HTMLElement {
+export function rungs(r: Given): HTMLElement {
   const list = el("ul", "rungs");
   for (const line of [30, 60]) {
     const state = r.fps_low >= line ? "yes" : r.fps_high >= line ? "maybe" : "no", item = el("li", "rung"), mark = el("i", "", { yes: "✓", maybe: "!", no: "✕" }[state]);

@@ -9,11 +9,17 @@
   <main id="main" tabindex="-1">
     <section class="section top" aria-labelledby="h1"><div class="wrap">
       <div id="admin-message"></div>
-      <div id="admin-page" hidden>
-        <header class="head account-head"><div><p class="kicker">{{ad.k}}</p><h1 id="h1">{{ad.t}}</h1></div><button type="button" class="btn" id="sign-out"><span>{{ac.signout}}</span></button><p class="problem" id="out-problem" role="alert" hidden></p></header>
-        <nav class="jump jump--wide" aria-label="{{en:ad.nav}}" data-label="ad.nav"><a href="sales.html">{{sa.t}}</a><a href="sellers.html">{{pa.t}}</a><a href="#a-shops">{{ad.shops}}</a><a href="#a-invites">{{ad.invites}}</a><a href="#a-settings">{{ad.settings}}</a><a href="#a-account">{{ad.account}}</a></nav>
+      <div id="admin-page" class="desk" hidden>
+        <aside class="desk__side">
+          {{>desk}}
+          <nav class="jump" aria-label="{{en:sa.nav}}" data-label="sa.nav"><a href="#a-shops">{{ad.shops}}</a><a href="#a-invites">{{ad.invites}}</a><a href="#a-settings">{{ad.settings}}</a><a href="#a-account">{{ad.account}}</a></nav>
+          {{>deskfoot}}
+        </aside>
+        <div class="desk__main">
+        <header class="head"><p class="kicker">{{ad.k}}</p><h1 id="h1">{{ad.t}}</h1></header>
         <section class="today" aria-labelledby="today-t"><h2 id="today-t">{{bo.today}}</h2><div id="tasks"></div></section>
         <div class="tiles" id="tiles"></div>
+        <div class="desk__find"><div class="field"><label class="sr" for="desk-q">{{desk.find}}</label><input class="control" id="desk-q" type="search" maxlength="60" dir="auto" autocomplete="off" aria-describedby="desk-found"></div><p class="fine" id="desk-found" role="status"></p></div>
         <section class="block" id="a-shops" data-section="ad.shops"><h2 id="a-shops-t">{{ad.shops}}</h2><ul class="columns" id="shops"></ul></section>
         <section class="block" id="a-invites" data-section="ad.invites"><h2 id="a-invites-t">{{ad.invites}}</h2>
           <div class="columns">
@@ -56,6 +62,7 @@
             {{>password}}
           </details>
         </section>
+        </div>
       </div>
     </div></section>
   </main>

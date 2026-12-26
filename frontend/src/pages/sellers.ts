@@ -1,5 +1,6 @@
 // The admin's page for private sellers: check phones, approve laptops, and the paid featured places.
 import * as api from "../account/api.js";
+import { mountDesk } from "../account/desk.js";
 import { drawCount, drawRows, drawTiles, mountMenu, nameplate, none, waitingRoom } from "../account/board.js";
 import { dinars, mark, onSubmit, optional, pressing, Wrong } from "../account/form.js";
 import { date, iqd, row, TONE } from "../account/parts.js";
@@ -24,7 +25,7 @@ function phone(one: api.SellerRow): HTMLElement {
   facts.append(row(t("ac.phone"), ltr(`+${one.phone}`)), row(t("ad.registered"), date(one.created_at)), row(t("pa.code"), ltr(one.phone_code ?? "", "strong", "own__price")));
   buttons.append(whatsapp(one.phone, t("pa.message", { name: one.name }), "pa.write", false));
   pressing(buttons, "pa.checked", async () => put(await api.onSeller(one.user_id, "checked"), "pa.checkedDone"), true);
-  pressing(buttons, "pa.remove", async () => put(await api.onSeller(one.user_id, "remove"), "pa.removed"));
+  pressing(buttons, "pa.remove", async () => put(await api.onSeller(one.user_id, "remove"), "pa.removed"), false, one.name);
   item.append(nameplate(one.name, el("p", "fine", one.city ?? "")), facts, buttons);
   return item;
 }
@@ -69,7 +70,7 @@ function featured(one: api.FeaturedRow): HTMLElement {
 function seller(one: api.SellerRow): HTMLElement {
   const item = el("li", "panel invite"), text = el("div"), buttons = el("div", "actions");
   text.append(nameplate(one.name, ltr(`+${one.phone}`, "span", "fine"), el("p", "fine", [one.city, t("pa.active", { n: one.active })].filter(Boolean).join(" · "))));
-  if (one.status === "active") pressing(buttons, "pa.block", async () => put(await api.onSeller(one.user_id, "block"), "pa.blocked"));
+  if (one.status === "active") pressing(buttons, "pa.block", async () => put(await api.onSeller(one.user_id, "block"), "pa.blocked"), false, one.name);
   if (one.status === "blocked") pressing(buttons, "pa.unblock", async () => put(await api.onSeller(one.user_id, "unblock"), "pa.unblocked"));
   item.append(text, one.status === "blocked" ? label(t("sh.blocked")) : badge(t(one.status === "active" ? "pv.ok" : "pv.wait"), TONE[one.status]), buttons);
   return item;
@@ -105,6 +106,7 @@ async function load(): Promise<void> {
     draw();
     drawPrice();
     mountMenu();
+    mountDesk({ sellers: all });
   } catch (err) {
     if (api.isSignedOut(err)) location.replace("login.html");
     else if (err instanceof ApiError && err.code === "not_allowed") location.replace("dashboard.html");

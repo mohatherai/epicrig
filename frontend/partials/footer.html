@@ -1,13 +1,25 @@
 <footer class="foot">
-    <div class="wrap">
-      <p class="foot__t">{{foot.t}}</p>
+    <div class="wrap foot__in">
+      <div class="foot__words"><p class="foot__t">{{foot.t}}</p><a class="btn btn--main" href="./"><span>{{foot.go}}</span></a></div>
       <ul>
+        <li class="foot__h">{{foot.play}}</li>
+        <li><a href="./">{{nav.check}}</a></li>
+        <li><a href="compare.html">{{nav.compare}}</a></li>
+        <li><a href="games.html">{{nav.library}}</a></li>
+      </ul>
+      <ul>
+        <li class="foot__h">{{foot.trade}}</li>
+        <li><a href="shops.html">{{nav.market}}</a></li>
+        <li><a href="sell.html">{{foot.sell}}</a></li>
+        <li><a href="login.html">{{foot.shops}}</a></li>
+      </ul>
+      <ul>
+        <li class="foot__h">{{foot.know}}</li>
         <li><a href="about.html">{{nav.about}}</a></li>
         <li><a href="protocol.html">{{nav.give}}</a></li>
-        <li><a href="shops.html">{{nav.market}}</a></li>
-        <li><a href="login.html">{{foot.shops}}</a></li>
       </ul>
       <p class="fine">{{foot.credit}}</p>
     </div>
+    <p class="foot__mark" aria-hidden="true" dir="ltr">EPICRIG</p>
   </footer>
   <div id="toasts" class="toasts" role="region" aria-label="{{en:toast.region}}" data-label="toast.region"></div>

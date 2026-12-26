@@ -47,9 +47,7 @@ button, input, select { font: inherit; color: inherit; }
 .skip:focus { top: 0.75rem; }
 
 /* pages melt into each other; a card's picture travels into its dialog */
-@view-transition { navigation: auto; }
 ::view-transition-group(*) { animation-duration: var(--enter); animation-timing-function: var(--ease); }
-.bar { view-transition-name: bar; }
 
 :root:not([data-motion="full"]) { *, *::before, *::after { animation: none !important; } }
 :root[data-motion="none"] { *, *::before, *::after { transition: none !important; } }

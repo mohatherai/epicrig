@@ -9,8 +9,10 @@
         <a href="compare.html" data-page="compare">{{nav.compare}}</a>
         <a href="games.html" data-page="games">{{nav.library}}</a>
         <a href="about.html" data-page="about">{{nav.about}}</a>
+        <i class="nav__spot" aria-hidden="true"></i>
       </nav>
       <span class="bar__here" id="here" aria-hidden="true"></span>
+      <button type="button" class="tool tool--find" data-find aria-haspopup="dialog"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M10.500 4a6.500 6.500 0 1 0 0 13 6.500 6.500 0 0 0 0-13M15.500 15.500L21 21"/></svg><span class="sr">{{find.t}}</span></button>
       <button type="button" class="tool" data-motion-toggle aria-pressed="false"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 8h11M3 12h7M3 16h11M17 6l4 6-4 6"/></svg><span class="sr">{{nav.motion}}: </span><span class="sr" data-motion-name></span></button>
       <button type="button" class="tool tool--lang" data-lang><span class="en" lang="ar">العربية</span><span class="ar" lang="en">English</span></button>
       <button type="button" class="tool tool--menu" id="menu-open" aria-haspopup="dialog"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 7h18M3 12h12M3 17h18"/></svg><span class="sr">{{nav.menu}}</span></button>
@@ -26,6 +28,7 @@
       <a href="games.html" data-page="games">{{nav.library}}</a>
       <a href="about.html" data-page="about">{{nav.about}}</a>
       <a href="protocol.html" data-page="protocol">{{guide.k}}</a>
+      <a href="login.html" data-page="login">{{foot.shops}}</a>
     </nav>
     <p class="fine">{{motion.hint}}</p>
     <button type="button" class="btn" data-motion-toggle aria-pressed="false">{{nav.motion}}: <span data-motion-name></span></button>
