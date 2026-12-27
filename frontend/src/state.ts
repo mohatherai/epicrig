@@ -8,8 +8,8 @@ let state: AppState = {
   toast: null,
   estimate: { status: "idle" },
   catalog: { status: "idle" },
-  settings: { status: "idle" },
   art: {},
+  needs: {},
 };
 const listeners = new Set<(next: AppState) => void>();
 

@@ -1,0 +1,3 @@
+{ "version": "0.0.1", "configurations": [
+  { "name": "epicrig", "runtimeExecutable": "python", "runtimeArgs": ["-I", "scripts/serve.py"], "port": 8000 }
+] }

@@ -1,0 +1,9 @@
+{
+  "rule": "memory type or clock differs from the scored card; range widened by 12.5%",
+  "widen_factor": 1.125,
+  "names": [
+    "NVIDIA GeForce GTX 1060 6 GB 9Gbps",
+    "NVIDIA GeForce GTX 1070 GDDR5X",
+    "NVIDIA GeForce GTX 1080 11Gbps"
+  ]
+}

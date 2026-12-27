@@ -1,0 +1,120 @@
+{
+  "note": "Laptop CPUs that are not in the FPS data. Cores, threads, clocks, L3, TDP and process are from Intel's pages (read 2026-12-22); L1/L2 are the usual per-core sizes (inferred). The model never saw a laptop CPU, so ranges are widened.",
+  "widen_factor": 1.25,
+  "cpus": {
+    "Intel Core i3-6006U": {
+      "source": "https://www.intel.com/content/www/us/en/products/sku/91157/intel-core-i36006u-processor-3m-cache-2-00-ghz/specifications.html",
+      "specs": {
+        "CpuNumberOfCores": 2,
+        "CpuNumberOfThreads": 4,
+        "CpuBaseClock": 100,
+        "CpuCacheL1": 128,
+        "CpuCacheL2": 512,
+        "CpuCacheL3": 3.0,
+        "CpuDieSize": null,
+        "CpuFrequency": 2000,
+        "CpuMultiplier": 20.0,
+        "CpuMultiplierUnlocked": 0,
+        "CpuProcessSize": 14,
+        "CpuTDP": 15,
+        "CpuNumberOfTransistors": null,
+        "CpuTurboClock": 2000
+      }
+    },
+    "Intel Core i5-4200U": {
+      "source": "https://www.intel.com/content/www/us/en/products/sku/75459/intel-core-i54200u-processor-3m-cache-up-to-2-60-ghz/specifications.html",
+      "specs": {
+        "CpuNumberOfCores": 2,
+        "CpuNumberOfThreads": 4,
+        "CpuBaseClock": 100,
+        "CpuCacheL1": 128,
+        "CpuCacheL2": 512,
+        "CpuCacheL3": 3.0,
+        "CpuDieSize": null,
+        "CpuFrequency": 1600,
+        "CpuMultiplier": 16.0,
+        "CpuMultiplierUnlocked": 0,
+        "CpuProcessSize": 22,
+        "CpuTDP": 15,
+        "CpuNumberOfTransistors": null,
+        "CpuTurboClock": 2600
+      }
+    },
+    "Intel Core i5-5200U": {
+      "source": "https://www.intel.com/content/www/us/en/products/sku/85212/intel-core-i55200u-processor-3m-cache-up-to-2-70-ghz/specifications.html",
+      "specs": {
+        "CpuNumberOfCores": 2,
+        "CpuNumberOfThreads": 4,
+        "CpuBaseClock": 100,
+        "CpuCacheL1": 128,
+        "CpuCacheL2": 512,
+        "CpuCacheL3": 3.0,
+        "CpuDieSize": null,
+        "CpuFrequency": 2200,
+        "CpuMultiplier": 22.0,
+        "CpuMultiplierUnlocked": 0,
+        "CpuProcessSize": 14,
+        "CpuTDP": 15,
+        "CpuNumberOfTransistors": null,
+        "CpuTurboClock": 2700
+      }
+    },
+    "Intel Core i5-6200U": {
+      "source": "https://www.intel.com/content/www/us/en/products/sku/88193/intel-core-i56200u-processor-3m-cache-up-to-2-80-ghz/specifications.html",
+      "specs": {
+        "CpuNumberOfCores": 2,
+        "CpuNumberOfThreads": 4,
+        "CpuBaseClock": 100,
+        "CpuCacheL1": 128,
+        "CpuCacheL2": 512,
+        "CpuCacheL3": 3.0,
+        "CpuDieSize": null,
+        "CpuFrequency": 2300,
+        "CpuMultiplier": 23.0,
+        "CpuMultiplierUnlocked": 0,
+        "CpuProcessSize": 14,
+        "CpuTDP": 15,
+        "CpuNumberOfTransistors": null,
+        "CpuTurboClock": 2800
+      }
+    },
+    "Intel Core i5-6300U": {
+      "source": "https://www.intel.com/content/www/us/en/products/sku/88190/intel-core-i56300u-processor-3m-cache-up-to-3-00-ghz/specifications.html",
+      "specs": {
+        "CpuNumberOfCores": 2,
+        "CpuNumberOfThreads": 4,
+        "CpuBaseClock": 100,
+        "CpuCacheL1": 128,
+        "CpuCacheL2": 512,
+        "CpuCacheL3": 3.0,
+        "CpuDieSize": null,
+        "CpuFrequency": 2400,
+        "CpuMultiplier": 24.0,
+        "CpuMultiplierUnlocked": 0,
+        "CpuProcessSize": 14,
+        "CpuTDP": 15,
+        "CpuNumberOfTransistors": null,
+        "CpuTurboClock": 3000
+      }
+    },
+    "Intel Core i7-6500U": {
+      "source": "https://www.intel.com/content/www/us/en/products/sku/88194/intel-core-i76500u-processor-4m-cache-up-to-3-10-ghz/specifications.html",
+      "specs": {
+        "CpuNumberOfCores": 2,
+        "CpuNumberOfThreads": 4,
+        "CpuBaseClock": 100,
+        "CpuCacheL1": 128,
+        "CpuCacheL2": 512,
+        "CpuCacheL3": 4.0,
+        "CpuDieSize": null,
+        "CpuFrequency": 2500,
+        "CpuMultiplier": 25.0,
+        "CpuMultiplierUnlocked": 0,
+        "CpuProcessSize": 14,
+        "CpuTDP": 15,
+        "CpuNumberOfTransistors": null,
+        "CpuTurboClock": 3100
+      }
+    }
+  }
+}

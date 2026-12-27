@@ -1,0 +1,28 @@
+<!doctype html>
+<html lang="en" dir="ltr">
+<head>
+  {{>head title=t.games}}
+</head>
+<body class="p-games">
+  {{>header}}
+  <main id="main" tabindex="-1">
+    <section class="section top" id="search" data-section="" aria-labelledby="h1">
+      <div class="wrap">
+        <header class="head"><p class="kicker">{{lib.label}}</p><h1 id="h1">{{lib.title}}</h1><p class="lead">{{lib.intro}}</p></header>
+        <form id="lib-form" class="panel finder" role="search">
+          <div class="field f-q"><label for="lib-q">{{lib.search}}</label><input class="control" id="lib-q" type="search" placeholder="Elden Ring" maxlength="100" autocomplete="off"></div>
+          <div class="field"><label for="lib-year">{{lib.year}}</label><select class="control" id="lib-year"></select></div>
+          <div class="field"><label for="lib-sort">{{lib.sort}}</label><select class="control" id="lib-sort"></select></div>
+          <p id="lib-computer" class="finder__me"></p>
+          <div class="chips" id="lib-status" role="group" aria-label="{{en:lib.filter}}" data-label="lib.filter"></div>
+        </form>
+        <p class="callout callout--warn" id="lib-limit">{{lib.limit}}</p>
+        <p id="lib-count" class="muted" role="status"></p><div id="lib-message"></div>
+        <ul id="lib-cards" class="cards"></ul>
+        <p class="center"><button type="button" class="btn" id="lib-more" data-magnet hidden><span>{{lib.more}}</span></button></p>
+      </div>
+    </section>
+  </main>
+  {{>footer}}
+</body>
+</html>

@@ -1,0 +1,543 @@
+{
+  "note": "Pictures of the games. 11 were copied once from Steam's public store pages; entries with only a steam_app_id load from Steam in the visitor's browser; games that are not on Steam have our own drawings.",
+  "credit": "Game images: Steam / the game publishers; for a university demo",
+  "games": {
+    "leagueOfLegends": {
+      "image": "assets/games/leagueOfLegends.svg",
+      "steam_app_id": null,
+      "source": null,
+      "credit": "Drawn for EpicRig (scripts/art.mjs)",
+      "reason": "Not on Steam"
+    },
+    "minecraft": {
+      "image": "assets/games/minecraft.svg",
+      "steam_app_id": null,
+      "source": null,
+      "credit": "Drawn for EpicRig (scripts/art.mjs)",
+      "reason": "Not on Steam"
+    },
+    "counterStrikeGlobalOffensive": {
+      "image": "assets/games/counterStrikeGlobalOffensive.webp",
+      "steam_app_id": 730,
+      "steam_name": "Counter-Strike 2",
+      "width": 460,
+      "height": 215,
+      "source": "https://store.steampowered.com/app/730/",
+      "credit": "Counter-Strike 2 header image from Steam; (c) Valve",
+      "reason": null
+    },
+    "dota2": {
+      "image": "assets/games/dota2.webp",
+      "steam_app_id": 570,
+      "steam_name": "Dota 2",
+      "width": 460,
+      "height": 215,
+      "source": "https://store.steampowered.com/app/570/",
+      "credit": "Dota 2 header image from Steam; (c) Valve",
+      "reason": null
+    },
+    "rocketLeague": {
+      "image": "assets/games/rocketLeague.webp",
+      "steam_app_id": 252950,
+      "steam_name": "Rocket League®",
+      "width": 460,
+      "height": 215,
+      "source": "https://store.steampowered.com/app/252950/",
+      "credit": "Rocket League® header image from Steam; (c) Psyonix LLC",
+      "reason": null
+    },
+    "overwatch": {
+      "image": "assets/games/overwatch.webp",
+      "steam_app_id": 2357570,
+      "steam_name": "Overwatch®",
+      "width": 460,
+      "height": 215,
+      "source": "https://store.steampowered.com/app/2357570/",
+      "credit": "Overwatch® header image from Steam; (c) Blizzard Entertainment, Inc.",
+      "reason": null
+    },
+    "fortnite": {
+      "image": "assets/games/fortnite.svg",
+      "steam_app_id": null,
+      "source": null,
+      "credit": "Drawn for EpicRig (scripts/art.mjs)",
+      "reason": "Not on Steam"
+    },
+    "worldOfTanks": {
+      "image": "assets/games/worldOfTanks.webp",
+      "steam_app_id": 1407200,
+      "steam_name": "World of Tanks",
+      "width": 460,
+      "height": 215,
+      "source": "https://store.steampowered.com/app/1407200/",
+      "credit": "World of Tanks header image from Steam; (c) Wargaming Group Limited",
+      "reason": null
+    },
+    "apexLegends": {
+      "image": "assets/games/apexLegends.webp",
+      "steam_app_id": 1172470,
+      "steam_name": "Apex Legends™",
+      "width": 460,
+      "height": 215,
+      "source": "https://store.steampowered.com/app/1172470/",
+      "credit": "Apex Legends™ header image from Steam; (c) Electronic Arts",
+      "reason": null
+    },
+    "playerUnknownsBattlegrounds": {
+      "image": "assets/games/playerUnknownsBattlegrounds.webp",
+      "steam_app_id": 578080,
+      "steam_name": "PUBG: BATTLEGROUNDS",
+      "width": 460,
+      "height": 215,
+      "source": "https://store.steampowered.com/app/578080/",
+      "credit": "PUBG: BATTLEGROUNDS header image from Steam; (c) the publisher",
+      "reason": null
+    },
+    "battlefield1": {
+      "image": "assets/games/battlefield1.webp",
+      "steam_app_id": 1238840,
+      "steam_name": "Battlefield™ 1",
+      "width": 460,
+      "height": 215,
+      "source": "https://store.steampowered.com/app/1238840/",
+      "credit": "Battlefield™ 1 header image from Steam; (c) Electronic Arts",
+      "reason": null
+    },
+    "grandTheftAuto5": {
+      "image": "assets/games/grandTheftAuto5.webp",
+      "steam_app_id": 271590,
+      "steam_name": "Grand Theft Auto V Legacy",
+      "width": 460,
+      "height": 215,
+      "source": "https://store.steampowered.com/app/271590/",
+      "credit": "Grand Theft Auto V Legacy header image from Steam; (c) the publisher",
+      "reason": null
+    },
+    "callOfDutyBlackOps4": {
+      "image": "assets/games/callOfDutyBlackOps4.svg",
+      "steam_app_id": null,
+      "source": null,
+      "credit": "Drawn for EpicRig (scripts/art.mjs)",
+      "reason": "Not on Steam"
+    },
+    "rust": {
+      "image": "assets/games/rust.webp",
+      "steam_app_id": 252490,
+      "steam_name": "Rust",
+      "width": 460,
+      "height": 215,
+      "source": "https://store.steampowered.com/app/252490/",
+      "credit": "Rust header image from Steam; (c) Facepunch Studios",
+      "reason": null
+    },
+    "arkSurvivalEvolved": {
+      "image": "assets/games/arkSurvivalEvolved.webp",
+      "steam_app_id": 346110,
+      "steam_name": "ARK: Survival Evolved",
+      "width": 460,
+      "height": 215,
+      "source": "https://store.steampowered.com/app/346110/",
+      "credit": "ARK: Survival Evolved header image from Steam; (c) Studio Wildcard, Snail Games USA",
+      "reason": null
+    },
+    "Age of Empires IV": {
+      "image": null,
+      "steam_app_id": 1466860,
+      "source": "https://store.steampowered.com/app/1466860/",
+      "credit": "Loaded from Steam; (c) the publisher",
+      "reason": null
+    },
+    "Assassin's Creed": {
+      "image": null,
+      "steam_app_id": 15100,
+      "source": "https://store.steampowered.com/app/15100/",
+      "credit": "Loaded from Steam; (c) the publisher",
+      "reason": null
+    },
+    "A Plague Tale": {
+      "image": null,
+      "steam_app_id": 752590,
+      "source": "https://store.steampowered.com/app/752590/",
+      "credit": "Loaded from Steam; (c) the publisher",
+      "reason": null
+    },
+    "Call of Duty": {
+      "image": null,
+      "steam_app_id": 1938090,
+      "source": "https://store.steampowered.com/app/1938090/",
+      "credit": "Loaded from Steam; (c) the publisher",
+      "reason": null
+    },
+    "Call of Duty: Modern Warfare II": {
+      "image": null,
+      "steam_app_id": 3595230,
+      "source": "https://store.steampowered.com/app/3595230/",
+      "credit": "Loaded from Steam; (c) the publisher",
+      "reason": null
+    },
+    "Counter-Strike 2": {
+      "image": null,
+      "steam_app_id": 730,
+      "source": "https://store.steampowered.com/app/730/",
+      "credit": "Loaded from Steam; (c) the publisher",
+      "reason": null
+    },
+    "Control": {
+      "image": null,
+      "steam_app_id": 870780,
+      "source": "https://store.steampowered.com/app/870780/",
+      "credit": "Loaded from Steam; (c) the publisher",
+      "reason": null
+    },
+    "Dead Space Remake": {
+      "image": null,
+      "steam_app_id": 1693980,
+      "source": "https://store.steampowered.com/app/1693980/",
+      "credit": "Loaded from Steam; (c) the publisher",
+      "reason": null
+    },
+    "Death Stranding": {
+      "image": null,
+      "steam_app_id": 1850570,
+      "source": "https://store.steampowered.com/app/1850570/",
+      "credit": "Loaded from Steam; (c) the publisher",
+      "reason": null
+    },
+    "Delta Force": {
+      "image": null,
+      "steam_app_id": 2507950,
+      "source": "https://store.steampowered.com/app/2507950/",
+      "credit": "Loaded from Steam; (c) the publisher",
+      "reason": null
+    },
+    "Dying Light 2": {
+      "image": null,
+      "steam_app_id": 534380,
+      "source": "https://store.steampowered.com/app/534380/",
+      "credit": "Loaded from Steam; (c) the publisher",
+      "reason": null
+    },
+    "EA Sports FC 24": {
+      "image": null,
+      "steam_app_id": 2195250,
+      "source": "https://store.steampowered.com/app/2195250/",
+      "credit": "Loaded from Steam; (c) the publisher",
+      "reason": null
+    },
+    "Fall Guys": {
+      "image": null,
+      "steam_app_id": 1097150,
+      "source": "https://store.steampowered.com/app/1097150/",
+      "credit": "Loaded from Steam; (c) the publisher",
+      "reason": null
+    },
+    "Elder Scrolls IV: Oblivion": {
+      "image": null,
+      "steam_app_id": 22330,
+      "source": "https://store.steampowered.com/app/22330/",
+      "credit": "Loaded from Steam; (c) the publisher",
+      "reason": null
+    },
+    "Forza Horizon 4": {
+      "image": null,
+      "steam_app_id": 1293830,
+      "source": "https://store.steampowered.com/app/1293830/",
+      "credit": "Loaded from Steam; (c) the publisher",
+      "reason": null
+    },
+    "Ghost Recon Wildlands": {
+      "image": null,
+      "steam_app_id": 460930,
+      "source": "https://store.steampowered.com/app/460930/",
+      "credit": "Loaded from Steam; (c) the publisher",
+      "reason": null
+    },
+    "Ghost of Tsushima": {
+      "image": null,
+      "steam_app_id": 2215430,
+      "source": "https://store.steampowered.com/app/2215430/",
+      "credit": "Loaded from Steam; (c) the publisher",
+      "reason": null
+    },
+    "Grand Theft Auto III": {
+      "image": null,
+      "steam_app_id": 12100,
+      "source": "https://store.steampowered.com/app/12100/",
+      "credit": "Loaded from Steam; (c) the publisher",
+      "reason": null
+    },
+    "Grand Theft Auto IV": {
+      "image": null,
+      "steam_app_id": 12210,
+      "source": "https://store.steampowered.com/app/12210/",
+      "credit": "Loaded from Steam; (c) the publisher",
+      "reason": null
+    },
+    "Grand Theft Auto: San Andreas": {
+      "image": null,
+      "steam_app_id": 12120,
+      "source": "https://store.steampowered.com/app/12120/",
+      "credit": "Loaded from Steam; (c) the publisher",
+      "reason": null
+    },
+    "Grand Theft Auto: Vice City": {
+      "image": null,
+      "steam_app_id": 12110,
+      "source": "https://store.steampowered.com/app/12110/",
+      "credit": "Loaded from Steam; (c) the publisher",
+      "reason": null
+    },
+    "Hellblade": {
+      "image": null,
+      "steam_app_id": 414340,
+      "source": "https://store.steampowered.com/app/414340/",
+      "credit": "Loaded from Steam; (c) the publisher",
+      "reason": null
+    },
+    "Hitman": {
+      "image": null,
+      "steam_app_id": 236870,
+      "source": "https://store.steampowered.com/app/236870/",
+      "credit": "Loaded from Steam; (c) the publisher",
+      "reason": null
+    },
+    "Hitman 2": {
+      "image": null,
+      "steam_app_id": 863550,
+      "source": "https://store.steampowered.com/app/863550/",
+      "credit": "Loaded from Steam; (c) the publisher",
+      "reason": null
+    },
+    "Horizon Zero Dawn": {
+      "image": null,
+      "steam_app_id": 1151640,
+      "source": "https://store.steampowered.com/app/1151640/",
+      "credit": "Loaded from Steam; (c) the publisher",
+      "reason": null
+    },
+    "Horizon Forbidden West": {
+      "image": null,
+      "steam_app_id": 2420110,
+      "source": "https://store.steampowered.com/app/2420110/",
+      "credit": "Loaded from Steam; (c) the publisher",
+      "reason": null
+    },
+    "Icarus": {
+      "image": null,
+      "steam_app_id": 1149460,
+      "source": "https://store.steampowered.com/app/1149460/",
+      "credit": "Loaded from Steam; (c) the publisher",
+      "reason": null
+    },
+    "Last Of US Part 2": {
+      "image": null,
+      "steam_app_id": 2531310,
+      "source": "https://store.steampowered.com/app/2531310/",
+      "credit": "Loaded from Steam; (c) the publisher",
+      "reason": null
+    },
+    "Last Of Us": {
+      "image": null,
+      "steam_app_id": 1888930,
+      "source": "https://store.steampowered.com/app/1888930/",
+      "credit": "Loaded from Steam; (c) the publisher",
+      "reason": null
+    },
+    "Mafia II": {
+      "image": null,
+      "steam_app_id": 50130,
+      "source": "https://store.steampowered.com/app/50130/",
+      "credit": "Loaded from Steam; (c) the publisher",
+      "reason": null
+    },
+    "Mafia III": {
+      "image": null,
+      "steam_app_id": 360430,
+      "source": "https://store.steampowered.com/app/360430/",
+      "credit": "Loaded from Steam; (c) the publisher",
+      "reason": null
+    },
+    "Mafia Trilogy": {
+      "image": null,
+      "steam_app_id": 1030840,
+      "source": "https://store.steampowered.com/app/1030840/",
+      "credit": "Loaded from Steam; (c) the publisher",
+      "reason": null
+    },
+    "Marvel's Avengers": {
+      "image": null,
+      "steam_app_id": 997070,
+      "source": "https://store.steampowered.com/app/997070/",
+      "credit": "Loaded from Steam; (c) the publisher",
+      "reason": null
+    },
+    "Metal Gear Solid": {
+      "image": null,
+      "steam_app_id": 2131630,
+      "source": "https://store.steampowered.com/app/2131630/",
+      "credit": "Loaded from Steam; (c) the publisher",
+      "reason": null
+    },
+    "Metal Gear Solid Delta: Snake Eater": {
+      "image": null,
+      "steam_app_id": 2417610,
+      "source": "https://store.steampowered.com/app/2417610/",
+      "credit": "Loaded from Steam; (c) the publisher",
+      "reason": null
+    },
+    "Microsoft Flight Simulator": {
+      "image": null,
+      "steam_app_id": 1250410,
+      "source": "https://store.steampowered.com/app/1250410/",
+      "credit": "Loaded from Steam; (c) the publisher",
+      "reason": null
+    },
+    "On Life 2": {
+      "image": null,
+      "steam_app_id": 2069250,
+      "source": "https://store.steampowered.com/app/2069250/",
+      "credit": "Loaded from Steam; (c) the publisher",
+      "reason": null
+    },
+    "Rainbow Six Siege": {
+      "image": null,
+      "steam_app_id": 359550,
+      "source": "https://store.steampowered.com/app/359550/",
+      "credit": "Loaded from Steam; (c) the publisher",
+      "reason": null
+    },
+    "Remnant 2": {
+      "image": null,
+      "steam_app_id": 1282100,
+      "source": "https://store.steampowered.com/app/1282100/",
+      "credit": "Loaded from Steam; (c) the publisher",
+      "reason": null
+    },
+    "Resident Evil 3 Remake": {
+      "image": null,
+      "steam_app_id": 952060,
+      "source": "https://store.steampowered.com/app/952060/",
+      "credit": "Loaded from Steam; (c) the publisher",
+      "reason": null
+    },
+    "Resident Evil 4": {
+      "image": null,
+      "steam_app_id": 254700,
+      "source": "https://store.steampowered.com/app/254700/",
+      "credit": "Loaded from Steam; (c) the publisher",
+      "reason": null
+    },
+    "Robocop": {
+      "image": null,
+      "steam_app_id": 1681430,
+      "source": "https://store.steampowered.com/app/1681430/",
+      "credit": "Loaded from Steam; (c) the publisher",
+      "reason": null
+    },
+    "Sekiro: Shadows Die Twice": {
+      "image": null,
+      "steam_app_id": 814380,
+      "source": "https://store.steampowered.com/app/814380/",
+      "credit": "Loaded from Steam; (c) the publisher",
+      "reason": null
+    },
+    "Shadow of the Tomb Raider": {
+      "image": null,
+      "steam_app_id": 750920,
+      "source": "https://store.steampowered.com/app/750920/",
+      "credit": "Loaded from Steam; (c) the publisher",
+      "reason": null
+    },
+    "Silent Hill": {
+      "image": null,
+      "steam_app_id": 2124490,
+      "source": "https://store.steampowered.com/app/2124490/",
+      "credit": "Loaded from Steam; (c) the publisher",
+      "reason": null
+    },
+    "Spider-Man: Miles Morales": {
+      "image": null,
+      "steam_app_id": 1817190,
+      "source": "https://store.steampowered.com/app/1817190/",
+      "credit": "Loaded from Steam; (c) the publisher",
+      "reason": null
+    },
+    "The Elder Scrolls V: Skyrim": {
+      "image": null,
+      "steam_app_id": 489830,
+      "source": "https://store.steampowered.com/app/489830/",
+      "credit": "Loaded from Steam; (c) the publisher",
+      "reason": null
+    },
+    "The Forest": {
+      "image": null,
+      "steam_app_id": 242760,
+      "source": "https://store.steampowered.com/app/242760/",
+      "credit": "Loaded from Steam; (c) the publisher",
+      "reason": null
+    },
+    "Tom Clancy Ghost Recon": {
+      "image": null,
+      "steam_app_id": 2231380,
+      "source": "https://store.steampowered.com/app/2231380/",
+      "credit": "Loaded from Steam; (c) the publisher",
+      "reason": null
+    },
+    "Tomb Raider (2013)": {
+      "image": null,
+      "steam_app_id": 203160,
+      "source": "https://store.steampowered.com/app/203160/",
+      "credit": "Loaded from Steam; (c) the publisher",
+      "reason": null
+    },
+    "Valorant": {
+      "image": "assets/games/Valorant.svg",
+      "steam_app_id": null,
+      "source": null,
+      "credit": "Drawn for EpicRig (scripts/art.mjs)",
+      "reason": "Not on Steam"
+    },
+    "Forza Horizon 3": {
+      "image": "assets/games/Forza%20Horizon%203.svg",
+      "steam_app_id": null,
+      "source": null,
+      "credit": "Drawn for EpicRig (scripts/art.mjs)",
+      "reason": "Not on Steam"
+    },
+    "NFS The Run": {
+      "image": "assets/games/NFS%20The%20Run.svg",
+      "steam_app_id": null,
+      "source": null,
+      "credit": "Drawn for EpicRig (scripts/art.mjs)",
+      "reason": "Not on Steam"
+    },
+    "Genshin Impact": {
+      "image": "assets/games/Genshin%20Impact.svg",
+      "steam_app_id": null,
+      "source": null,
+      "credit": "Drawn for EpicRig (scripts/art.mjs)",
+      "reason": "Not on Steam"
+    },
+    "Diablo III": {
+      "image": "assets/games/Diablo%20III.svg",
+      "steam_app_id": null,
+      "source": null,
+      "credit": "Drawn for EpicRig (scripts/art.mjs)",
+      "reason": "Not on Steam"
+    },
+    "Bloodborne": {
+      "image": "assets/games/Bloodborne.svg",
+      "steam_app_id": null,
+      "source": null,
+      "credit": "Drawn for EpicRig (scripts/art.mjs)",
+      "reason": "Not on Steam"
+    },
+    "Alan Wake 2": {
+      "image": "assets/games/Alan%20Wake%202.svg",
+      "steam_app_id": null,
+      "source": null,
+      "credit": "Drawn for EpicRig (scripts/art.mjs)",
+      "reason": "Not on Steam"
+    }
+  }
+}

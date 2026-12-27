@@ -1,0 +1,19 @@
+<!doctype html>
+<html lang="en" dir="ltr">
+<head>
+  <base href="/">
+  {{>head title=t.lost}}
+  <meta name="robots" content="noindex">
+</head>
+<body class="p-lost">
+  {{>header}}
+  <main id="main" tabindex="-1">
+    <section class="section top lost" aria-labelledby="h1"><div class="wrap stack center">
+      <p class="lost__n" aria-hidden="true" dir="ltr">404</p>
+      <h1 id="h1">{{lost.h}}</h1><p class="lead">{{lost.p}}</p>
+      <div class="actions"><a class="btn btn--go" data-magnet href="./"><span>{{foot.go}}</span></a><button type="button" class="btn" data-find><span>{{find.t}}</span></button></div>
+    </div></section>
+  </main>
+  {{>footer}}
+</body>
+</html>

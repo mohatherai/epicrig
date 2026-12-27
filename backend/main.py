@@ -1,119 +1,50 @@
-"""EpicRig API.
+"""Puts the backend together. Run from the project folder:
 
-Run from the project root:
-    uvicorn backend.main:app --reload
-Then open http://127.0.0.1:8000
+    python -I scripts/serve.py
+
+Then open http://127.0.0.1:8000 (the pages) or http://127.0.0.1:8000/docs (every address of the API).
 """
-import logging
 from contextlib import asynccontextmanager
-from pathlib import Path
 
-from fastapi import FastAPI, HTTPException
+from . import config  # first: it sets the number of model threads  # noqa: I001
+
+from fastapi import FastAPI
 from fastapi.middleware.cors import CORSMiddleware
 from starlette.concurrency import run_in_threadpool
+from starlette.middleware.trustedhost import TrustedHostMiddleware
 
-from backend import services, warmup
-from backend.schemas import (CatalogResponse, OptionRow, Options, PredictRequest, PredictResponse,
-                             SettingsRequest, SettingsResponse)
-from backend.web import CachedStaticFiles, SelectiveGZip
+from .business import startup
+from .presentation import errors, routes_accounts, routes_fps, routes_games, routes_hardware, routes_laptops, routes_reservations, routes_sellers, routes_shops
+from .presentation.security import BodyLimit, RateLimit, SecurityHeaders, SlowLog
+from .presentation.static_files import GZipText, PagePolicy, Pages
+
+if not (config.PAGES_FOLDER / "index.html").is_file():
+    raise RuntimeError(f"The pages are not built yet: run \"npm ci\" and \"npm run build\" in {config.PAGES_FOLDER.parent}")
 
 
 @asynccontextmanager
 async def lifespan(_app):
-    """Before the first request: do the slow one-time work (see backend/warmup.py)."""
-    await run_in_threadpool(warmup.run)
+    await run_in_threadpool(startup.prepare)
     yield
 
 
-app = FastAPI(title="EpicRig API", lifespan=lifespan)
-app.add_middleware(SelectiveGZip, minimum_size=500)
-# Only home-network pages may call the API from another origin: localhost, 192.168.x.x and 10.x.x.x.
-# (The page itself is served by this app, so it uses the same origin and does not need CORS.)
-app.add_middleware(
-    CORSMiddleware,
-    allow_origin_regex=r"^https?://(localhost|127\.0\.0\.1|192\.168\.\d{1,3}\.\d{1,3}"
-                       r"|10\.\d{1,3}\.\d{1,3}\.\d{1,3})(:\d+)?$",
-    allow_methods=["GET", "POST"],
-    allow_headers=["Content-Type"],
-)
+# The API explorer (/docs) helps while developing; a public site does not need it.
+app = FastAPI(title="EpicRig API", version="2", lifespan=lifespan,
+              **({"docs_url": None, "redoc_url": None, "openapi_url": None} if config.PRODUCTION else {}))
 
+# The last one added is the outermost: headers go on every answer, also on refusals.
+app.add_middleware(BodyLimit, max_bytes=config.MAX_BODY_BYTES, photo_bytes=config.MAX_PHOTO_BYTES)
+app.add_middleware(RateLimit, limit=config.RATE_LIMIT)
+app.add_middleware(GZipText, minimum_size=500)
+app.add_middleware(CORSMiddleware, allow_origins=config.CORS_ORIGINS, allow_methods=["GET", "POST"], allow_headers=["Content-Type"],
+                   allow_origin_regex=None if config.PRODUCTION else r"^https?://(localhost|127\.0\.0\.1)(:\d+)?$")
+if config.ALLOWED_HOSTS:
+    app.add_middleware(TrustedHostMiddleware, allowed_hosts=config.ALLOWED_HOSTS)
+app.add_middleware(SlowLog, limit_ms=config.SLOW_MS)
+app.add_middleware(SecurityHeaders, policy=PagePolicy(config.PAGES_FOLDER), production=config.PRODUCTION)
 
-@app.get("/api/health")
-def health():
-    """Is the server up?"""
-    return {"status": "ok"}
-
-
-@app.get("/api/options", response_model=Options)
-def options():
-    """Values for the dropdowns in the page."""
-    return services.get_options()
-
-
-@app.post("/api/predict", response_model=PredictResponse)
-def predict(req: PredictRequest):
-    """FPS range for one computer, game, resolution and graphics setting."""
-    try:
-        return services.predict(req.gpu, req.cpu, req.game, req.resolution, req.setting)
-    except ValueError as e:                      # unknown name -> a clear 422 instead of a crash
-        raise HTTPException(status_code=422, detail=str(e))
-
-
-@app.get("/api/catalog", response_model=CatalogResponse)
-def get_catalog(gpu: str, cpu: str, resolution: int, setting: str):
-    """One estimate per game in the database. Only this route needs the database."""
-    unavailable = HTTPException(status_code=503,
-                                detail="The games catalog is unavailable right now.")
-    log = logging.getLogger("uvicorn.error")     # details go to the server console only
-    try:
-        # Imported here, not at the top: this loads backend.db and pyodbc, so if they
-        # are broken or missing, the rest of the app still starts and works.
-        from backend import catalog
-    except Exception:
-        log.exception("Could not load the catalog code")
-        raise unavailable
-    try:
-        return catalog.build_catalog(gpu, cpu, resolution, setting)
-    except ValueError as e:
-        raise HTTPException(status_code=422, detail=str(e))
-    except ConnectionError:
-        log.exception("Could not read the games database")
-        raise unavailable
-
-
-@app.post("/api/settings", response_model=SettingsResponse)
-def best_settings(req: SettingsRequest):
-    """Best resolution and level whose cautious low-end estimate is 30 FPS or more."""
-    unavailable = HTTPException(status_code=503, detail="Best settings are unavailable right now.")
-    try:
-        # Imported here, like the catalog: a missing file must not stop the rest of the app.
-        from backend import optimizer
-        optimizer.load_constants()
-    except Exception:
-        logging.getLogger("uvicorn.error").exception("Could not load the settings optimizer")
-        raise unavailable
-    try:
-        return optimizer.best_settings_cached(req.gpu, req.cpu, req.game)
-    except ValueError as e:                      # unknown name, or no figures for this hardware
-        raise HTTPException(status_code=422, detail=str(e))
-
-
-@app.post("/api/settings/options", response_model=list[OptionRow])
-def setting_options(req: SettingsRequest):
-    """Display only: which model accepts each of the 12 menu options."""
-    unavailable = HTTPException(status_code=503, detail="Best settings are unavailable right now.")
-    try:
-        from backend import optimizer
-        optimizer.load_constants()
-    except Exception:
-        logging.getLogger("uvicorn.error").exception("Could not load the settings optimizer")
-        raise unavailable
-    try:
-        return optimizer.option_table_cached(req.gpu, req.cpu, req.game)
-    except ValueError as e:
-        raise HTTPException(status_code=422, detail=str(e))
-
-
-# The web page. Mounted last so it never shadows the /api routes.
-FRONTEND = Path(__file__).resolve().parents[1] / "frontend"
-app.mount("/", CachedStaticFiles(directory=FRONTEND, html=True), name="frontend")
+errors.install(app)
+for routes in (routes_fps, routes_hardware, routes_games, routes_shops, routes_accounts, routes_laptops, routes_reservations, routes_sellers):
+    app.include_router(routes.router)
+app.include_router(routes_laptops.pictures)
+app.mount("/", Pages(directory=config.PAGES_FOLDER, html=True), name="pages")      # last, so it never hides an API address

@@ -1,17 +1,22 @@
 # secrets
 .env
 .env.*
+!.env.example
 
 # generated
 __pycache__/
 *.pyc
 node_modules/
+frontend/dist/
 .venv/
 venv/
 
 # old work and backups
 _archive/
 backup_*/
+
+# photos of the shops: they belong to the shops, never in git
+/media/
 
 # big data, not needed to run the site
 data/raw/
@@ -25,3 +30,23 @@ Thumbs.db
 
 # database scripts with server names
 db/
+
+data/raw/*passmark*
+
+# results of the name and quality reviews; the loading scripts read them. They contain PassMark scores (do not publish)
+scratch/
+
+# cleaned data; some files are derived from PassMark (do not publish)
+data/clean/
+
+# model v2 holds PassMark scores (must not be published)
+models/v2/
+
+# the full-coverage model holds PassMark scores too (must not be published)
+models/full/
+
+# your original raw data (33 MB): kept on this computer and in C:\EpicRig_archive, never in git
+new_data/
+
+# tables exported once from SQL Server, loaded into PostgreSQL by database/load_data.py. They contain PassMark scores (do not publish)
+data/import/

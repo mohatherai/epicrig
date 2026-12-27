@@ -1,33 +1,53 @@
-/* Fonts, reset, typography and small utilities. Values come from tokens.css. */
-
-/* Self-hosted, one request each. Inter is one variable file that covers every weight we use. */
-@font-face { font-family: "Anton"; font-weight: 400; font-display: swap; src: url("assets/fonts/anton-latin.woff2") format("woff2"); }
-@font-face { font-family: "Inter"; font-weight: 400 800; font-display: swap; src: url("assets/fonts/inter-latin.woff2") format("woff2"); }
-/* Fallbacks sized like the real fonts, so nothing moves when the real fonts arrive. */
-@font-face { font-family: "Inter Fallback"; src: local("Arial"); size-adjust: 107.4%; ascent-override: 90.2%; descent-override: 22.5%; line-gap-override: 0%; }
-@font-face { font-family: "Anton Fallback"; src: local("Impact"); size-adjust: 100%; ascent-override: 117%; descent-override: 33%; line-gap-override: 0%; }
+@font-face { font-family: "EpicRig HUD"; font-weight: 700; font-display: swap; src: url("../assets/fonts/hud-700-latin.woff2") format("woff2"); unicode-range: U+0000-05FF, U+2000-200B, U+2010-2E40; }
+@font-face { font-family: "EpicRig HUD"; font-weight: 700; font-display: swap; src: url("../assets/fonts/hud-700-arabic.woff2") format("woff2"); unicode-range: U+0600-06FF, U+200C-200F; }
+@font-face { font-family: "EpicRig Text"; font-weight: 400; font-display: swap; src: url("../assets/fonts/text-400-latin.woff2") format("woff2"); unicode-range: U+0000-05FF, U+2000-200B, U+2010-2E40; }
+@font-face { font-family: "EpicRig Text"; font-weight: 400; font-display: swap; src: url("../assets/fonts/text-400-arabic.woff2") format("woff2"); unicode-range: U+0600-06FF, U+0750-077F, U+200C-200F; }
+@font-face { font-family: "EpicRig Text"; font-weight: 600; font-display: swap; src: url("../assets/fonts/text-600-latin.woff2") format("woff2"); unicode-range: U+0000-05FF, U+2000-200B, U+2010-2E40; }
+@font-face { font-family: "EpicRig Text"; font-weight: 600; font-display: swap; src: url("../assets/fonts/text-600-arabic.woff2") format("woff2"); unicode-range: U+0600-06FF, U+0750-077F, U+200C-200F; }
+/* system fonts stretched to the same size, so nothing moves when ours arrive */
+@font-face { font-family: "Text Fallback"; src: local("Arial"); size-adjust: 100.5%; ascent-override: 108%; descent-override: 41.3%; line-gap-override: 0%; }
+@font-face { font-family: "HUD Fallback"; src: local("Arial Bold"); size-adjust: 94.3%; ascent-override: 130.1%; descent-override: 65%; line-gap-override: 0%; }
 
 *, *::before, *::after { box-sizing: border-box; }
 [hidden] { display: none !important; }
-html { scroll-behavior: smooth; scroll-padding-top: calc(var(--tap) + var(--s-3)); -webkit-text-size-adjust: 100%; }
-body { margin: 0; background: var(--edge); color: var(--text); font: var(--fw-regular) var(--fs-2)/var(--lh-body) var(--font-body); font-variant-numeric: tabular-nums; }
-h1, h2, h3, p, ul, ol, figure, dl { margin: 0; padding: 0; }
+html { scroll-padding-top: calc(var(--bar) + 1rem); background: var(--night); -webkit-text-size-adjust: 100%; }
+[data-motion="full"] { scroll-behavior: smooth; }
+::selection { background: var(--hot); color: var(--night); }
+body { margin: 0; min-height: 100vh; display: flex; flex-direction: column; color: var(--text); font: 400 var(--f2)/1.6 var(--read); overflow-x: clip; }
+:root:lang(ar) body { line-height: 1.8; }
+main { flex: 1; min-height: 100vh; outline: none; }
+h1, h2, h3, p, ul, ol, dl, dd, fieldset, legend { margin: 0; padding: 0; border: 0; min-width: 0; }
 ul, ol { list-style: none; }
-h1, h2 { font-family: var(--font-display); font-weight: 400; text-transform: uppercase; line-height: var(--lh-tight); letter-spacing: 0.01em; }
-h1 { font-size: var(--fs-5); }
-h2 { font-size: var(--fs-4); }
-h3 { font-size: var(--fs-3); font-weight: var(--fw-semibold); line-height: 1.2; }
-a { color: inherit; }
+h1, h2, h3 { font: 700 var(--f5)/1.1 var(--hud); text-wrap: balance; overflow-wrap: break-word; }
+:root:lang(ar) :is(h1, h2, h3) { line-height: 1.35; }
+h3 { font-size: var(--f3); }
+a { color: inherit; text-decoration-color: var(--hot); text-decoration-thickness: 2px; text-underline-offset: 0.25em; }
+a:hover { color: var(--core); }
 img, svg { display: block; max-width: 100%; }
-:focus-visible { outline: 3px solid var(--lime); outline-offset: 3px; border-radius: var(--r-1); }
+button, input, select { font: inherit; color: inherit; }
+:focus-visible { outline: 3px solid var(--core); outline-offset: 3px; }
+[tabindex="-1"]:focus { outline: none; }
 
-.card, .game-card__name, .table td { overflow-wrap: break-word; }   /* long hardware names never break the layout */
-.wrap { width: 100%; max-width: var(--wrap); margin: 0 auto; }
-.kicker { font-size: var(--fs-1); font-weight: var(--fw-semibold); letter-spacing: 0.12em; text-transform: uppercase; color: var(--muted); }
-.lead { font-size: var(--fs-3); line-height: 1.45; color: var(--muted); }
-.note { color: var(--muted); }
-.icon { width: 1.25em; height: 1.25em; fill: none; stroke: currentColor; stroke-width: 1.75; stroke-linecap: round; stroke-linejoin: round; flex: none; }
-.icon-slot { display: inline-flex; color: var(--lime); }
-.sr-only { position: absolute; width: 1px; height: 1px; margin: -1px; padding: 0; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; border: 0; }
-.skip-link { position: absolute; left: var(--s-2); top: -4rem; z-index: var(--z-skip); padding: var(--s-1) var(--s-2); border-radius: var(--r-1); background: var(--lime); color: var(--on-lime); font-weight: var(--fw-semibold); }
-.skip-link:focus { top: var(--s-1); }
+/* both languages stand in the page; one is shown */
+:root[lang="en"] .ar, :root[lang="ar"] .en { display: none; }
+
+.wrap { width: 100%; max-width: calc(var(--wide) + 2 * var(--gutter)); margin-inline: auto; padding-inline: var(--gutter); }
+.stack { display: grid; gap: var(--s2); align-content: start; justify-items: start; }
+.stack > * { max-width: 100%; }
+.stack > :is(.facts, .notes, .callout, .asks, .rungs, .range, .skeleton, .panel, header, details) { width: 100%; }
+.center { justify-items: center; text-align: center; }
+.lead { font-size: var(--f3); color: var(--muted); max-width: 44rem; }
+.muted { color: var(--muted); max-width: 48rem; }
+.fine { font-size: var(--f1); color: var(--muted); }
+.fine[data-tone="warn"] { color: var(--warn); font-weight: 600; }
+.kicker { font: 700 var(--f2)/1.4 var(--hud); color: var(--hot); }
+.kicker::before { content: ""; display: inline-block; width: 1.5rem; height: 2px; margin-inline-end: 0.7rem; vertical-align: 0.3em; background: var(--hot); }
+.sr { position: absolute; width: 1px; height: 1px; margin: -1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+.skip { position: fixed; inset-inline-start: 1rem; top: -6rem; z-index: 60; padding: 0.75rem 1rem; background: var(--text); color: var(--night); font-weight: 600; }
+.skip:focus { top: 0.75rem; }
+
+/* pages melt into each other; a card's picture travels into its dialog */
+::view-transition-group(*) { animation-duration: var(--enter); animation-timing-function: var(--ease); }
+
+:root:not([data-motion="full"]) { *, *::before, *::after { animation: none !important; } }
+:root[data-motion="none"] { *, *::before, *::after { transition: none !important; } }

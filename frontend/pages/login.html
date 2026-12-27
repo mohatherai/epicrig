@@ -1,0 +1,24 @@
+<!doctype html>
+<html lang="en" dir="ltr">
+<head>
+  {{>head title=t.login}}
+  <meta name="robots" content="noindex">
+</head>
+<body class="p-account">
+  {{>header}}
+  <main id="main" tabindex="-1">
+    <section class="section top" aria-labelledby="h1"><div class="wrap narrow">
+      <header class="head"><p class="kicker">{{ac.k}}</p><h1 id="h1">{{ac.signin}}</h1><p class="muted">{{ac.signinP}}</p></header>
+      <form class="panel stack form" id="login-form" novalidate>
+        <div class="field"><label for="phone">{{ac.phone}}</label><input class="control" id="phone" type="tel" dir="ltr" required maxlength="30" placeholder="07701234567" autocomplete="username"></div>
+        <div class="field"><label for="password">{{ac.password}}</label><input class="control" id="password" type="password" dir="ltr" required maxlength="128" autocomplete="current-password"></div>
+        <label class="tick"><input type="checkbox" id="show"><span>{{ac.show}}</span></label>
+        <p class="problem" role="alert" hidden></p>
+        <button type="submit" class="btn btn--go">{{ac.signin}}</button>
+      </form>
+      <ul class="notes"><li>{{ac.noaccount}}</li><li>{{ac.forgot}}</li></ul>
+    </div></section>
+  </main>
+  {{>footer}}
+</body>
+</html>

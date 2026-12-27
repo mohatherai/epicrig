@@ -1,0 +1,90 @@
+<!doctype html>
+<html lang="en" dir="ltr">
+<head>
+  {{>head title=t.home}}
+</head>
+<body class="p-home">
+  {{>header}}
+  <main id="main" tabindex="-1">
+    <section class="hero" id="check" data-section="" aria-labelledby="h1">
+      <div class="hero__art" id="hero-art" aria-hidden="true"></div>
+      <div class="hero__words wrap">
+        <div class="hero__text">
+          <p class="kicker">{{hero.kicker}}</p>
+          <h1 id="h1"><span>{{hero.h1a}}</span> <span class="heat">{{hero.h1b}}</span></h1>
+          <p class="lead">{{hero.p}}</p>
+        </div>
+      </div>
+      <div class="number" id="number" role="img" aria-label="30 FPS"><div class="number__still" dir="ltr"><img src="assets/digits/3.webp" width="300" height="420" alt="" fetchpriority="high"><img src="assets/digits/0.webp" width="300" height="420" alt="" fetchpriority="high"></div></div>
+      <div class="readout" id="readout"><p class="readout__t"><strong>{{idle.t}}</strong></p><p>{{idle.p}}</p></div>
+      <form id="form" class="console panel wrap" autocomplete="off" novalidate>
+        <h2 class="sr">{{tool.title}}</h2>
+        <div class="quick" role="group" aria-labelledby="quick-t"><p id="quick-t">{{console.common}}</p><div class="chips" id="preset">{{chips}}</div></div>
+        <div class="console__row">
+          {{>parts n=}}
+          <div class="field f-game"><label for="game">{{form.game}}</label><select class="control" id="game"></select></div>
+          {{>quality}}
+          {{>ram n=}}
+          <button type="submit" id="go" class="btn btn--go" data-magnet disabled><span></span></button>
+        </div>
+        <div class="console__foot"><p class="fine" id="ram-note">{{form.ramNote}}</p><p id="hint" class="fine" role="status"></p><div id="load-error"></div></div>
+      </form>
+    </section>
+
+    <div class="ticker" id="ticker" aria-hidden="true"></div>
+
+    <section class="rail" id="covers" data-section="sec.pick" aria-labelledby="rail-title">
+      <div class="wrap rail__head"><h2 id="rail-title">{{rail.t}}</h2><div class="rail__move">
+        <button type="button" class="btn" id="rail-back"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg><span class="sr">{{rail.back}}</span></button>
+        <button type="button" class="btn" id="rail-next"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 5l7 7-7 7"/></svg><span class="sr">{{rail.next}}</span></button></div></div>
+      <ul class="rail__list" id="rail"></ul>
+    </section>
+
+    <section id="answer" class="section" data-section="sec.answer" aria-labelledby="result-title" hidden>
+      <div class="wrap">
+        <header class="head"><p class="kicker" id="result-for"></p><h2 id="result-title" tabindex="-1">{{result.title}}</h2></header>
+        <div class="grid">
+          <div id="result" class="panel answer"></div>
+        </div>
+      </div>
+    </section>
+
+    <section id="games" class="section" data-section="sec.games" aria-labelledby="games-title" hidden>
+      <div class="wrap">
+        <header class="head"><h2 id="games-title">{{games.t}}</h2><p class="muted">{{games.p}}</p></header>
+        <div id="catalog-message"></div><ul id="catalog-notes" class="notes"></ul>
+        <ul id="catalog-cards" class="cards"></ul>
+        <p class="center"><button type="button" class="btn" id="catalog-more" data-magnet hidden><span></span></button></p>
+      </div>
+    </section>
+
+    <section class="section" id="market" data-section="sec.market" aria-labelledby="market-title" hidden>
+      <div class="wrap">
+        <header class="head account-head"><div class="stack"><h2 id="market-title">{{home.market}}</h2><p class="muted">{{home.marketP}}</p></div><a class="btn" href="shops.html">{{home.marketGo}}</a></header>
+        <ul class="cards" id="home-market"></ul>
+      </div>
+    </section>
+
+    <section class="section" id="feel" data-section="sec.feel" aria-labelledby="feel-title">
+      <div class="wrap feel">
+        <div class="stack"><h2 id="feel-title">{{feel.t}}</h2><p class="lead">{{feel.p}}</p>
+          <div class="feel__ex"><p class="fine">{{feel.ex}}</p><div class="range" role="img" aria-label="43–96 FPS" id="feel-example"></div></div></div>
+        <div class="panel feel__box">
+          <div class="feel__top"><p class="feel__n" dir="ltr"><output id="feel-n" for="feel-fps">30</output> <small>FPS</small></p><p id="feel-verdict" role="status"></p></div>
+          <div class="feel__lane" id="feel-lane" aria-hidden="true"><i></i></div>
+          <input type="range" id="feel-fps" min="10" max="130" value="30" aria-label="FPS">
+          <div class="chips" id="feel-chips" dir="ltr"></div>
+          <p class="fine">{{feel.note}}</p>
+        </div>
+      </div>
+    </section>
+
+    <section class="section more" id="more" data-section="sec.more" aria-labelledby="more-title">
+      <div class="wrap"><div class="panel panel--hot more__in" data-reveal>
+        <div class="stack"><h2 id="more-title">{{band.t}}</h2><p>{{band.p}}</p></div><a class="btn btn--go" data-magnet href="games.html"><span>{{band.go}}</span></a>
+      </div></div>
+    </section>
+  </main>
+  {{>footer}}
+</body>
+</html>

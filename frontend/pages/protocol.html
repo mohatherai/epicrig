@@ -1,0 +1,17 @@
+<!doctype html>
+<html lang="en" dir="ltr">
+<head>
+  {{>head title=t.guide}}
+</head>
+<body class="p-guide">
+  {{>header}}
+  <main id="main" tabindex="-1">
+    <div class="section top"><div class="wrap split split--pin guide">
+      <aside class="guide__side"><p class="kicker">{{guide.k}}</p><nav aria-label="{{en:toc.label}}" data-label="toc.label"><p class="fine">{{guide.on}}</p><ul id="toc"></ul></nav>
+        <a class="btn" href="assets/measurement-template.csv" download>{{give.table}}</a></aside>
+      <div><article class="en" lang="en">{{guide:en}}</article><article class="ar" lang="ar">{{guide:ar}}</article><p class="callout">{{give.note}}</p></div>
+    </div></div>
+  </main>
+  {{>footer}}
+</body>
+</html>

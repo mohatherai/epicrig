@@ -1,0 +1,62 @@
+# One game per line: the name we use, then every other spelling found in the measurements (scripts/clean_new_data.py)
+Marvel's Spider-Man Remastered|Spider-Man Remastered|SM Remastered
+The Last of Us Part I|Last Of Us Part I|Last Of US Part 1|The Last os Us Part 1
+S.T.A.L.K.E.R. 2: Heart of Chornobyl|S.T.A.L.K.E.R 2 Heart Of Chernobyl|S.T.A.L.K.E.R 2|Heart Of Chornobyl|Heart Of Chornobyle
+Warhammer 40,000: Space Marine 2|Warhammer 40K: Space Marine 2
+Clair Obscur Expedition 33|Clair Obscure Expedition 33|Expedition 33|Clair Obscure
+Resident Evil Requiem|Resident Evil 9 Requiem|Resident Evil Requiemm
+Resident Evil 4 Remake|RE 4 Remake|Resdient Evil 4 Remake
+Resident Evil 4|Resdient Evil 4
+Counter-Strike 2|Counter Strike 2
+Banishers: Ghosts of New Eden|Ghost of New Eden|Banishers Ghosts Of New Eden|Banisher Ghost Of New Eden|Ghosts of New Eden|Banishers Ghost Of The New Eden
+Indiana Jones and the Great Circle|Indian Jones And TGC|Indiana Joned And TGC|Indiana Johns The Great Circle
+Forza Horizon 5|Forza Horizoon 5|Forza Horiozn 5|Forza Horzion 5
+Forza Motorsport|Forza Mortsport
+Rainbow Six Siege|Tom Clancys Rainbow Six Siege
+League of Legends|League Of Legends
+Horizon Forbidden West|Forbidden West|Horizon Forebidden West
+Horizon Zero Dawn|Horizon Zero Down
+Avatar: Frontiers of Pandora|Frontiers of Pandora
+Kingdom Come Deliverance 2|Kingdom Come Deliverence 2|Kingdome Come Deliverence 2|Kingdom Come Delivereance 2|Deliverance 2
+Kingdom Come: Deliverance|Kingdome Come Deliverance
+Monster Hunter Wilds|Monster Hunters Wilds
+Star Wars Jedi: Survivor|Star Wars Jedi Survivour|Star Warss Jedi Survivour
+Ghost of Tsushima|Ghosts Of Tsushima|Ghost Of Tusshima
+Silent Hill 2|Silert Hill 2 Remake
+Where Winds Meet|Where Winds Meets
+Starfield|Starfiled
+Hogwarts Legacy|Hoggwarts Legacy
+A Plague Tale: Requiem|A PlagueTale Requiem|A Plague Tale Requiem2
+Alan Wake 2|Alan Wake2|Alan Wale 2|Alan Waked 2|AW 2
+The Finals|The Final
+Cyberpunk 2077|Cybrepunk 2077|Cyberpunl 2077|Cyberpuknk 2077
+Assassin's Creed Shadows|Assaissin Creed Shadows|Assassin?s Creed Shadows
+Assassin's Creed Mirage|Assaissin Creed Mirage
+Grand Theft Auto V Enhanced|Grand Thef Auto 5 Enhanced
+Mafia: The Old Country|Mafia The Old Country|The Old Country|Maifa The Old Country
+Mafia: Definitive Edition|Mafia 1 (Remake)|Mafia 1 Remake|Mafia (Remake)|Mafia 1 Definitive Edition
+Call of Duty: Warzone 2.0|Call Of Duty Warzone 20|COD Warzon 2
+Call of Duty: WWII|Cod World War 2|Cod World War II
+Diablo IV|Diablo Iv
+Remnant 2|Ramnant 2
+Battlefield 1|Bettlefield 1
+Lords of the Fallen|The Lord of The Fallen
+Valorant|Valorent
+God of War|God Of Wars
+Red Dead Redemption 2|Red Dead Remeption 2
+Red Dead Redemption|RDR 1
+Far Cry 6|FarCry 6
+Need for Speed Heat|Need For Speed Hear
+Need for Speed Payback|NFS Payback|Need For Speed Payback
+Marvel Rivals|Marvel Rival|Marvel Riva l|Marvel Rivels|Marvel's Rivals
+Marvel's Avengers|Marvel Avengers
+Layers of Fear|Layers of Fears
+Terminator Resistance|Terminator Resistence
+The Crew Motorfest|The Crew Moterfest
+Ghostwire Tokyo|Ghost Wire Tokyo
+PUBG: Battlegrounds|Playerunknowns Battlegrounds
+Elder Scrolls IV: Oblivion|Elder Scrolls IV|Elder Scrolls iV Oblivion|Oblivion Remastered
+Ghost Recon Wildlands|Ghost Recon Wildands
+Assassin's Creed IV Black Flag|Assasin's Creed 4 Black Flag|Assassins Creed 4 Black Flag
+Metal Gear Solid Delta: Snake Eater|Metal Gear Solid Snake Eater|Metal Gear Solid Delta Snake Eater
+Tomb Raider (2013)|Tomb Raider

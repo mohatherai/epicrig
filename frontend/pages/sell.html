@@ -1,0 +1,30 @@
+<!doctype html>
+<html lang="en" dir="ltr">
+<head>
+  {{>head title=t.sell}}
+</head>
+<body class="p-account">
+  {{>header}}
+  <main id="main" tabindex="-1">
+    <section class="section top" aria-labelledby="h1"><div class="wrap medium">
+      <header class="head"><p class="kicker">{{pj.k}}</p><h1 id="h1">{{pj.t}}</h1><p class="lead">{{pj.p}}</p></header>
+      <div class="columns">
+        <form class="panel stack form" id="sell-form" novalidate><h2>{{pj.form}}</h2>
+          <div class="field"><label for="name">{{jo.owner}}</label><input class="control" id="name" required dir="auto" maxlength="100" autocomplete="name"></div>
+          <div class="field"><label for="city">{{jo.city}}</label><input class="control" id="city" required dir="auto" maxlength="100" autocomplete="address-level2"></div>
+          <div class="field"><label for="phone">{{ac.phone}}</label><input class="control" id="phone" type="tel" dir="ltr" required maxlength="30" placeholder="07701234567" autocomplete="username"></div>
+          <div class="field"><label for="new">{{jo.new}}</label><input class="control" id="new" type="password" dir="ltr" required maxlength="128" autocomplete="new-password" aria-describedby="new-note"><p class="fine" id="new-note">{{jo.newP}}</p></div>
+          <div class="field"><label for="again">{{pj.again}}</label><input class="control" id="again" type="password" dir="ltr" required maxlength="128" autocomplete="new-password"></div>
+          <label class="tick"><input type="checkbox" id="show"><span>{{ac.show}}</span></label>
+          <label class="tick"><input type="checkbox" id="agreed" required><span>{{pj.agree}}</span></label>
+          <p class="problem" role="alert" hidden></p>
+          <button type="submit" class="btn btn--go">{{pj.go}}</button>
+          <p class="fine">{{pj.have}} <a href="login.html">{{ac.signin}}</a></p>
+        </form>
+        <section class="panel stack"><h2>{{pj.how}}</h2><ul class="notes"><li>{{pj.1}}</li><li>{{pj.2}}</li><li>{{pj.3}}</li><li>{{pj.4}}</li><li>{{pj.5}}</li></ul></section>
+      </div>
+    </div></section>
+  </main>
+  {{>footer}}
+</body>
+</html>
